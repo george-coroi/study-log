@@ -173,6 +173,7 @@
               </div>
               <span class="label num" id="topic-overall"></span>
             </div>
+            <button type="button" class="btn plain" id="topic-choose">Choose subjects</button>
             <p class="note" id="topic-spec" style="margin:var(--s-2) 0 var(--s-3)"></p>
             <div class="trio">
               <div><span class="stat-sm" id="tile-conf">0</span><span class="label">Confident or better</span></div>
@@ -952,6 +953,7 @@
       for (var i = 0; i < tiles.length; i++) tiles[i].setAttribute('class', i < lit ? (i === lit - 1 ? 'on hi' : 'on') : '');
     }
     if (document.title !== title) document.title = title;
+    var noSave = isFocus() && el_ < 1000; if ($('b-save').disabled !== noSave) $('b-save').disabled = noSave;   // enable Finish and save once 1s has passed, without a pause
     if (typeof renderNow === 'function' && $('now')) renderNow(txt, frac);
   }
 
@@ -2074,7 +2076,7 @@
   function gardenStats() {
     return GARDEN.map(function (g) {
       var n = 0, sum = 0, conf = 0;
-      S.modules.forEach(function (m) { if (m.subject === g[0]) m.topics.forEach(function (t) { n++; sum += t.level; if (t.level >= 3) conf++; }); });
+      S.modules.forEach(function (m) { if (m.subject === g[0] && picked(g[0])) m.topics.forEach(function (t) { n++; sum += t.level; if (t.level >= 3) conf++; }); });
       return { name: g[0], col: g[1], n: n, avg: n ? sum / n : 0, conf: conf };
     });
   }
@@ -2374,7 +2376,7 @@
     if (document.querySelector('dialog[open]')) return;                    // dialogs close themselves with Esc
     if (k === ' ') { if (tag === 'BUTTON' || tag === 'A') return; e.preventDefault(); if (T.running) pause(); else start(); return; }
     var views = ['study', 'tasks', 'topics', 'plan', 'orbit', 'grades', 'stats', 'settings'], n = Number(k);
-    if (n >= 1 && n <= 6 && k.length === 1) { setView(views[n - 1]); return; }
+    if (n >= 1 && n <= 8 && k.length === 1) { setView(views[n - 1]); return; }
     if (k === 'n' || k === 'N' || k === '/') { e.preventDefault(); setView('tasks'); $('task-text').focus(); return; }
     if (k === 'p' || k === 'P') { var i = PALETTES.map(function (x) { return x[0]; }).indexOf(S.ui.palette); setPalette(PALETTES[(i + 1) % PALETTES.length][0]); return; }
     if (k === 'd' || k === 'D') {
@@ -2411,6 +2413,7 @@
     b.addEventListener('click', function () { S.ui.topicFilter = b.getAttribute('data-tf'); persist(); renderTopics(); });
   });
   $('topic-edit').addEventListener('click', function () { editMode = !editMode; renderTopics(); });
+  $('topic-choose').addEventListener('click', function () { setView('settings'); $('sub-list').scrollIntoView(); });
   $('topics-reset').addEventListener('click', function () {
     confirmSheet('Reset all topics?', 'This clears every rating and revision date and restores the default lists.', 'Reset topics', function () {
       S.modules = seedModules(); persist(); renderTopics(); renderToday(); toast('Topics reset to the default lists.');

@@ -67,7 +67,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 h1 { margin: 0; font: 700 var(--fs-34)/1.1 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
 .sub { margin: var(--s-2) 0 0; color: var(--text-2); font-size: var(--fs-17); max-width: 40rem; text-wrap: pretty; }
 @media (max-width: 720px) { .page-head { margin-bottom: var(--s-5); } }
-.stack { display: grid; gap: var(--s-6); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
 h2 { margin: 0 0 var(--s-3); font: 600 var(--fs-17)/1.2 var(--font-display); letter-spacing: -0.01em; }
 .label { font-size: var(--fs-13); color: var(--text-2); }
 .note { margin: 0; font-size: var(--fs-13); color: var(--text-2); }
@@ -103,7 +103,7 @@ select, input[type="text"], input[type="number"], input[type="date"] {
 }
 input::placeholder { color: var(--text-3); }
 select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-.seg { display: inline-flex; background: var(--fill); border-radius: var(--r-sm); padding: 2px; gap: 2px; max-width: 100%; }
+.seg { display: inline-flex; background: var(--fill); border-radius: var(--r-sm); padding: 2px; gap: 2px; max-width: 100%; flex-wrap: wrap; }
 .seg button { color: var(--text-2); height: 32px; padding: 0 var(--s-4); border: 0; border-radius: calc(var(--r-sm) - 2px); background: transparent; font-size: var(--fs-15); white-space: nowrap; }
 .seg button[aria-pressed="true"] { color: var(--text); background: var(--seg-thumb); box-shadow: var(--shadow-seg); font-weight: 600; }
 .seg button:disabled:not([aria-pressed="true"]) { opacity: 0.35; }
@@ -146,7 +146,7 @@ select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 0;
 
 /* ---------- tasks ---------- */
 .task-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 200px) auto; gap: var(--s-3); align-items: end; }
-@media (max-width: 640px) { .task-form { grid-template-columns: 1fr; } .task-form .btn { width: 100%; } }
+@media (max-width: 640px) { .task-form { grid-template-columns: minmax(0, 1fr); } .task-form .btn { width: 100%; } }
 .task { --inset: calc(var(--s-4) + 22px + var(--s-3)); }
 .task label { flex: 1; min-width: 0; display: flex; gap: var(--s-3); align-items: center; cursor: pointer; padding: var(--s-2) 0; }
 .task input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border-radius: 50%; border: 1.5px solid var(--text-3); background: transparent; display: grid; place-items: center; cursor: pointer; transition: background var(--dur-fast) var(--ease-out); }
@@ -236,7 +236,8 @@ details.add form { padding: 0 var(--s-4) var(--s-4); display: grid; gap: var(--s
 .sub-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 180px) auto; gap: var(--s-3); align-items: center; padding: var(--s-2) var(--s-4); }
 .add-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 180px) auto; gap: var(--s-3); align-items: end; padding: var(--s-4); border-top: 0.5px solid var(--separator); }
 .act-list { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-4); }
-.act { display: inline-flex; align-items: center; background: var(--fill); border-radius: var(--r-sm); padding: 0 var(--s-1) 0 var(--s-3); gap: var(--s-1); height: var(--control-h); }
+.act { max-width: 100%; display: inline-flex; align-items: center; background: var(--fill); border-radius: var(--r-sm); padding: 0 var(--s-1) 0 var(--s-3); gap: var(--s-1); height: var(--control-h); }
+.act > span:first-child { max-width: 24ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s-3); }
 .set-block + .set-block { margin-top: var(--s-6); }
 @media (max-width: 600px) {
@@ -336,6 +337,7 @@ select, input[type="text"], input[type="number"], input[type="date"] { box-shado
 .page-head { margin-bottom: var(--s-5); }
 .stack { gap: var(--s-5); }
 .side { display: grid; grid-auto-rows: max-content; align-content: start; align-items: start; gap: var(--s-4); padding: var(--s-5) var(--s-4); min-width: 0; position: relative; z-index: 1; }
+.side > * { min-width: 0; }   /* a long unbroken task name must not stretch the whole panel */
 .side h2 { margin-bottom: var(--s-2); font-size: var(--fs-12); }
 .side-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .side-card { padding: var(--s-3); }
@@ -394,7 +396,7 @@ select, input[type="text"], input[type="number"], input[type="date"] { box-shado
 .garden { display: block; width: 100%; height: 96px; image-rendering: pixelated; }
 .gd-names { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-top: var(--s-1); font: 500 var(--fs-12)/1 var(--font-mono); color: var(--text-3); }
 .task-form.personal { grid-template-columns: minmax(0, 1fr) auto; }
-@media (max-width: 640px) { .task-form.personal { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .task-form.personal { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- focus sound, pocket zoo, break buddy, neglected subject ---- */
 .seg.sm { display: flex; width: 100%; }
@@ -411,7 +413,7 @@ select, input[type="text"], input[type="number"], input[type="date"] { box-shado
 
 /* ---- grades, colour themes, keyboard shortcuts ---- */
 .tabs { display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.tab { display: inline-flex; align-items: center; gap: var(--s-2); height: 32px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-sm); background: var(--fill); color: var(--text-2); font: 500 var(--fs-13)/1 var(--font-mono); }
+.tab { max-width: 100%; overflow: hidden; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s-2); height: 32px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-sm); background: var(--fill); color: var(--text-2); font: 500 var(--fs-13)/1 var(--font-mono); }
 .tab:hover { color: var(--text); }
 .tab[aria-pressed="true"] { background: var(--seg-thumb); color: var(--text); box-shadow: var(--shadow-seg), inset 0 0 0 1px var(--separator); }
 .g-row { padding: 0; }
