@@ -1201,7 +1201,7 @@
   /* ---------- render: stats ---------- */
   /* ---------- render: grades (one tab per subject) ---------- */
   var GRADE_KINDS = ['Mock', 'Past paper', 'Test'];
-  var GRADE_TILE = 10, GRADE_GAP = 3;
+  var GRADE_TILE = 10, GRADE_GAP = 3, gradeEdit = null;   // gradeEdit: id of the result being edited
   function gradeText(g) { return g === 0 ? 'U' : String(g); }           // 0 is stored for U
   function gradesFor(id) {
     return S.grades.filter(function (g) { return g.subjectId === id; }).sort(function (a, b) {
@@ -1276,6 +1276,45 @@
       el('div', {}, [sel, el('span', { class: 'label', text: t && m.n ? (m.latest >= t ? 'Latest is on target' : (t - m.latest) + ' grade' + (t - m.latest === 1 ? '' : 's') + ' to go') : 'Target grade' })])
     ])]));
 
+    /* add or edit a result */
+    var editing = gradeEdit && S.grades.find(function (x) { return x.id === gradeEdit && x.subjectId === s.id; });
+    if (!editing) gradeEdit = null;
+    function field(label, input) { return el('div', { class: 'field' }, [el('label', { class: 'label', for: input.id, text: label }), input]); }
+    var kinds = GRADE_KINDS.slice();
+    S.grades.forEach(function (x) { if (x.kind && kinds.indexOf(x.kind) < 0) kinds.push(x.kind); });
+    var kind = el('input', { type: 'text', id: 'g-kind', list: 'g-kinds', maxlength: '30', autocomplete: 'off', placeholder: 'Mock, Test, End of topic' });
+    var kindList = el('datalist', { id: 'g-kinds' }, kinds.map(function (k) { return el('option', { value: k }); }));
+    var gradeIn = el('input', { type: 'text', id: 'g-grade', maxlength: '1', autocomplete: 'off', placeholder: '1–9 or U', style: 'text-transform:uppercase' });
+    var date = el('input', { type: 'date', id: 'g-date', max: dkey(new Date()) }); date.value = dkey(new Date());
+    var title = el('input', { type: 'text', id: 'g-title', maxlength: '60', autocomplete: 'off', placeholder: 'Paper 1, June 2023' });
+    var marks = el('input', { type: 'number', id: 'g-marks', min: '0', step: 'any' }), outOf = el('input', { type: 'number', id: 'g-out', min: '1', step: 'any' });
+    if (editing) {
+      kind.value = editing.kind || ''; gradeIn.value = gradeText(editing.grade); date.value = editing.date; title.value = editing.title || '';
+      marks.value = editing.marks === null || editing.marks === undefined ? '' : editing.marks; outOf.value = editing.outOf || '';
+    }
+    var cancel = el('button', { type: 'button', class: 'btn', text: 'Cancel' });
+    cancel.addEventListener('click', function () { gradeEdit = null; renderGrades(); });
+    var form = el('form', { class: 'g-form' }, [
+      field('Grade', gradeIn), field('Type', kind), kindList, field('Date', date),
+      field('Name (optional)', title), field('Marks', marks), field('Out of', outOf),
+      el('button', { type: 'submit', class: 'btn primary', text: editing ? 'Save changes' : 'Add result' })
+    ].concat(editing ? [cancel] : []));
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var gv = gradeIn.value.trim().toUpperCase();
+      if (!/^[1-9U]$/.test(gv)) { toast('Type a grade from 1 to 9, or U.'); gradeIn.focus(); return; }
+      var mk = marks.value === '' ? null : Number(marks.value), ot = outOf.value === '' ? null : Number(outOf.value);
+      if ((mk === null) !== (ot === null)) { toast('Fill in both marks and out of, or leave both empty.'); return; }
+      if (mk !== null && !(ot > 0 && mk >= 0 && mk <= ot)) { toast('Marks must be between 0 and the total.'); return; }
+      var rec = { kind: kind.value.trim() || 'Test', title: title.value.trim(), date: date.value || dkey(new Date()), grade: gv === 'U' ? 0 : Number(gv), marks: mk, outOf: ot };
+      if (editing) Object.assign(editing, rec); else S.grades.push(Object.assign({ id: uid(), subjectId: s.id }, rec));
+      gradeEdit = null;
+      persist(); renderGrades(); toast(editing ? 'Result updated.' : 'Result added.');
+    });
+    body.appendChild(el('h2', { style: 'margin-top:var(--s-5)', text: editing ? 'Edit result' : 'Add a result' }));
+    body.appendChild(el('div', { class: 'block pad' }, [form]));
+    if (editing) setTimeout(function () { gradeIn.focus(); }, 0);
+
     /* chart: one column of 9 tiles per result, latest 12 */
     if (m.n) {
       var shown = m.list.slice(-12), chart = el('div', { class: 'g-chart', style: '--c:' + colour });
@@ -1290,40 +1329,17 @@
         el('p', { class: 'note', style: 'margin-top:var(--s-3)', text: (t ? 'Dashed tile: your target, grade ' + t + '. ' : '') + (m.n > 12 ? 'Showing the latest 12 of ' + m.n + '.' : '') })]));
     }
 
-    /* add a result */
-    function field(label, input) { return el('div', { class: 'field' }, [el('label', { class: 'label', for: input.id, text: label }), input]); }
-    var kind = el('select', { id: 'g-kind' }, GRADE_KINDS.map(function (k) { return el('option', { value: k, text: k }); }));
-    var gradeSel = el('select', { id: 'g-grade' }, [el('option', { value: '', text: 'Choose' })].concat(
-      [9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(function (g) { return el('option', { value: String(g), text: gradeText(g) }); })));
-    var date = el('input', { type: 'date', id: 'g-date', max: dkey(new Date()) }); date.value = dkey(new Date());
-    var form = el('form', { class: 'g-form' }, [
-      field('Name (optional)', el('input', { type: 'text', id: 'g-title', maxlength: '60', autocomplete: 'off', placeholder: 'Paper 1, June 2023' })),
-      field('Type', kind), field('Date', date), field('Grade', gradeSel),
-      field('Marks', el('input', { type: 'number', id: 'g-marks', min: '0', step: 'any' })),
-      field('Out of', el('input', { type: 'number', id: 'g-out', min: '1', step: 'any' })),
-      el('button', { type: 'submit', class: 'btn primary', text: 'Add result' })
-    ]);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if ($('g-grade').value === '') { toast('Choose the grade you got.'); return; }
-      var mk = $('g-marks').value === '' ? null : Number($('g-marks').value), ot = $('g-out').value === '' ? null : Number($('g-out').value);
-      if ((mk === null) !== (ot === null)) { toast('Fill in both marks and out of, or leave both empty.'); return; }
-      if (mk !== null && !(ot > 0 && mk >= 0 && mk <= ot)) { toast('Marks must be between 0 and the total.'); return; }
-      S.grades.push({ id: uid(), subjectId: s.id, kind: $('g-kind').value, title: $('g-title').value.trim(), date: $('g-date').value || dkey(new Date()), grade: Number($('g-grade').value), marks: mk, outOf: ot });
-      persist(); renderGrades(); toast('Result added.');
-    });
-    body.appendChild(el('h2', { style: 'margin-top:var(--s-5)', text: 'Add a result' }));
-    body.appendChild(el('div', { class: 'block pad' }, [form]));
-
     /* history, newest first */
     if (m.n) {
       var ul = el('ul');
       m.list.slice().reverse().forEach(function (x) {
         var del = el('button', { type: 'button', class: 'x', title: 'Delete', 'aria-label': 'Delete result', text: '×' });
         del.addEventListener('click', function () { removeWithUndo(function () { return S.grades; }, x, 'Result deleted.', renderGrades); });
+        var edit = el('button', { type: 'button', class: 'x', title: 'Edit', 'aria-label': 'Edit result', text: '✎' });
+        edit.addEventListener('click', function () { gradeEdit = x.id; renderGrades(); });
         ul.appendChild(el('li', { class: 'row' }, [
           el('span', { class: 'g-badge', text: gradeText(x.grade) }),
-          el('span', { class: 'grow' }, [x.title || x.kind, el('span', { class: 'sec', text: gradeLine(x) })]), del]));
+          el('span', { class: 'grow' }, [x.title || x.kind, el('span', { class: 'sec', text: gradeLine(x) })]), edit, del]));
       });
       body.appendChild(el('h2', { style: 'margin-top:var(--s-5)', text: 'History' }));
       body.appendChild(el('div', { class: 'block' }, [ul]));
