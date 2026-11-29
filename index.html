@@ -322,6 +322,7 @@
               </form>
             </div>
             <p class="note" style="margin-top:var(--s-2)">Removing a subject keeps its past sessions in your totals.</p>
+            <div style="margin-top:var(--s-3)"><button type="button" class="btn" id="setup-again">Run setup again</button></div>
           </div>
           <div>
             <h2>Activities</h2>
@@ -495,6 +496,19 @@
   <div class="sheet-actions">
     <button type="button" class="btn" id="sheet-cancel">Cancel</button>
     <button type="button" class="btn danger" id="sheet-ok"></button>
+  </div>
+</dialog>
+
+<dialog class="sheet setup" id="setup" aria-labelledby="setup-title">
+  <div class="setup-head">
+    <p class="label" id="setup-step"></p>
+    <h2 id="setup-title" tabindex="-1"></h2>
+  </div>
+  <div class="setup-body" id="setup-body"></div>
+  <div class="sheet-actions setup-actions">
+    <button type="button" class="btn plain" id="setup-skip">Skip setup</button>
+    <button type="button" class="btn" id="setup-back">Back</button>
+    <button type="button" class="btn primary" id="setup-next">Next</button>
   </div>
 </dialog>
 
@@ -710,7 +724,7 @@
       subjects: subjects.map(function (n, i) { return { id: uid(), name: n, c: i % 6, board: n === 'Biology' || n === 'Chemistry' || n === 'Physics' ? 'OCR' : (NEW_BOARDS[n] || '') }; }),
       activities: acts.map(function (n) { return { id: uid(), name: n }; }),
       tasks: [], chores: [], grades: [], targets: {}, sessions: [], modules: seedModules(), plan: [], habits: [],
-      settings: { focus: 25, short: 5, long: 15, every: 4, timerMinutes: 45, staleDays: 14, goalMinutes: 120, subjectsV3: 0, colourSeq: subjects.length, gsnake: 0, gbricks: 0, gpong: 0, ggridfill: 0, gsudoku: 0 },
+      settings: { focus: 25, short: 5, long: 15, every: 4, timerMinutes: 45, staleDays: 14, goalMinutes: 120, subjectsV3: 0, setupDone: 0, colourSeq: subjects.length, gsnake: 0, gbricks: 0, gpong: 0, ggridfill: 0, gsudoku: 0 },
       ui: { mode: 'pomodoro', subjectId: '', activityId: '', view: 'study', topicSubject: 'Biology', topicFilter: 'all', theme: 'system', collapsed: '0', animals: 'all', taskList: 'school', volume: '40', gradeSubject: 'all', palette: 'night', look: 'pixel', subjectsV2: '0', game: 'snake' },
       timer: null
     };
@@ -2499,17 +2513,159 @@
     r.readAsText(f);
   });
 
+  /* ---------- first-run setup guide (optional; Settings > Run setup again) ---------- */
+  var setup = { step: 0, rows: [], auto: false, goal: '' };
+  function setupDialog() { return $('setup'); }
+  function findSubject(name) { var n = name.toLowerCase(); for (var i = 0; i < S.subjects.length; i++) if (S.subjects[i].name.toLowerCase() === n) return S.subjects[i]; return null; }
+  function hasData(s) {
+    return S.sessions.some(function (x) { return x.subjectId === s.id; }) || S.grades.some(function (x) { return x.subjectId === s.id; }) || S.tasks.some(function (x) { return x.subjectId === s.id; });
+  }
+  function setupRows() {   // every default subject, then any custom ones already on the list
+    var rows = [], seen = {};
+    defaults().subjects.forEach(function (d) {
+      var s = findSubject(d.name); seen[d.name.toLowerCase()] = 1;
+      rows.push({ name: d.name, subj: s, on: !!s, board: s ? s.board || '' : d.board || '' });
+    });
+    S.subjects.forEach(function (s) {
+      if (seen[s.name.toLowerCase()]) return;
+      seen[s.name.toLowerCase()] = 1;
+      rows.push({ name: s.name, subj: s, on: true, board: s.board || '' });
+    });
+    return rows;
+  }
+  function setupMsg(msg) { var m = $('setup-msg'); if (m) m.textContent = msg || ''; }
+  function setupSubjectsStep(body) {
+    body.appendChild(el('p', { class: 'note', text: 'Tick the subjects you take and pick each exam board. You can change this later in Settings.' }));
+    var block = el('div', { class: 'block' });
+    setup.rows.forEach(function (r, i) {
+      var id = 'su-' + i, cb = el('input', { type: 'checkbox', id: id });
+      cb.checked = r.on;
+      var note = el('span', { class: 'sec', text: 'Has your data' });
+      var showNote = function () { note.hidden = r.on || !r.subj || !hasData(r.subj); };
+      showNote();
+      cb.addEventListener('change', function () { r.on = cb.checked; showNote(); });
+      var sel = boardSelect(r.board, 'Exam board for ' + r.name);
+      sel.addEventListener('change', function () { r.board = sel.value; });
+      block.appendChild(el('div', { class: 'row setup-row' }, [cb, el('label', { for: id }, [r.name, note]), sel]));
+    });
+    body.appendChild(block);
+    var inp = el('input', { type: 'text', id: 'setup-new', maxlength: '60', autocomplete: 'off' });
+    var form = el('form', { class: 'setup-add' }, [
+      el('div', { class: 'field' }, [el('label', { class: 'label', for: 'setup-new', text: 'Add another subject' }), inp]),
+      el('button', { type: 'submit', class: 'btn', text: 'Add' })
+    ]);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var n = inp.value.trim().replace(/\s+/g, ' ');
+      if (!n) return;
+      if (setup.rows.some(function (r) { return r.name.toLowerCase() === n.toLowerCase(); })) { setupMsg(n + ' is already in the list.'); return; }
+      setup.rows.push({ name: n.slice(0, 60), subj: null, on: true, board: '' });
+      setupMsg(''); renderSetup(); var f = $('setup-new'); if (f) f.focus();
+    });
+    body.appendChild(form);
+    body.appendChild(el('p', { class: 'warn', id: 'setup-msg', role: 'status' }));
+  }
+  function setupTargetsStep(body) {
+    body.appendChild(el('p', { class: 'note', text: 'Pick the grade you are aiming for in each subject, or leave it as No target. You can change these later in Grades.' }));
+    if (!S.subjects.length) { body.appendChild(el('p', { class: 'empty', text: 'No subjects yet. Go back and tick some.' })); return; }
+    var block = el('div', { class: 'block' });
+    S.subjects.forEach(function (s, i) {
+      var id = 'st-' + i, sel = el('select', { id: id, 'data-sid': s.id });
+      var cur = Number(S.targets[s.id]) || 0, opts = [9, 8, 7, 6, 5, 4, 3];
+      if (cur >= 1 && cur < 3) opts.push(cur);
+      sel.appendChild(el('option', { value: '', text: 'No target' }));
+      opts.forEach(function (g) { sel.appendChild(el('option', { value: String(g), text: 'Grade ' + g })); });
+      sel.value = cur ? String(cur) : '';
+      block.appendChild(el('div', { class: 'row setup-row tgt' }, [el('label', { for: id, text: subjectLabel(s) }), sel]));
+    });
+    body.appendChild(block);
+  }
+  function setupGoalStep(body) {
+    body.appendChild(el('p', { class: 'note', text: 'How many minutes a day do you want to study? Today shows how close you are. Pick anything from 5 to 600.' }));
+    var inp = el('input', { type: 'number', id: 'setup-goal', min: '5', max: '600', step: '5', inputmode: 'numeric' });
+    inp.value = setup.goal !== '' ? setup.goal : S.settings.goalMinutes;
+    inp.addEventListener('input', function () { setup.goal = inp.value; });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); setupNext(); } });
+    body.appendChild(el('div', { class: 'field goal' }, [el('label', { class: 'label', for: 'setup-goal', text: 'Minutes per day' }), inp]));
+  }
+  var SETUP_STEPS = [['Your subjects', setupSubjectsStep], ['Target grades (optional)', setupTargetsStep], ['Daily study goal (optional)', setupGoalStep]];
+  function renderSetup(focusHeading) {
+    var st = SETUP_STEPS[setup.step], body = $('setup-body'), keep = body.scrollTop;
+    $('setup-step').textContent = 'Step ' + (setup.step + 1) + ' of ' + SETUP_STEPS.length;
+    $('setup-title').textContent = st[0];
+    body.textContent = ''; st[1](body); body.scrollTop = keep;
+    $('setup-back').hidden = setup.step === 0;
+    $('setup-next').textContent = setup.step === SETUP_STEPS.length - 1 ? 'Finish' : 'Next';
+    if (focusHeading) { body.scrollTop = 0; $('setup-title').focus(); }
+  }
+  function openSetup(auto) {
+    var d = setupDialog();
+    if (d.open || !d.showModal) return;
+    if (auto && document.querySelector('dialog[open]')) return;
+    setup = { step: 0, rows: setupRows(), auto: !!auto, goal: '' };
+    renderSetup(false);
+    d.showModal();
+    $('setup-title').focus();
+  }
+  function closeSetup() { var d = setupDialog(); if (d.open) d.close(); }
+  function setupSkip() {
+    S.settings.setupDone = 1; persist(); closeSetup();
+    toast('You can run setup again from Settings.');
+  }
+  function applySubjects() {
+    setup.rows.forEach(function (r) {
+      if (r.on && !r.subj) { S.subjects.push({ id: uid(), name: r.name, c: S.settings.colourSeq % 6, board: r.board }); S.settings.colourSeq++; }
+      else if (r.on && r.subj) r.subj.board = r.board;
+      else if (!r.on && r.subj) { var i = S.subjects.indexOf(r.subj); if (i >= 0) S.subjects.splice(i, 1); }
+    });
+    persist(); afterListChange();
+    setup.step = 1; renderSetup(true);
+  }
+  function setupNext() {
+    if (setup.step === 0) {
+      var risky = setup.rows.filter(function (r) { return !r.on && r.subj && hasData(r.subj); }).map(function (r) { return r.name; });
+      if (risky.length) {
+        confirmSheet('Remove these subjects?', risky.join(', ') + (risky.length === 1 ? ' has' : ' have') + ' your data. Their sessions and grades stay saved but show as Removed subject.', 'Remove', applySubjects);
+        return;
+      }
+      applySubjects();
+    } else if (setup.step === 1) {
+      Array.prototype.forEach.call($('setup-body').querySelectorAll('select[data-sid]'), function (sel) {
+        var id = sel.getAttribute('data-sid');
+        if (sel.value) S.targets[id] = Number(sel.value); else delete S.targets[id];
+      });
+      persist(); afterListChange();
+      setup.step = 2; renderSetup(true);
+    } else {
+      var inp = $('setup-goal'), v = Math.min(600, Math.max(5, Math.round(Number(inp.value) || S.settings.goalMinutes)));
+      S.settings.goalMinutes = v; S.settings.setupDone = 1;
+      persist(); closeSetup(); afterListChange();
+      toast('All set.');
+    }
+  }
+  $('setup-next').addEventListener('click', setupNext);
+  $('setup-back').addEventListener('click', function () { if (setup.step > 0) { setup.step--; renderSetup(true); } });
+  $('setup-skip').addEventListener('click', setupSkip);
+  $('setup').addEventListener('cancel', function (e) { e.preventDefault(); setupSkip(); });   // Esc counts as Skip setup, so it never nags
+  $('setup-again').addEventListener('click', function () { openSetup(false); });
+
   /* cloud sync (cloud.js) uses these two: what to save, and how to load what it fetched */
   window.studyLogData = function () {
     return { subjects: S.subjects, activities: S.activities, tasks: S.tasks, chores: S.chores, grades: S.grades, targets: S.targets, sessions: S.sessions, modules: S.modules, plan: S.plan, habits: S.habits, settings: S.settings };
   };
   window.studyLogApply = function (d) {
+    var wasDone = S.settings.setupDone || 0;   // never let an older or unfinished cloud copy switch the guide back on
     ['subjects', 'activities', 'tasks', 'chores', 'grades', 'sessions', 'modules', 'plan', 'habits'].forEach(function (k) { if (Array.isArray(d[k])) S[k] = d[k]; });
     if (d.targets && typeof d.targets === 'object' && !Array.isArray(d.targets)) S.targets = d.targets;
     if (d.settings) Object.keys(S.settings).forEach(function (k) { if (typeof d.settings[k] === 'number') S.settings[k] = d.settings[k]; });
     if (!d.settings || typeof d.settings.subjectsV3 !== 'number') S.settings.subjectsV3 = 0;   // an older cloud copy: run the new-subjects step on it too
+    if (wasDone > (S.settings.setupDone || 0)) S.settings.setupDone = wasDone;
     normalise(S);
     persist(); fillSelects(); renderAll(); renderSettings();
+    if ($('setup').open) {
+      if (setup.auto && d.settings && d.settings.setupDone === 1) closeSetup();   // set up on another device: close quietly
+      else { setup.rows = setupRows(); renderSetup(false); }                     // the lists just changed under it: redraw
+    }
   };
 
   document.addEventListener('visibilitychange', tick);
@@ -2528,6 +2684,7 @@
   updateClock();
   persist();
   setInterval(tick, 250);
+  setTimeout(function () { if (!S.settings.setupDone) openSetup(true); }, 600);
   setTimeout(function () { $('ring').classList.remove('intro'); }, 900);
 })();
 </script>
