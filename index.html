@@ -1114,6 +1114,19 @@
     t.revised = dkey(new Date());
     persist(); renderTopics(); renderToday();
   }
+  // The Orbit desktop app calls this with Papers results: [{ code: 'B5.1', pct: 0-100 }, ...]. It only ever raises a topic's confidence.
+  window.orbitPapers = function (list) {
+    if (!Array.isArray(list)) return 0;
+    var by = {}, changed = 0;
+    list.forEach(function (r) { if (r && typeof r.code === 'string' && isFinite(r.pct)) by[r.code] = r.pct; });
+    S.modules.forEach(function (m) { m.topics.forEach(function (t) {
+      if (!(t.code in by)) return;
+      var p = by[t.code], lvl = p >= 85 ? 4 : p >= 65 ? 3 : p >= 40 ? 2 : 1;
+      if (lvl > t.level) { t.level = lvl; changed++; }
+    }); });
+    if (changed) { persist(); renderTopics(); renderToday(); }
+    return changed;
+  };
   function renderTopics() {
     renderUpNext();
     var tabs = Array.prototype.filter.call($('topic-subjects').children, function (b) { b.hidden = !picked(b.getAttribute('data-ts')); return !b.hidden; });
