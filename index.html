@@ -475,6 +475,7 @@
 </div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
+<div class="ascii-bar" id="ascii-bar" aria-hidden="true"><span id="ab-left"></span><span id="ab-bar"></span><span id="ab-right"></span></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span id="toast-msg"></span>
   <button type="button" class="btn plain" id="toast-undo" hidden>Undo</button>
@@ -1512,10 +1513,9 @@
   // Background animals run in a separate page (ascii-animals.html) shown behind the app.
   function applyCritters() {
     var k = S.ui.animals, f = $('critters');
-    var asc = S.ui.look === 'ascii';
-    if (isMin() && !asc) { f.hidden = true; f.removeAttribute('src'); return; }
+    if (isMin()) { f.hidden = true; f.removeAttribute('src'); return; }
     f.hidden = k === 'off';
-    if (k !== 'off') f.src = 'ascii-animals.html?bg' + (asc ? '&ascii' : '') + '#' + k;   // ASCII look: letters only
+    if (k !== 'off') f.src = 'ascii-animals.html?bg#' + k;
   }
   function buildRing() {
     var g = $('tiles'), ns = 'http://www.w3.org/2000/svg';
@@ -2700,6 +2700,40 @@
   updateClock();
   persist();
   setInterval(tick, 250);
+
+  /* ASCII look: a terminal status line along the bottom (spinner, what the timer is doing, a session bar, today, a clock)
+     and page titles that type themselves out. Runs 10 times a second; does nothing in the other looks. */
+  var asciiN = 0, asciiView = '', asciiType = null;
+  function asciiLine() {
+    if (S.ui.look !== 'ascii') { if (asciiType) { asciiType.el.textContent = asciiType.full; asciiType = null; } asciiView = ''; return; }
+    var n = ++asciiN, el_ = elapsed(), run = T.running, W = 28, i, bar = '';
+    if (S.ui.view !== asciiView) {                       // a new page: type its title out, one letter per tick
+      asciiView = S.ui.view;
+      if (asciiType) asciiType.el.textContent = asciiType.full;
+      var h = $('view-' + asciiView) && $('view-' + asciiView).querySelector('h1');
+      asciiType = h && !h.children.length && !reduceMotion ? { el: h, full: h.textContent, k: 0 } : null;
+    }
+    if (asciiType) { asciiType.el.textContent = asciiType.full.slice(0, ++asciiType.k); if (asciiType.k >= asciiType.full.length) asciiType = null; }
+    var frac = isCountdown() ? Math.min(1, el_ / (T.targetSec * 1000)) : (el_ % 3600000) / 3600000, fill = Math.round(frac * W);
+    if (run) {                                           // filled part with a bright '=' running along it, '>' at the head
+      var shine = n % (fill + 6);
+      for (i = 0; i < W; i++) bar += i < fill ? (i === shine ? '=' : '#') : i === fill ? '>' : '.';
+    } else if (el_ > 0) {                                // paused: the head blinks
+      for (i = 0; i < W; i++) bar += i < fill ? '#' : i === fill && n % 10 < 5 ? '>' : '.';
+    } else {                                             // nothing running: a dot drifts back and forth
+      var p = n % ((W - 1) * 2), at = p < W ? p : (W - 1) * 2 - p;
+      for (i = 0; i < W; i++) bar += i === at ? 'o' : '.';
+    }
+    var sub = $('t-subject'), name = sub && sub.selectedIndex >= 0 ? sub.options[sub.selectedIndex].text.toLowerCase() : '';
+    var left = run ? '|/-\\'.charAt(n % 4) + ' ' + (isFocus() ? 'focusing' : 'on a break') + (name ? ' · ' + name : '') + ' · ' + $('clock').textContent
+      : el_ > 0 ? '= paused · ' + $('clock').textContent : '$ ready' + (n % 10 < 5 ? '_' : ' ');
+    var now = new Date(), hm = ('0' + now.getHours()).slice(-2) + (n % 10 < 5 ? ':' : ' ') + ('0' + now.getMinutes()).slice(-2);
+    var right = 'today ' + $('today-big').textContent + ' · streak ' + $('streak-big').textContent + ' · ' + hm;
+    if ($('ab-left').textContent !== left) $('ab-left').textContent = left;
+    $('ab-bar').textContent = '[' + bar + '] ' + ('  ' + Math.round(frac * 100)).slice(-3) + '%';
+    if ($('ab-right').textContent !== right) $('ab-right').textContent = right;
+  }
+  setInterval(asciiLine, 100);
   setTimeout(function () { if (!S.settings.setupDone) openSetup(true); }, 600);
   setTimeout(function () { $('ring').classList.remove('intro'); }, 900);
 })();

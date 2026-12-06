@@ -1,7 +1,7 @@
 /* ASCII look, "terminal" style: like Claude Code in a terminal. Plain black, grey text, one warm accent,
    monospace everywhere, dashed rules instead of boxes, pages titled like a path (~/study), the page you are on
    marked with ">", ticks as [x], a blinking cursor after the name. No glow. Always dark. Sits on top of minimal.css.
-   The background animals switch to faint grey letters (ascii-animals.html?ascii). */
+   No background animals; instead a live status line runs along the bottom (#ascii-bar, driven by asciiLine in index.html). */
 
 :root:root:root:root:root[data-look="minimal"][data-skin="ascii"] {
   --font-ui: "Cascadia Mono", "IBM Plex Mono", Consolas, ui-monospace, monospace;
@@ -13,7 +13,6 @@
   --accent: #E8885E; --accent-hover: #F2A483; --accent-text: #0C0C0C;
   --accent-solid: #E8885E; --accent-solid-hover: #F2A483; --seg-thumb: transparent;
   --danger: #F07167; --success: #8FC98A; --selection: rgba(232, 136, 94, 0.32);
-  --critters-opacity: 0.16;
   --r-sm: 0px; --r-md: 0px; --r-lg: 0px;
   --shadow-float: 0 8px 28px rgba(0, 0, 0, 0.6);
   --dash: repeating-linear-gradient(90deg, var(--separator) 0 7px, transparent 7px 11px);
@@ -23,8 +22,20 @@
 /* light/dark and colour themes do nothing here */
 [data-skin="ascii"] :is(.field:has(#pal-seg), #theme-seg) { display: none !important; }
 
-/* the faint letter animals stay on behind the app (minimal.css hides them for its other looks) */
-[data-look="minimal"][data-skin="ascii"] .critters { display: block !important; }
+/* the status line along the bottom, like tmux or vim: what the timer is doing, a session bar, today, a clock */
+.ascii-bar { display: none; }
+[data-skin="ascii"] .ascii-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 30px; padding: 0 16px;
+  display: flex; align-items: center; gap: 28px; white-space: pre; overflow: hidden;
+  font: 13px/1 var(--font-mono); color: var(--text-2); background: #141414; border-top: 1px solid var(--separator);
+}
+[data-skin="ascii"] #ab-left { color: var(--accent); min-width: 30ch; }
+[data-skin="ascii"] #ab-bar { color: var(--text-3); }
+[data-skin="ascii"] #ab-right { margin-left: auto; }
+[data-skin="ascii"] body { padding-bottom: 30px; }
+[data-skin="ascii"] :is(.sidebar, .side) { height: calc(100vh - 30px); }
+@media (max-width: 900px) { [data-skin="ascii"] #ab-bar { display: none; } }
+@media (max-width: 720px) { [data-skin="ascii"] .ascii-bar { display: none; } [data-skin="ascii"] body { padding-bottom: 0; } [data-skin="ascii"] :is(.sidebar, .side) { height: auto; } }
 
 [data-skin="ascii"] body { font-size: 14px; font-variant-ligatures: none; }
 [data-skin="ascii"] ::selection { background: var(--selection); color: #FFFFFF; }
