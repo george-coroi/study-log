@@ -1,0 +1,79 @@
+/* ASCII theme: everything is plain keyboard characters, glowing navy -> blue -> white on black,
+   the same style as the sea creatures in the VS Code Agents panel. Boxes are drawn with + - | ,
+   buttons are [ like this ], ticks are [x]. Always dark. Sits on top of minimal.css.
+   The background animals switch to letters only (ascii-animals.html?ascii). */
+
+:root:root:root:root:root[data-look="minimal"][data-skin="ascii"] {
+  --font-ui: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-display: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --bg: #010208; --surface: rgba(1, 2, 8, 0.78); --surface-raised: #050914; --m-timer: rgba(1, 2, 8, 0.78); --m-line2: #1B2A66;
+  --text: #D6E4FF; --text-2: #7F98DA; --text-3: #6077B8;
+  --separator: rgba(110, 150, 255, 0.32); --fill: rgba(110, 150, 255, 0.10);
+  --accent: #8DB8FF; --accent-hover: #C9DDFF; --accent-text: #010208;
+  --accent-solid: #8DB8FF; --accent-solid-hover: #C9DDFF; --seg-thumb: transparent;
+  --danger: #FF8A7A; --success: #7FE3C0; --selection: rgba(110, 150, 255, 0.35);
+  --critters-opacity: 0.7;
+  --r-sm: 0px; --r-md: 0px; --r-lg: 0px;
+  --glow: 0 0 6px rgba(110, 160, 255, 0.55);
+  /* + - | box, one character per edge cell (drawn as shapes: text inside a border image does not draw reliably) */
+  --ascii-box: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='42' fill='%236F93E8'%3E%3Crect x='1.5' y='6.4' width='5' height='1.2'/%3E%3Crect x='3.4' y='4.5' width='1.2' height='5'/%3E%3Crect x='9.5' y='6.4' width='5' height='1.2'/%3E%3Crect x='17.5' y='6.4' width='5' height='1.2'/%3E%3Crect x='19.4' y='4.5' width='1.2' height='5'/%3E%3Crect x='3.4' y='15.5' width='1.2' height='11'/%3E%3Crect x='19.4' y='15.5' width='1.2' height='11'/%3E%3Crect x='1.5' y='34.4' width='5' height='1.2'/%3E%3Crect x='3.4' y='32.5' width='1.2' height='5'/%3E%3Crect x='9.5' y='34.4' width='5' height='1.2'/%3E%3Crect x='17.5' y='34.4' width='5' height='1.2'/%3E%3Crect x='19.4' y='32.5' width='1.2' height='5'/%3E%3C/svg%3E") 14 8 / 14px 8px round;
+  color-scheme: dark;
+}
+
+/* light/dark and colour themes do nothing here */
+[data-skin="ascii"] :is(.field:has(#pal-seg), #theme-seg) { display: none !important; }
+
+/* the letter animals stay on behind the app (minimal.css hides them for its other looks) */
+[data-look="minimal"][data-skin="ascii"] .critters { display: block !important; }
+
+[data-skin="ascii"] body { text-shadow: var(--glow); }
+[data-skin="ascii"] :is(h1, h2, .clock, .brand) { font-weight: 700; color: #F2F7FF; text-shadow: 0 0 4px #8DB8FF, 0 0 14px rgba(80, 130, 255, 0.7); letter-spacing: 0; }
+[data-skin="ascii"] h1::before { content: "# "; color: var(--text-3); }
+[data-skin="ascii"] :is(.main, .side) h2::before { content: "## "; color: var(--text-3); }
+
+/* boxes */
+[data-skin="ascii"] .block { border: 0; border-image: var(--ascii-box); box-shadow: none; }
+[data-skin="ascii"] :is(select, input[type="text"], input[type="number"], input[type="date"], textarea) { border: 0; border-image: var(--ascii-box); border-radius: 0; background: transparent !important; box-shadow: none !important; }
+[data-skin="ascii"] :is(select, input, textarea):focus { outline: 0; filter: brightness(1.5); }
+
+/* brand: the pixel moon becomes text */
+[data-skin="ascii"] .brand svg, [data-skin="ascii"] .brand::before { display: none; }
+[data-skin="ascii"] .brand .lbl::before { content: "(o) "; color: var(--accent); }
+
+/* sidebar: "> Study" for the page you are on */
+[data-skin="ascii"] .nav-item { border-radius: 0; background: transparent !important; }
+[data-skin="ascii"] .nav-item .ic { display: none; }
+[data-skin="ascii"] .nav-item::before { content: "  "; white-space: pre; }
+[data-skin="ascii"] .nav-item[aria-current="page"]::before { content: "> "; color: var(--accent); }
+[data-skin="ascii"] .nav-item[aria-current="page"] { color: #F2F7FF; font-weight: 700; }
+
+/* buttons: [ Start ] */
+[data-skin="ascii"] .btn { background: transparent !important; border: 0; border-radius: 0; box-shadow: none; color: var(--text); padding: 0 4px; }
+[data-skin="ascii"] .btn::before { content: "[ "; color: var(--text-3); }
+[data-skin="ascii"] .btn::after { content: " ]"; color: var(--text-3); }
+[data-skin="ascii"] .btn.primary { color: #F2F7FF; font-weight: 700; text-shadow: 0 0 4px #8DB8FF, 0 0 12px rgba(80, 130, 255, 0.8); }
+[data-skin="ascii"] .btn.primary::before, [data-skin="ascii"] .btn.primary::after { color: var(--accent); }
+[data-skin="ascii"] .btn.danger { color: var(--danger); }
+[data-skin="ascii"] .btn:hover:not(:disabled) { color: #FFFFFF; }
+
+/* tabs and toggles: chosen one is <Week> */
+[data-skin="ascii"] .seg button { box-shadow: none !important; background: transparent !important; border-radius: 0; }
+[data-skin="ascii"] .seg button[aria-pressed="true"] { color: #F2F7FF; font-weight: 700; }
+[data-skin="ascii"] .seg button[aria-pressed="true"]::before { content: "<"; color: var(--accent); }
+[data-skin="ascii"] .seg button[aria-pressed="true"]::after { content: ">"; color: var(--accent); }
+
+/* tick boxes: [ ] and [x] */
+[data-skin="ascii"] .task input[type="checkbox"] { width: 3ch; height: auto; border: 0; border-radius: 0; background: transparent !important; color: var(--text-2); }
+[data-skin="ascii"] .task input[type="checkbox"]::before { content: "[ ]"; }
+[data-skin="ascii"] .task input[type="checkbox"]:checked::before { content: "[x]"; color: var(--success); }
+[data-skin="ascii"] .task input[type="checkbox"]:checked::after { display: none; }
+
+/* thin rules between rows become dashes */
+[data-skin="ascii"] :is(.row + .row, .trow + .trow)::before { height: 1px; background: repeating-linear-gradient(90deg, var(--separator) 0 6px, transparent 6px 9px); }
+
+/* timer: the time-left line down the left edge is a column of # */
+[data-skin="ascii"] .timer::before { width: 1ch; background: none; color: var(--accent); content: "#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#\A#"; white-space: pre; line-height: 14px; font-size: 12px; overflow: hidden; left: 6px; }
+[data-skin="ascii"] .dots i { background: none !important; width: auto; height: auto; border-radius: 0; }
+[data-skin="ascii"] .dots i::before { content: "o"; color: var(--separator); font-style: normal; }
+[data-skin="ascii"] .dots i.on::before { content: "@"; color: var(--accent); }

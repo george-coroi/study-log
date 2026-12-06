@@ -52,7 +52,7 @@
 <div class="hint">move to nudge &middot; click to scatter</div>
 
 <script>
-var BG = location.search.indexOf("bg") >= 0;
+var BG = location.search.indexOf("bg") >= 0, ASC = location.search.indexOf("ascii") >= 0;   // ASC: letters only, like the VS Code Agents creatures
 if (BG) document.documentElement.classList.add("bg");
 </script>
 <script src="sprites.js"></script>
@@ -276,6 +276,7 @@ function paint(o, sp, tick, w, h, r) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "700 " + Math.round(s * 0.8) + "px ui-monospace, 'Cascadia Mono', Consolas, monospace";
 
+  if (ASC) return paintLetters(ctx, o, sp, tick, w, h, s);
   // Soft glow behind the animal.
   var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
   g.addColorStop(0, rgba(pal[2], 0.22)); g.addColorStop(1, rgba(pal[2], 0));
@@ -296,6 +297,25 @@ function paint(o, sp, tick, w, h, r) {
       ctx.fillText(CHARS.charAt(Math.floor(twinkle * CHARS.length)), px + s / 2, py + s / 2 + 0.5);
     }
   }
+}
+
+// ASCII look (types: x body, w highlight, b dark mark, e eye, f fin): each cell is one character, chosen and coloured by how bright it is (navy -> blue -> white), brightest ones glow.
+var RAMP = ".,:;cceebbB@";
+function asciiColour(b, a) { return "hsla(" + (232 - b * 32) + "," + (b < 0.75 ? 95 : 95 - (b - 0.75) / 0.25 * 80) + "%," + (16 + Math.pow(b, 1.15) * 82) + "%," + a + ")"; }
+function paintLetters(ctx, o, sp, tick, w, h, s) {
+  var cells = sp.cells[o.frame], ox = -w / 2, oy = -h / 2;
+  ctx.font = "700 " + Math.round(s * 1.15) + "px 'Cascadia Mono', Consolas, ui-monospace, monospace";
+  for (var pass = 0; pass < 2; pass++) {                 // pass 1: bloom on the brightest letters
+    ctx.shadowBlur = pass ? s * 1.2 : 0;
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i], n = hash(o.seed, i, 7), tw = hash(o.seed, i, tick);
+      var b = c.type === 3 ? 1 : c.type === 2 ? 0.12 : c.type === 1 ? 0.85 : c.type === 4 ? 0.45 : Math.max(0.2, Math.min(0.95, 0.25 + c.edge * 0.55 + (n - 0.5) * 0.25 + (tw > 0.95 ? 0.3 : 0)));
+      if (pass && b < 0.7) continue;
+      ctx.fillStyle = asciiColour(b, c.type === 4 ? 0.8 : 1); if (pass) ctx.shadowColor = asciiColour(b, 0.9);
+      ctx.fillText(c.type === 3 ? "@" : RAMP.charAt(Math.min(11, Math.floor(b * 11 + n * 1.2))), ox + c.x * s + s / 2, oy + c.y * s + s / 2);
+    }
+  }
+  ctx.shadowBlur = 0;
 }
 
 var last = 0;

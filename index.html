@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="styles/minimal.css">
 <link rel="stylesheet" href="styles/exercise-book.css">
 <link rel="stylesheet" href="styles/studio.css">
+<link rel="stylesheet" href="styles/ascii.css">
 <style>
   /* Habits tab */
   .orbit-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; max-width: 15rem; }
@@ -369,6 +370,7 @@
                   <button type="button" data-lk="minimal">Minimal</button>
                   <button type="button" data-lk="book">Exercise Book</button>
                   <button type="button" data-lk="studio">Studio</button>
+                  <button type="button" data-lk="ascii">ASCII</button>
                 </div>
               </div>
               <div class="seg" id="theme-seg" role="group" aria-label="Theme">
@@ -1504,15 +1506,16 @@
     var p = S.ui.palette, known = PALETTES.some(function (x) { return x[0] === p; });
     if (known && p !== 'night') document.documentElement.setAttribute('data-palette', p); else document.documentElement.removeAttribute('data-palette');
     if (isMin()) document.documentElement.setAttribute('data-look', 'minimal'); else document.documentElement.removeAttribute('data-look');
-    if (S.ui.look === 'book' || S.ui.look === 'studio') document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
+    if (S.ui.look === 'book' || S.ui.look === 'studio' || S.ui.look === 'ascii') document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
   }
-  function isMin() { return S.ui.look === 'minimal' || S.ui.look === 'book' || S.ui.look === 'studio'; }   // Minimal look: no pixel art, no animal background
+  function isMin() { return S.ui.look === 'minimal' || S.ui.look === 'book' || S.ui.look === 'studio' || S.ui.look === 'ascii'; }   // Minimal look: no pixel art, no animal background
   // Background animals run in a separate page (ascii-animals.html) shown behind the app.
   function applyCritters() {
     var k = S.ui.animals, f = $('critters');
-    if (isMin()) { f.hidden = true; f.removeAttribute('src'); return; }
+    var asc = S.ui.look === 'ascii';
+    if (isMin() && !asc) { f.hidden = true; f.removeAttribute('src'); return; }
     f.hidden = k === 'off';
-    if (k !== 'off') f.src = 'ascii-animals.html?bg#' + k;
+    if (k !== 'off') f.src = 'ascii-animals.html?bg' + (asc ? '&ascii' : '') + '#' + k;   // ASCII look: letters only
   }
   function buildRing() {
     var g = $('tiles'), ns = 'http://www.w3.org/2000/svg';
