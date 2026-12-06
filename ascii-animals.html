@@ -299,13 +299,13 @@ function paint(o, sp, tick, w, h, r) {
   }
 }
 
-// ASCII look (types: x body, w highlight, b dark mark, e eye, f fin): each cell is one character, chosen and coloured by how bright it is (navy -> blue -> white), brightest ones glow.
+// ASCII look (types: x body, w highlight, b dark mark, e eye, f fin): each cell is one grey character, chosen by how bright it is.
 var RAMP = ".,:;cceebbB@";
-function asciiColour(b, a) { return "hsla(" + (232 - b * 32) + "," + (b < 0.75 ? 95 : 95 - (b - 0.75) / 0.25 * 80) + "%," + (16 + Math.pow(b, 1.15) * 82) + "%," + a + ")"; }
+function asciiColour(b, a) { return "hsla(30,6%," + (22 + b * 68) + "%," + a + ")"; }   // warm grey, to suit the terminal look
 function paintLetters(ctx, o, sp, tick, w, h, s) {
   var cells = sp.cells[o.frame], ox = -w / 2, oy = -h / 2;
   ctx.font = "700 " + Math.round(s * 1.15) + "px 'Cascadia Mono', Consolas, ui-monospace, monospace";
-  for (var pass = 0; pass < 2; pass++) {                 // pass 1: bloom on the brightest letters
+  for (var pass = 0; pass < 1; pass++) {                 // one pass: no glow in the terminal look
     ctx.shadowBlur = pass ? s * 1.2 : 0;
     for (var i = 0; i < cells.length; i++) {
       var c = cells[i], n = hash(o.seed, i, 7), tw = hash(o.seed, i, tick);
