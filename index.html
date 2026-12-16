@@ -196,21 +196,54 @@
 
       <!-- ================= PLAN ================= -->
       <section id="view-plan" data-page="plan" hidden>
-        <header class="page-head"><h1>Plan</h1><p class="sub">Your revision week. Slots repeat every week and the ticks reset on Monday.</p></header>
+        <header class="page-head"><h1>Plan</h1><p class="sub">Your revision timetable. Slots repeat every week and the ticks reset on Monday.</p></header>
         <div class="stack">
-          <form class="task-form" id="plan-form">
+          <div class="toolbar">
+            <div class="seg" id="plan-seg" role="group" aria-label="Show">
+              <button type="button" data-pv="grid">Timetable</button>
+              <button type="button" data-pv="list">List</button>
+            </div>
+            <button type="button" class="btn plain" id="tt-print">Print</button>
+          </div>
+          <form class="task-form plan-form" id="plan-form">
             <div class="field"><label class="label" for="plan-day">Day</label><select id="plan-day"></select></div>
+            <div class="field"><label class="label" for="plan-start">Start</label><select id="plan-start"></select></div>
             <div class="field"><label class="label" for="plan-subject">Subject</label><select id="plan-subject"></select></div>
             <div class="field"><label class="label" for="plan-text">What</label><input type="text" id="plan-text" maxlength="120" autocomplete="off" placeholder="Topic or task"></div>
             <div class="field"><label class="label" for="plan-mins">Minutes</label><input type="number" id="plan-mins" min="5" max="240" step="5" value="30"></div>
             <button type="submit" class="btn primary" id="plan-add">Add slot</button>
           </form>
-          <div class="block pad" id="plan-suggest-box" hidden>
-            <div class="label">Suggested to revise</div>
-            <p class="note">Based on how well you know a topic and when you last revised it. Added to the day chosen above.</p>
-            <ul id="plan-suggest"></ul>
+          <details class="block tt-build" id="tt-build">
+            <summary>Build a timetable for me</summary>
+            <div class="tt-build-body">
+              <p class="note">Fills your free time with revision blocks and short breaks. Subjects where your topic confidence is lower get more blocks, and each block gets one of your weakest or most overdue topics. Slots you added yourself stay where they are.</p>
+              <div><span class="label" id="tt-days-label">Days</span><div class="seg" id="tt-days" role="group" aria-labelledby="tt-days-label"></div></div>
+              <div class="tt-times">
+                <div class="field"><label class="label" for="tt-wd-from">Weekdays from</label><select id="tt-wd-from"></select></div>
+                <div class="field"><label class="label" for="tt-wd-to">Weekdays to</label><select id="tt-wd-to"></select></div>
+                <div class="field"><label class="label" for="tt-we-from">Weekends from</label><select id="tt-we-from"></select></div>
+                <div class="field"><label class="label" for="tt-we-to">Weekends to</label><select id="tt-we-to"></select></div>
+                <div class="field"><label class="label" for="tt-block">Block</label><select id="tt-block"></select></div>
+                <div class="field"><label class="label" for="tt-break">Break</label><select id="tt-break"></select></div>
+              </div>
+              <div><span class="label" id="tt-subj-label">Subjects</span><div class="seg" id="tt-subjects" role="group" aria-labelledby="tt-subj-label"></div></div>
+              <div class="row-between">
+                <span class="label num" id="tt-preview"></span>
+                <div class="tt-build-btns"><button type="button" class="btn danger" id="tt-clear" hidden>Remove built slots</button><button type="button" class="btn primary" id="tt-go">Build timetable</button></div>
+              </div>
+            </div>
+          </details>
+          <div id="tt-box" class="tt-box" hidden>
+            <p class="tt-print-title" id="tt-print-title">Revision timetable</p>
+            <div class="block tt-wrap"><div class="tt" id="tt"></div></div>
+            <p class="note" id="tt-note"></p>
           </div>
           <div id="plan-days" class="stack"></div>
+          <div class="block pad" id="plan-suggest-box" hidden>
+            <div class="label">Suggested to revise</div>
+            <p class="note">Based on how well you know a topic and when you last revised it. Added to the day and start time chosen above.</p>
+            <ul id="plan-suggest"></ul>
+          </div>
         </div>
       </section>
 
@@ -502,6 +535,23 @@
   </div>
 </dialog>
 
+<dialog class="sheet" id="slot-sheet" aria-labelledby="slot-title">
+  <div class="sheet-head"><h2 id="slot-title">Slot</h2><button type="button" class="x" id="slot-close" aria-label="Close">&times;</button></div>
+  <form class="slot-form" id="slot-form">
+    <div class="field"><label class="label" for="slot-day">Day</label><select id="slot-day"></select></div>
+    <div class="field"><label class="label" for="slot-start">Start</label><select id="slot-start"></select></div>
+    <div class="field"><label class="label" for="slot-mins">Minutes</label><input type="number" id="slot-mins" min="5" max="240" step="5"></div>
+    <div class="field wide"><label class="label" for="slot-subject">Subject</label><select id="slot-subject"></select></div>
+    <div class="field wide"><label class="label" for="slot-text">What</label><input type="text" id="slot-text" maxlength="120" autocomplete="off" placeholder="Topic or task"></div>
+    <label class="slot-done wide"><input type="checkbox" id="slot-done"> Done this week</label>
+  </form>
+  <div class="sheet-actions">
+    <button type="button" class="btn danger" id="slot-del">Delete</button>
+    <button type="button" class="btn" id="slot-go">Start</button>
+    <button type="submit" class="btn primary" form="slot-form">Save</button>
+  </div>
+</dialog>
+
 <dialog class="sheet setup" id="setup" aria-labelledby="setup-title">
   <div class="setup-head">
     <p class="label" id="setup-step"></p>
@@ -727,8 +777,10 @@
       subjects: subjects.map(function (n, i) { return { id: uid(), name: n, c: i % 6, board: n === 'Biology' || n === 'Chemistry' || n === 'Physics' ? 'OCR' : (NEW_BOARDS[n] || '') }; }),
       activities: acts.map(function (n) { return { id: uid(), name: n }; }),
       tasks: [], chores: [], grades: [], targets: {}, sessions: [], modules: seedModules(), plan: [], habits: [],
-      settings: { focus: 25, short: 5, long: 15, every: 4, timerMinutes: 45, staleDays: 14, goalMinutes: 120, subjectsV3: 0, setupDone: 0, colourSeq: subjects.length, gsnake: 0, gbricks: 0, gpong: 0, ggridfill: 0, gsudoku: 0 },
-      ui: { mode: 'pomodoro', subjectId: '', activityId: '', view: 'study', topicSubject: 'Biology', topicFilter: 'all', theme: 'system', collapsed: '0', animals: 'all', taskList: 'school', volume: '40', gradeSubject: 'all', palette: 'night', look: 'pixel', subjectsV2: '0', game: 'snake' },
+      settings: { focus: 25, short: 5, long: 15, every: 4, timerMinutes: 45, staleDays: 14, goalMinutes: 120, subjectsV3: 0, setupDone: 0, colourSeq: subjects.length, gsnake: 0, gbricks: 0, gpong: 0, ggridfill: 0, gsudoku: 0,
+        // timetable builder: days as bits (Mon = 1), free time in minutes after midnight, block and break lengths in minutes
+        ttDays: 127, ttWdFrom: 1020, ttWdTo: 1200, ttWeFrom: 600, ttWeTo: 780, ttBlock: 45, ttBreak: 10 },
+      ui: { mode: 'pomodoro', subjectId: '', activityId: '', view: 'study', topicSubject: 'Biology', topicFilter: 'all', theme: 'system', collapsed: '0', animals: 'all', taskList: 'school', volume: '40', gradeSubject: 'all', palette: 'night', look: 'pixel', subjectsV2: '0', game: 'snake', planView: 'grid', ttSkip: '' },
       timer: null
     };
   }
@@ -1551,11 +1603,46 @@
     persist();
     window.scrollTo(0, 0);
   }
-  /* ---------- plan: a weekly revision grid, plus spaced-repetition suggestions ---------- */
+  /* ---------- plan: a weekly revision timetable, a builder that fills your free time, and spaced-repetition suggestions ---------- */
   var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   var REVIEW_GAP = [0, 2, 4, 7, 14]; // days before a topic of that confidence level is worth revising again
+  var PPM = 1.3, GAP = 24;           // timetable: pixels per minute, and the height of a folded run of empty hours
+  var BLOCKS = [20, 25, 30, 40, 45, 50, 60, 75, 90], BREAKS = [0, 5, 10, 15, 20, 30];
   function weekKey() { return dkey(mondayOf(new Date())); }
   function todayIdx() { return (new Date().getDay() + 6) % 7; }
+  function hhmm(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  function nowMins() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function timed(p) { return typeof p.start === 'number' && p.start >= 0 && p.start < 1440; }
+  function slotEnd(p) { return p.start + p.mins; }
+  function clampMins(v) { return Math.max(5, Math.min(240, Math.round(Number(v)) || 30)); }
+  function slotName(p) { var sj = byId(S.subjects, p.subjectId); return sj ? sj.name : (p.text || 'Revision'); }
+  function startVal(sel) { return sel.value === '' ? null : Number(sel.value); }
+  // Times every `step` minutes. A value off that grid (a built block at 17:55) still gets its own option.
+  function fillTimes(sel, from, to, step, val, anyLabel) {
+    var ms = [];
+    for (var m = from; m <= to; m += step) ms.push(m);
+    if (typeof val === 'number' && ms.indexOf(val) < 0) { ms.push(val); ms.sort(function (a, b) { return a - b; }); }
+    sel.textContent = '';
+    if (anyLabel) sel.appendChild(el('option', { value: '', text: anyLabel }));
+    ms.forEach(function (x) { sel.appendChild(el('option', { value: String(x), text: hhmm(x) })); });
+    sel.value = typeof val === 'number' ? String(val) : '';
+  }
+  function fillNums(sel, list, val) {
+    if (list.indexOf(val) < 0) list = list.concat([val]).sort(function (a, b) { return a - b; });
+    sel.textContent = '';
+    list.forEach(function (n) { sel.appendChild(el('option', { value: String(n), text: n ? n + ' min' : 'None' })); });
+    sel.value = String(val);
+  }
+  function fillDays(sel, val) {
+    if (!sel.options.length) DAYS.forEach(function (n, i) { sel.appendChild(el('option', { value: String(i), text: n })); });
+    sel.value = String(val);
+  }
+  function fillPlanSubjects(sel, val) {
+    sel.textContent = '';
+    sel.appendChild(el('option', { value: '', text: 'Any subject' }));
+    S.subjects.forEach(function (s) { sel.appendChild(el('option', { value: s.id, text: subjectLabel(s) })); });
+    sel.value = byId(S.subjects, val) ? val : '';
+  }
   function planSuggestions() {
     var out = [];
     myMods().forEach(function (m) { m.topics.forEach(function (t) {
@@ -1567,20 +1654,244 @@
     out.sort(function (a, b) { return a.t.level - b.t.level || b.over - a.over; });
     return out.slice(0, 5);
   }
-  function addSlot(day, subjectId, text, mins, topicId) {
-    S.plan.push({ id: uid(), day: day, subjectId: subjectId || '', text: text, mins: mins, topicId: topicId || '', doneWeek: '' });
-    persist(); renderPlan();
+  function afterPlan() { renderPlan(); renderUpNext(); }
+  function addSlot(day, subjectId, text, mins, topicId, start) {
+    var p = { id: uid(), day: day, subjectId: subjectId || '', text: text, mins: mins, topicId: topicId || '', doneWeek: '' };
+    if (typeof start === 'number') p.start = start;
+    S.plan.push(p);
+    persist(); afterPlan();
   }
-  function renderPlan() {
-    var dsel = $('plan-day');
-    if (!dsel.options.length) { DAYS.forEach(function (n, i) { dsel.appendChild(el('option', { value: String(i), text: n })); }); dsel.value = String(todayIdx()); }
-    var ssel = $('plan-subject'), cur = ssel.value; ssel.textContent = '';
-    ssel.appendChild(el('option', { value: '', text: 'Any subject' }));
-    S.subjects.forEach(function (s) { ssel.appendChild(el('option', { value: s.id, text: subjectLabel(s) })); });
-    ssel.value = cur;
+  // The block running now, or the next one still to come today (for Up next).
+  function ttNext() {
+    var d = todayIdx(), now = nowMins(), wk = weekKey();
+    var list = S.plan.filter(function (p) { return p.day === d && timed(p) && p.doneWeek !== wk && slotEnd(p) > now; });
+    list.sort(function (a, b) { return a.start - b.start; });
+    return list.length ? { p: list[0], live: list[0].start <= now } : null;
+  }
+
+  /* builder */
+  function ttDayOn(i) { return (S.settings.ttDays >> i) & 1; }
+  function ttSkip() { return S.ui.ttSkip ? S.ui.ttSkip.split(',') : []; }
+  function ttSubjects() { var skip = ttSkip(); return S.subjects.filter(function (s) { return skip.indexOf(s.id) < 0; }); }
+  // Block start times inside each chosen day's free time, stepping round any slot you added yourself.
+  function ttFreeSlots() {
+    var st = S.settings, out = [];
+    for (var d = 0; d < 7; d++) {
+      if (!ttDayOn(d)) continue;
+      var day = d, t = d < 5 ? st.ttWdFrom : st.ttWeFrom, to = d < 5 ? st.ttWdTo : st.ttWeTo;
+      var mine = S.plan.filter(function (p) { return !p.gen && p.day === day && timed(p); });
+      while (t + st.ttBlock <= to) {
+        var clash = 0, at = t;
+        mine.forEach(function (p) { if (p.start < at + st.ttBlock && slotEnd(p) > at) clash = Math.max(clash, slotEnd(p)); });
+        if (clash) { t = clash + st.ttBreak; continue; }
+        out.push({ day: d, start: t });
+        t += st.ttBlock + st.ttBreak;
+      }
+    }
+    return out;
+  }
+  function subjectTopics(s) {
+    var out = [];
+    S.modules.forEach(function (m) { if (m.subject.toLowerCase() === s.name.toLowerCase()) out = out.concat(m.topics); });
+    return out;
+  }
+  // A share of 1 when every rated topic is Nailed it, 2 for Confident, 3 for Getting there, 4 for Shaky.
+  // A subject with nothing rated counts as Confident.
+  function ttWeight(s) {
+    var sum = 0, n = 0;
+    subjectTopics(s).forEach(function (t) { if (t.level > 0) { sum += t.level; n++; } });
+    return n ? 5 - sum / n : 2;
+  }
+  // Rated topics, weakest first, then the longest overdue (the same order as the suggestions).
+  function ttTopicQueue(s) {
+    return subjectTopics(s).filter(function (t) { return t.level > 0; }).map(function (t) {
+      return { t: t, over: (t.revised ? daysSince(t.revised) : 999) - REVIEW_GAP[Math.min(t.level, 4)] };
+    }).sort(function (a, b) { return a.t.level - b.t.level || b.over - a.over; }).map(function (r) { return r.t; });
+  }
+  function ttBuild() {
+    var subs = ttSubjects();
+    if (!subs.length) { toast('Pick at least one subject.'); return; }
+    var before = S.plan.slice();
+    S.plan = S.plan.filter(function (p) { return !p.gen; });
+    var slots = ttFreeSlots();
+    if (!slots.length) { S.plan = before; toast('There is no room for a block. Widen the times or shorten the blocks.'); return; }
+    var w = subs.map(ttWeight), tot = w.reduce(function (a, b) { return a + b; }, 0);
+    var want = w.map(function (x) { return slots.length * x / tot; }), got = subs.map(function () { return 0; });
+    var queues = subs.map(ttTopicQueue), taken = {}, day = -1, onDay = {}, prev = -1;
+    S.plan.forEach(function (p) { if (p.topicId) taken[p.topicId] = 1; });
+    // Each block goes to the subject furthest behind its share, avoiding a repeat on the same day and back-to-back blocks.
+    slots.forEach(function (sl) {
+      if (sl.day !== day) { day = sl.day; onDay = {}; }
+      var best = 0, top = -Infinity;
+      subs.forEach(function (s, i) {
+        var score = want[i] - got[i] - 100 * (onDay[i] || 0) - (i === prev ? 50 : 0);
+        if (score > top) { top = score; best = i; }
+      });
+      got[best]++; onDay[best] = (onDay[best] || 0) + 1; prev = best;
+      var q = queues[best], t = null;
+      while (q.length && !t) { t = q.shift(); if (taken[t.id]) t = null; }
+      if (t) taken[t.id] = 1;
+      S.plan.push({ id: uid(), day: sl.day, start: sl.start, mins: S.settings.ttBlock, subjectId: subs[best].id, text: t ? t.code + ' ' + t.title : '', topicId: t ? t.id : '', doneWeek: '', gen: 1 });
+    });
+    S.ui.planView = 'grid'; $('tt-build').open = false;
+    persist(); afterPlan();
+    toast('Timetable built: ' + slots.length + ' blocks, ' + fmtDur(slots.length * S.settings.ttBlock * 60) + ' a week.', function () { S.plan = before; persist(); afterPlan(); });
+  }
+  var TT_TIMES = [['tt-wd-from', 'ttWdFrom', 0], ['tt-wd-to', 'ttWdTo', 1], ['tt-we-from', 'ttWeFrom', 0], ['tt-we-to', 'ttWeTo', 1]];
+  function renderBuild() {
+    var st = S.settings;
+    TT_TIMES.forEach(function (r) { fillTimes($(r[0]), r[2] ? 390 : 360, r[2] ? 1440 : 1410, 30, st[r[1]]); });
+    fillNums($('tt-block'), BLOCKS, st.ttBlock);
+    fillNums($('tt-break'), BREAKS, st.ttBreak);
+    var days = $('tt-days'); days.textContent = '';
+    DAY_NAMES.forEach(function (n, i) {
+      var b = el('button', { type: 'button', 'aria-pressed': String(!!ttDayOn(i)), text: n });
+      b.addEventListener('click', function () { S.settings.ttDays ^= 1 << i; b.setAttribute('aria-pressed', String(!!ttDayOn(i))); persist(); ttPreview(); });
+      days.appendChild(b);
+    });
+    var subs = $('tt-subjects'); subs.textContent = '';
+    S.subjects.forEach(function (s) {
+      var b = el('button', { type: 'button', 'aria-pressed': String(ttSkip().indexOf(s.id) < 0), text: s.name, title: subjectLabel(s) });
+      b.addEventListener('click', function () {
+        var on = b.getAttribute('aria-pressed') === 'true';
+        var k = ttSkip().filter(function (id) { return id !== s.id && byId(S.subjects, id); });
+        if (on) k.push(s.id);
+        S.ui.ttSkip = k.join(','); b.setAttribute('aria-pressed', String(!on)); persist(); ttPreview();
+      });
+      subs.appendChild(b);
+    });
+    if (!S.subjects.length) subs.appendChild(el('span', { class: 'note', text: 'No subjects. Add one in Settings.' }));
+    $('tt-clear').hidden = !S.plan.some(function (p) { return p.gen; });
+    ttPreview();
+  }
+  function ttPreview() {
+    var n = ttFreeSlots().length, k = ttSubjects().length;
+    $('tt-preview').textContent = !k ? 'Pick at least one subject.' : n ? n + (n === 1 ? ' block' : ' blocks') + ' \u00b7 ' + fmtDur(n * S.settings.ttBlock * 60) + ' a week' : 'No room for a block with these times.';
+    $('tt-go').disabled = !n || !k;
+  }
+  TT_TIMES.concat([['tt-block', 'ttBlock'], ['tt-break', 'ttBreak']]).forEach(function (r) {
+    $(r[0]).addEventListener('change', function () { S.settings[r[1]] = Number($(r[0]).value); persist(); ttPreview(); });
+  });
+  $('tt-go').addEventListener('click', function () {
+    var n = S.plan.filter(function (p) { return p.gen; }).length;
+    if (!n) { ttBuild(); return; }
+    confirmSheet('Rebuild your timetable?', 'This replaces the ' + n + (n === 1 ? ' block' : ' blocks') + ' the builder made last time, ticks included. Slots you added yourself stay.', 'Rebuild', ttBuild);
+  });
+  $('tt-clear').addEventListener('click', function () {
+    var before = S.plan.slice();
+    S.plan = S.plan.filter(function (p) { return !p.gen; });
+    var n = before.length - S.plan.length;
+    persist(); afterPlan();
+    toast(n + (n === 1 ? ' built slot removed.' : ' built slots removed.'), function () { S.plan = before; persist(); afterPlan(); });
+  });
+
+  /* the timetable grid */
+  // Slots that overlap on the same day sit side by side: l is the lane, n the number of lanes in that group.
+  function lanes(list) {
+    var out = [], group = [], ends = [], groupEnd = -1;
+    function close() { group.forEach(function (r) { r.n = ends.length; }); group = []; ends = []; }
+    list.forEach(function (p) {
+      if (p.start >= groupEnd) close();
+      var l = 0;
+      while (l < ends.length && ends[l] > p.start) l++;
+      ends[l] = slotEnd(p); groupEnd = Math.max(groupEnd, slotEnd(p));
+      var r = { p: p, l: l, n: 1 }; group.push(r); out.push(r);
+    });
+    close();
+    return out;
+  }
+  // Hour bands from lo to hi. Two or more empty hours in a row (school, say) fold into one thin band, so the evening and
+  // weekend blocks are not miles apart. y(m) gives the pixel height of a time.
+  function ttScale(tm, lo, hi) {
+    var used = {}, segs = [], top = 0, h, run;
+    tm.forEach(function (p) { for (var k = Math.floor(p.start / 60); k * 60 < slotEnd(p); k++) used[k] = 1; });
+    for (h = lo / 60; h < hi / 60; h++) {
+      run = 0;
+      if (tm.length) while (h + run < hi / 60 && !used[h + run]) run++;
+      if (run >= 2) { segs.push({ from: h * 60, to: (h + run) * 60, y: top, gap: true }); top += GAP; h += run - 1; }
+      else { segs.push({ from: h * 60, to: h * 60 + 60, y: top }); top += 60 * PPM; }
+    }
+    return { segs: segs, height: Math.round(top), y: function (m) {
+      for (var i = 0; i < segs.length; i++) {
+        var g = segs[i];
+        if (m < g.to) return Math.round(g.y + Math.max(0, m - g.from) * (g.gap ? GAP / (g.to - g.from) : PPM));
+      }
+      return Math.round(top);
+    } };
+  }
+  var ttScrolled = false;
+  function renderGrid() {
+    var box = $('tt'), wk = weekKey(), ti = todayIdx(), now = nowMins(), mon = mondayOf(new Date());
+    var tm = S.plan.filter(timed), loose = S.plan.filter(function (p) { return !timed(p); });
+    var lo = 1440, hi = 0;
+    tm.forEach(function (p) { lo = Math.min(lo, p.start); hi = Math.max(hi, slotEnd(p)); });
+    if (!tm.length) { lo = 16 * 60; hi = 20 * 60; }
+    lo = Math.floor(lo / 60) * 60; hi = Math.ceil(Math.min(hi, 1440) / 60) * 60;
+    var sc = ttScale(tm, lo, hi), y = sc.y;
+    box.textContent = '';
+    box.setAttribute('style', '--h:' + sc.height + 'px');
+    var head = el('div', { class: 'tt-head' }, [el('span')]);
+    var body = el('div', { class: 'tt-body' }), axis = el('div', { class: 'tt-axis', 'aria-hidden': 'true' });
+    sc.segs.forEach(function (g) {
+      body.appendChild(el('i', { class: g.gap ? 'tt-gap' : 'tt-line', style: 'top:' + Math.round(g.y) + 'px' + (g.gap ? ';height:' + GAP + 'px' : ''), 'aria-hidden': 'true', title: g.gap ? 'Nothing planned ' + hhmm(g.from) + ' to ' + hhmm(g.to) : '' }));
+      axis.appendChild(el('span', { style: 'top:' + Math.round(g.y) + 'px', text: hhmm(g.from) }));
+    });
+    body.appendChild(el('i', { class: 'tt-line', style: 'top:' + sc.height + 'px', 'aria-hidden': 'true' }));
+    axis.appendChild(el('span', { style: 'top:' + sc.height + 'px', text: hhmm(hi) }));
+    body.appendChild(axis);
+    var any = el('div', { class: 'tt-any' }, [el('span', { class: 'label', text: 'Any time' })]);
+    DAYS.forEach(function (name, i) {
+      var mine = tm.filter(function (p) { return p.day === i; }).sort(function (a, b) { return a.start - b.start || a.mins - b.mins; });
+      var free = loose.filter(function (p) { return p.day === i; }), mins = 0;
+      mine.concat(free).forEach(function (p) { mins += p.mins; });
+      head.appendChild(el('div', { class: 'tt-day' + (i === ti ? ' today' : '') }, [
+        el('b', { text: DAY_NAMES[i] + ' ' + addDays(mon, i).getDate() }),
+        el('span', { class: 'num', text: mins ? fmtDur(mins * 60) : '' })
+      ]));
+      var col = el('div', { class: 'tt-col' + (i === ti ? ' today' : '') });
+      lanes(mine).forEach(function (r) {
+        var p = r.p, sj = byId(S.subjects, p.subjectId), done = p.doneWeek === wk;
+        var live = i === ti && p.start <= now && now < slotEnd(p);
+        var hpx = Math.max(14, y(Math.min(slotEnd(p), hi)) - y(p.start) - 2);
+        var range = hhmm(p.start) + '\u2013' + hhmm(slotEnd(p)), what = sj ? p.text : '';
+        var b = el('button', {
+          type: 'button', class: 'tt-slot' + (done ? ' done' : '') + (live ? ' now' : '') + (hpx < 44 ? ' short' : '') + (hpx < 28 ? ' tiny' : ''),
+          style: 'top:' + y(p.start) + 'px;height:' + hpx + 'px;--l:' + r.l + ';--n:' + r.n + ';--c:' + subjectColour(sj),
+          title: range + ' ' + slotName(p) + (what ? ': ' + what : ''),
+          'aria-label': DAYS[i] + ' ' + hhmm(p.start) + ' to ' + hhmm(slotEnd(p)) + ', ' + slotName(p) + (what ? ', ' + what : '') + (done ? ', done' : '')
+        }, [
+          el('span', { class: 'tt-time', text: range }),
+          el('span', { class: 'tt-subj', text: (done ? '\u2713 ' : '') + slotName(p) }),
+          el('span', { class: 'tt-what', text: what })
+        ]);
+        b.addEventListener('click', function () { openSlot(p); });
+        col.appendChild(b);
+      });
+      if (i === ti && now >= lo && now <= hi) col.appendChild(el('i', { class: 'tt-now', style: 'top:' + y(now) + 'px', 'aria-hidden': 'true' }));
+      body.appendChild(col);
+      var cell = el('div', { class: 'tt-any-day' });
+      free.forEach(function (p) {
+        var sj = byId(S.subjects, p.subjectId), done = p.doneWeek === wk, what = sj ? p.text : '';
+        var b = el('button', { type: 'button', class: 'tt-chip' + (done ? ' done' : ''), style: '--c:' + subjectColour(sj), title: slotName(p) + (what ? ': ' + what : '') + ' \u00b7 ' + p.mins + ' min' },
+          [(done ? '\u2713 ' : '') + slotName(p) + ' \u00b7 ' + p.mins + 'm']);
+        b.addEventListener('click', function () { openSlot(p); });
+        cell.appendChild(b);
+      });
+      any.appendChild(cell);
+    });
+    box.appendChild(head); box.appendChild(body);
+    if (loose.length) box.appendChild(any);
+    // On a narrow screen the grid scrolls sideways: start with today in view.
+    var wrap = box.parentNode, tc = body.children[body.children.length - 7 + ti] || null;
+    if (!ttScrolled && tc && wrap.scrollWidth > wrap.clientWidth) { ttScrolled = true; wrap.scrollLeft = Math.max(0, tc.getBoundingClientRect().left - wrap.getBoundingClientRect().left - axis.offsetWidth); }
+    $('tt-note').textContent = tm.length ? 'Click a block to move it, change it, tick it off or start the timer.' : 'No slots with a start time yet. Add one above, or let Orbit build a timetable for you.';
+    $('tt-print-title').textContent = 'Revision timetable \u00b7 week of ' + mon.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function renderList() {
     var wk = weekKey(), box = $('plan-days'); box.textContent = '';
     DAYS.forEach(function (name, i) {
       var slots = S.plan.filter(function (p) { return p.day === i; }), mins = 0;
+      slots.sort(function (a, b) { return (timed(a) ? a.start : 1440) - (timed(b) ? b.start : 1440); });
       slots.forEach(function (p) { mins += p.mins; });
       var head = el('div', { class: 'row-between' }, [el('span', { class: 'label', text: name + (i === todayIdx() ? ' · today' : '') }), el('span', { class: 'label num', text: slots.length ? fmtDur(mins * 60) : '' })]);
       var ul = el('ul', {});
@@ -1588,8 +1899,11 @@
       slots.forEach(function (p) {
         var sj = byId(S.subjects, p.subjectId), done = p.doneWeek === wk;
         var cb = el('input', { type: 'checkbox', id: 'plan-' + p.id }); cb.checked = done;
-        cb.addEventListener('change', function () { p.doneWeek = cb.checked ? wk : ''; persist(); renderPlan(); });
-        var kids = [el('label', {}, [cb, el('span', { class: 't', text: p.text || (sj ? sj.name : 'Revision') })]), el('span', { class: 'tag', text: p.mins + ' min' })];
+        cb.addEventListener('change', function () { p.doneWeek = cb.checked ? wk : ''; persist(); afterPlan(); });
+        var lab = [cb];
+        if (timed(p)) lab.push(el('span', { class: 'time', text: hhmm(p.start) }));
+        lab.push(el('span', { class: 't', text: p.text || (sj ? sj.name : 'Revision') }));
+        var kids = [el('label', {}, lab), el('span', { class: 'tag', text: p.mins + ' min' })];
         if (sj) {
           kids.push(el('span', { class: 'tag', text: sj.name, title: subjectLabel(sj) }));
           var go = el('button', { type: 'button', class: 'btn plain', text: 'Start' });
@@ -1597,27 +1911,92 @@
           kids.push(go);
         }
         var x = el('button', { type: 'button', class: 'x', title: 'Delete', 'aria-label': 'Delete slot', text: '\u00d7' });
-        x.addEventListener('click', function () { removeWithUndo(function () { return S.plan; }, p, 'Slot removed.', renderPlan); });
+        x.addEventListener('click', function () { removeWithUndo(function () { return S.plan; }, p, 'Slot removed.', afterPlan); });
         kids.push(x);
         ul.appendChild(el('li', { class: 'row task' + (done ? ' done' : '') }, kids));
       });
       box.appendChild(el('div', {}, [head, el('div', { class: 'block' }, [ul])]));
     });
+  }
+  var buildOpened = false;
+  function renderPlan() {
+    var pv = S.ui.planView === 'list' ? 'list' : 'grid';
+    Array.prototype.forEach.call($('plan-seg').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-pv') === pv)); });
+    $('tt-box').hidden = pv !== 'grid'; $('plan-days').hidden = pv !== 'list'; $('tt-print').hidden = pv !== 'grid';
+    var dsel = $('plan-day');
+    if (!dsel.options.length) fillDays(dsel, todayIdx());
+    if (!$('plan-start').options.length) fillTimes($('plan-start'), 360, 1425, 15, null, 'Any time');
+    fillPlanSubjects($('plan-subject'), $('plan-subject').value);
+    if (!buildOpened) { buildOpened = true; $('tt-build').open = !S.plan.some(timed); }   // open the builder on a first visit with no timetable yet
+    renderBuild();
+    if (pv === 'grid') renderGrid(); else renderList();
     var sug = planSuggestions(), sl = $('plan-suggest'); sl.textContent = '';
     $('plan-suggest-box').hidden = !sug.length;
     sug.forEach(function (r) {
       var sj = null; S.subjects.forEach(function (s) { if (s.name === r.m.subject) sj = s; });
       var add = el('button', { type: 'button', class: 'btn plain', text: 'Add' });
-      add.addEventListener('click', function () { addSlot(Number($('plan-day').value), sj ? sj.id : '', r.t.code + ' ' + r.t.title, 30, r.t.id); });
+      add.addEventListener('click', function () { addSlot(Number($('plan-day').value), sj ? sj.id : '', r.t.code + ' ' + r.t.title, 30, r.t.id, startVal($('plan-start'))); });
       sl.appendChild(el('li', { class: 'row' }, [el('span', { class: 'grow' }, [r.t.code + ' ' + r.t.title, el('span', { class: 'sec', text: r.m.subject + ' \u00b7 ' + LEVELS[r.t.level] + ' \u00b7 ' + revisedText(r.t) })]), add]));
     });
   }
+  Array.prototype.forEach.call($('plan-seg').children, function (b) {
+    b.addEventListener('click', function () { S.ui.planView = b.getAttribute('data-pv'); persist(); renderPlan(); });
+  });
+  $('tt-print').addEventListener('click', function () { window.print(); });
   $('plan-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    var text = $('plan-text').value.trim(), mins = Math.max(5, Math.min(240, Number($('plan-mins').value) || 30));
+    var text = $('plan-text').value.trim(), mins = clampMins($('plan-mins').value), st = startVal($('plan-start'));
     if (!text && !$('plan-subject').value) { $('plan-text').focus(); return; }
-    addSlot(Number($('plan-day').value), $('plan-subject').value, text, mins, '');
+    addSlot(Number($('plan-day').value), $('plan-subject').value, text, mins, '', st);
     $('plan-text').value = '';
+    if (st !== null && Math.ceil((st + mins) / 15) * 15 <= 1425) $('plan-start').value = String(Math.ceil((st + mins) / 15) * 15);   // ready for the next slot straight after
+  });
+
+  /* editing one slot */
+  var slotEdit = null;
+  function openSlot(p) {
+    var d = $('slot-sheet');
+    if (!d.showModal) return;
+    slotEdit = p;
+    $('slot-title').textContent = slotName(p);
+    fillDays($('slot-day'), p.day);
+    fillTimes($('slot-start'), 360, 1425, 15, timed(p) ? p.start : null, 'Any time');
+    $('slot-mins').value = String(p.mins);
+    fillPlanSubjects($('slot-subject'), p.subjectId);
+    $('slot-text').value = p.text || '';
+    $('slot-done').checked = p.doneWeek === weekKey();
+    $('slot-go').hidden = !byId(S.subjects, p.subjectId);
+    d.showModal();
+  }
+  $('slot-sheet').addEventListener('close', function () { slotEdit = null; });
+  $('slot-close').addEventListener('click', function () { $('slot-sheet').close(); });
+  $('slot-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = slotEdit;
+    if (!p) return;
+    var was = [p.day, p.start, p.mins, p.subjectId, p.text].join('|'), wasTopic = [p.subjectId, p.text].join('|');
+    var st = startVal($('slot-start'));
+    p.day = Number($('slot-day').value);
+    if (st === null) delete p.start; else p.start = st;
+    p.mins = clampMins($('slot-mins').value);
+    p.subjectId = $('slot-subject').value;
+    p.text = $('slot-text').value.trim();
+    p.doneWeek = $('slot-done').checked ? weekKey() : '';
+    if ([p.subjectId, p.text].join('|') !== wasTopic) p.topicId = '';
+    if ([p.day, p.start, p.mins, p.subjectId, p.text].join('|') !== was) delete p.gen;   // a built block you change by hand is yours now, so a rebuild leaves it alone
+    $('slot-sheet').close();
+    persist(); afterPlan();
+  });
+  $('slot-go').addEventListener('click', function () {
+    var sj = slotEdit && byId(S.subjects, slotEdit.subjectId);
+    $('slot-sheet').close();
+    if (!sj) return;
+    S.ui.subjectId = sj.id; persist(); setView('study'); renderTimer();
+  });
+  $('slot-del').addEventListener('click', function () {
+    var p = slotEdit;
+    $('slot-sheet').close();
+    if (p) removeWithUndo(function () { return S.plan; }, p, 'Slot removed.', afterPlan);
   });
 
   /* ---------- orbit: habits, a week grid per habit, and a five-week constellation ---------- */
@@ -2037,6 +2416,13 @@
       var b = el('button', { type: 'button', class: 'row nx', title: tip || '' }, [lead, el('span', { class: 'grow', text: text }), el('span', { class: cls, text: kind })]);
       b.addEventListener('click', go); box.appendChild(b);
     }
+    var nx = ttNext();
+    if (nx) {
+      var nsj = byId(S.subjects, nx.p.subjectId);
+      row(el('i', { class: 'sdot', style: '--c:' + subjectColour(nsj) }), slotName(nx.p) + (nsj && nx.p.text ? ': ' + nx.p.text : ''), nx.live ? 'Now' : hhmm(nx.p.start), 'kind',
+        function () { if (nsj) { S.ui.subjectId = nsj.id; persist(); setView('study'); renderTimer(); } else setView('plan'); },
+        'On your timetable: ' + hhmm(nx.p.start) + ' to ' + hhmm(slotEnd(nx.p)) + '. Click to pick it for your next session.');
+    }
     var idle = neglected();
     if (idle) row(el('i', { class: 'sdot', style: '--c:' + subjectColour(idle.s) }), idle.s.name, idle.d + 'd idle', 'kind idle',
       function () { S.ui.subjectId = idle.s.id; persist(); setView('study'); renderTimer(); },
@@ -2051,7 +2437,7 @@
     due.slice(0, 3).forEach(function (t) {
       row(el('span', { class: 'kcode', text: t.code }), t.title, 'Due', 'kind due', function () { S.ui.topicFilter = 'attention'; setView('topics'); });
     });
-    if (!idle && !tasks.length && !chores.length && !due.length) box.appendChild(el('p', { class: 'empty', text: 'Nothing waiting. Add a task or rate a topic.' }));
+    if (!nx && !idle && !tasks.length && !chores.length && !due.length) box.appendChild(el('p', { class: 'empty', text: 'Nothing waiting. Add a task or rate a topic.' }));
     $('nx-start').disabled = T.running;
     $('nx-start').textContent = T.running ? 'Timer running' : 'Start focusing';
   }
@@ -2350,7 +2736,7 @@
   $('nx-start').addEventListener('click', function () { setView('study'); if (!T.running) { start(); } renderUpNext(); });
   window.addEventListener('resize', function () { if (reduceMotion) drawSide(0); });
 
-  function renderAll() { renderTimer(); renderToday(); renderTasks(); renderStats(); renderTopics(); renderGrades(); renderSide(); }
+  function renderAll() { renderTimer(); renderToday(); renderTasks(); renderStats(); renderTopics(); renderGrades(); renderSide(); if (S.ui.view === 'plan') renderPlan(); }
 
   /* ---------- events ---------- */
   Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
@@ -2700,6 +3086,11 @@
   updateClock();
   persist();
   setInterval(tick, 250);
+  // Once a minute: move the timetable's now line and refresh Up next. Skipped while a slot has focus, so keyboard users keep their place.
+  setInterval(function () {
+    renderUpNext();
+    if (S.ui.view === 'plan' && S.ui.planView !== 'list' && !$('tt').contains(document.activeElement)) renderGrid();
+  }, 60000);
 
   /* ASCII look: a terminal status line along the bottom (spinner, what the timer is doing, a session bar, today, a clock)
      and page titles that type themselves out. Runs 10 times a second; does nothing in the other looks. */

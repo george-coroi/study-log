@@ -26,7 +26,7 @@ If it helps your revision, a star on this page helps other students find it.
 | **Study** | Pomodoro, timer and stopwatch. Every session has a subject and an activity. |
 | **Tasks** | Separate school and personal to-do lists. |
 | **Topics** | Topic lists with a confidence rating and last-revised date for each, plus revision reminders. Science follows OCR Gateway A. Maths (1MA1) is laid out term by term from Year 9 to 11, with CGP revision guide page numbers. Maths, Further Maths (7M20), Computer Science (1CP2), French (1FR1) and Italian (1IN0) follow the Pearson Edexcel specifications. History (8145) and Design and Technology (8552) follow AQA. You can edit any list. |
-| **Plan** | A weekly revision plan with spaced-repetition suggestions. |
+| **Plan** | A weekly revision timetable. Tell it when you are free and it builds one for you, giving more blocks to the subjects you are least confident in and a weak or overdue topic to each block. Click a block to move it, tick it off or start the timer, print it on one A4 page, and see the next block under Up next. There is also a list view and spaced-repetition suggestions. |
 | **Habits** | Daily habits and a five-week heat map. |
 | **Grades** | A tab for each subject, with target grades. |
 | **Stats** | Daily and weekly totals. |
