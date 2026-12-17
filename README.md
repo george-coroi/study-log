@@ -73,16 +73,16 @@ The Google button then appears in Settings > Account. Accounts do not work when 
 | File | What it is |
 | --- | --- |
 | `index.html` | the page |
-| `app.js` | the whole app |
+| `boot.js` | starts the app: the Rust build, or `app.js` where WebAssembly cannot run |
+| `rust/` | the whole app, in Rust; `rust/build.sh` rebuilds `wasm/` |
+| `wasm/` | the built app, committed because GitHub Pages has no build step |
+| `app.js` | the same app in plain JavaScript, kept as the fallback |
 | `styles/` | colours, spacing and layout |
 | `sprites.js`, `ascii-animals.html` | the animals |
 | `cloud.js` | Google sign-in and saving to your account |
 | `firebase-config.js` | your Firebase settings |
 | `firestore.rules` | who can read and write what |
 | `docs/` | the images on this page |
-| `orbit-rs.html`, `orbit-rs.js` | the same app built from Rust (test page) |
-| `rust/` | the Rust source; `rust/build.sh` rebuilds `wasm/` |
-| `wasm/` | the built Rust app, committed because GitHub Pages has no build step |
 
 ## Known limits
 
