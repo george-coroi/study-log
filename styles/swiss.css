@@ -1,65 +1,109 @@
-/* Swiss look: an International Typographic Style page with one poster on it.
-   The page is paper (or black) ruled in hairlines: square cells, no shadows, Geist set big and flush left, mono
-   labels and numbered sections. The one loud thing is the timer: a full-bleed liquid gradient (fuchsia into lime
-   by default) with giant black numerals, whose light drifts toward the pointer. The only round things are the
-   controls that float on it, made of Liquid Glass: in Chromium they bend what is behind them (the #lens filter in
-   index.html; motion.js sets data-lens), elsewhere they blur it. The main button leans toward the pointer and,
-   while a session runs, fills from left to right as a progress bar. Chosen things are lime with forest ink.
-   The colour theme picks the gradient: Night = hot fuchsia with lime pools; Sakura = pinks; Mint = greens; Ember = orange to
-   yellow. Sits on minimal.css (data-skin="swiss"). Pointer effects live in motion.js. */
+/* Swiss look: a Swiss poster set in Liquid Glass.
+   The whole page is a grainy gradient (hot fuchsia with lime pools by default, a sunset in Ember). The sidebar and
+   every panel are frosted glass floating on it; text on the bare gradient is pure black (pure white in dark mode,
+   where the gradient is dimmed). Geist is set big and light, with mono labels and numbered sections. The timer is
+   the one clear pane: it shows the gradient behind it at full colour, with giant black numerals and a light that
+   drifts toward the pointer. The controls on it are Liquid Glass lenses: in Chromium they bend what is behind them
+   (the #lens filter in index.html; motion.js sets data-lens), elsewhere they blur it. The main button leans toward
+   the pointer and, while a session runs, fills from left to right as a progress bar. Chosen things are lime with
+   forest ink. Colour themes: Night = fuchsia and lime; Sakura = pinks; Mint = greens; Ember = sunset.
+   Sits on minimal.css (data-skin="swiss"). Pointer effects live in motion.js. */
 
 /* the light in the gradient glides after the pointer instead of jumping to it */
 @property --px { syntax: "<length-percentage>"; inherits: false; initial-value: 88%; }
 @property --py { syntax: "<length-percentage>"; inherits: false; initial-value: 6%; }
 
 /* ---------- colour themes: the poster's gradient, the chosen colour and its ink, the small hot marks ---------- */
-[data-skin="swiss"] { --sw-f1: #F0168E; --sw-f2: #FF3FA6; --sw-f3: #FF6EBB; --sw-pool: #D4FF3D; --sw-blob: #E2FF6B; --sw-sel: #D4FF3D; --sw-on-sel: #04321E; --sw-hot: #F0168E; }
+[data-skin="swiss"] {
+  --sw-f1: #F0168E; --sw-f2: #FF3FA6; --sw-f3: #FF6EBB; --sw-pool: #D4FF3D; --sw-blob: #E2FF6B; --sw-sel: #D4FF3D; --sw-on-sel: #04321E; --sw-hot: #F0168E;
+  --sw-ground:
+    radial-gradient(55% 60% at 100% 100%, var(--sw-pool) 0 22%, transparent 64%),
+    radial-gradient(34% 40% at 96% 0%, var(--sw-blob) 0 8%, transparent 62%),
+    linear-gradient(118deg, var(--sw-f1), var(--sw-f2) 55%, var(--sw-f3));
+  --sw-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+  --sw-r: 20px;
+}
 [data-skin="swiss"][data-palette="sakura"] { --sw-f1: #FF1F8F; --sw-f2: #FF4FAA; --sw-f3: #FF85C4; --sw-pool: #FFD3EA; --sw-blob: #FFFFFF; --sw-sel: #FFB3D9; --sw-on-sel: #3A0820; --sw-hot: #FF1F8F; }
 [data-skin="swiss"][data-palette="mint"] { --sw-f1: #00B866; --sw-f2: #14D07E; --sw-f3: #3FE29A; --sw-pool: #D4FF3D; --sw-blob: #ECFF8F; --sw-sel: #D4FF3D; --sw-on-sel: #04321E; --sw-hot: #00B866; }
-[data-skin="swiss"][data-palette="ember"] { --sw-f1: #FF4A12; --sw-f2: #FF6A1F; --sw-f3: #FF8A2A; --sw-pool: #FFE03A; --sw-blob: #FFF08A; --sw-sel: #FFD60A; --sw-on-sel: #3A0E02; --sw-hot: #FF4A12; }
+[data-skin="swiss"][data-palette="ember"] {
+  --sw-blob: #FFF08A; --sw-sel: #FFD60A; --sw-on-sel: #3A0E02; --sw-hot: #FF4A12;
+  --sw-ground:
+    radial-gradient(60% 46% at 50% 100%, #FFF4B8 0 16%, transparent 70%),
+    radial-gradient(40% 40% at 100% 0%, #FF3D8B 0 10%, transparent 65%),
+    linear-gradient(180deg, #E0217F 0%, #FF4560 28%, #FF7A2A 56%, #FFAE34 80%, #FFD45C 100%);
+}
 
-/* ---------- Light: paper ---------- */
+/* ---------- Light: bright gradient, white frosted glass ---------- */
+/* Tokens at the root are for text on the bare gradient; glass panels swap in the --sw-g-* set */
 :root:root:root:root[data-look="minimal"][data-skin="swiss"] {
   --font-ui: "Geist", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-display: "Geist", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
   --bg: #F1F0EB;
-  --surface: transparent; --surface-raised: #FAFAF7; --m-timer: transparent; --m-line2: rgba(10, 10, 10, 0.28);
-  --text: #0A0A0A; --text-2: #3B3B38; --text-3: #5C5C57;
-  --separator: rgba(10, 10, 10, 0.16); --fill: rgba(10, 10, 10, 0.05);
+  --surface: transparent; --surface-raised: #FAFAF7; --m-timer: transparent; --m-line2: rgba(0, 0, 0, 0.3);
+  --text: #000000; --text-2: #000000; --text-3: #000000;
+  --separator: rgba(0, 0, 0, 0.16); --fill: rgba(0, 0, 0, 0.06);
   --accent: #0A0A0A; --accent-hover: #000000; --accent-text: #FFFFFF; --accent-solid: #0A0A0A; --accent-solid-hover: #000000; --accent-glow: transparent;
   --success: #12733F; --danger: #B3141B; --scrim: rgba(10, 10, 10, 0.42);
   --selection: color-mix(in srgb, var(--sw-sel) 80%, transparent);
   --seg-thumb: var(--sw-sel);
-  --shadow-float: 0 1px 0 rgba(10, 10, 10, 0.06), 0 18px 48px rgba(10, 10, 10, 0.16);
+  --shadow-float: 0 1px 1px rgba(60, 0, 30, 0.06), 0 24px 60px rgba(60, 0, 30, 0.22);
   --r-sm: 0px; --r-md: 0px; --r-lg: 0px;
-  --sw-ink: #0A0A0A; --sw-hair: rgba(10, 10, 10, 0.16);
+  --sw-ink: #000000; --sw-hair: rgba(0, 0, 0, 0.3); --sw-dim: rgba(0, 0, 0, 0);
+  --sw-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.52));
+  --sw-glass-strong: rgba(255, 255, 255, 0.86);
+  --sw-glass-edge: rgba(255, 255, 255, 0.75); --sw-glass-hi: rgba(255, 255, 255, 0.95);
+  --sw-glass-shadow: 0 1px 1px rgba(60, 0, 30, 0.06), 0 18px 44px rgba(60, 0, 30, 0.16);
+  --sw-g-text: #0A0A0A; --sw-g-text-2: #262624; --sw-g-text-3: #3D3D3A; --sw-g-ink: #0A0A0A; --sw-g-hair: rgba(10, 10, 10, 0.14);
   color-scheme: light;
 }
-/* ---------- Dark: black ---------- */
+/* ---------- Dark: the gradient dimmed, smoked glass ---------- */
 @media (prefers-color-scheme: dark) {
   :root:root:root:root[data-look="minimal"][data-skin="swiss"]:not([data-theme="light"]) {
-    --bg: #0A0A0A; --surface: transparent; --surface-raised: #161615; --m-line2: rgba(242, 241, 236, 0.28);
-    --text: #F2F1EC; --text-2: #C8C7C1; --text-3: #A09F99;
-    --separator: rgba(242, 241, 236, 0.16); --fill: rgba(242, 241, 236, 0.07);
+    --bg: #0A0A0A; --surface: transparent; --surface-raised: #161615; --m-line2: rgba(255, 255, 255, 0.3);
+    --text: #FFFFFF; --text-2: #FFFFFF; --text-3: #F2F1EC;
+    --separator: rgba(255, 255, 255, 0.16); --fill: rgba(255, 255, 255, 0.08);
     --accent: #F2F1EC; --accent-hover: #FFFFFF; --accent-text: #0A0A0A; --accent-solid: #F2F1EC; --accent-solid-hover: #FFFFFF;
     --success: #9BEA7A; --danger: #FF8C82; --scrim: rgba(0, 0, 0, 0.62);
-    --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.6);
+    --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.6);
     --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
-    --sw-ink: #F2F1EC; --sw-hair: rgba(242, 241, 236, 0.16);
+    --sw-ink: #F2F1EC; --sw-hair: rgba(255, 255, 255, 0.32); --sw-dim: rgba(0, 0, 0, 0.6);
+    --sw-glass: linear-gradient(160deg, rgba(14, 14, 14, 0.58), rgba(14, 14, 14, 0.7));
+    --sw-glass-strong: rgba(18, 18, 18, 0.88);
+    --sw-glass-edge: rgba(255, 255, 255, 0.16); --sw-glass-hi: rgba(255, 255, 255, 0.22);
+    --sw-glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+    --sw-g-text: #F4F3EE; --sw-g-text-2: #D6D5CF; --sw-g-text-3: #ADACA6; --sw-g-ink: #F2F1EC; --sw-g-hair: rgba(255, 255, 255, 0.14);
     color-scheme: dark;
   }
 }
 :root:root:root:root[data-look="minimal"][data-skin="swiss"][data-theme="dark"] {
-  --bg: #0A0A0A; --surface: transparent; --surface-raised: #161615; --m-line2: rgba(242, 241, 236, 0.28);
-  --text: #F2F1EC; --text-2: #C8C7C1; --text-3: #A09F99;
-  --separator: rgba(242, 241, 236, 0.16); --fill: rgba(242, 241, 236, 0.07);
+  --bg: #0A0A0A; --surface: transparent; --surface-raised: #161615; --m-line2: rgba(255, 255, 255, 0.3);
+  --text: #FFFFFF; --text-2: #FFFFFF; --text-3: #F2F1EC;
+  --separator: rgba(255, 255, 255, 0.16); --fill: rgba(255, 255, 255, 0.08);
   --accent: #F2F1EC; --accent-hover: #FFFFFF; --accent-text: #0A0A0A; --accent-solid: #F2F1EC; --accent-solid-hover: #FFFFFF;
   --success: #9BEA7A; --danger: #FF8C82; --scrim: rgba(0, 0, 0, 0.62);
-  --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.6);
   --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
-  --sw-ink: #F2F1EC; --sw-hair: rgba(242, 241, 236, 0.16);
+  --sw-ink: #F2F1EC; --sw-hair: rgba(255, 255, 255, 0.32); --sw-dim: rgba(0, 0, 0, 0.6);
+  --sw-glass: linear-gradient(160deg, rgba(14, 14, 14, 0.58), rgba(14, 14, 14, 0.7));
+  --sw-glass-strong: rgba(18, 18, 18, 0.88);
+  --sw-glass-edge: rgba(255, 255, 255, 0.16); --sw-glass-hi: rgba(255, 255, 255, 0.22);
+  --sw-glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+  --sw-g-text: #F4F3EE; --sw-g-text-2: #D6D5CF; --sw-g-text-3: #ADACA6; --sw-g-ink: #F2F1EC; --sw-g-hair: rgba(255, 255, 255, 0.14);
   color-scheme: dark;
+}
+
+/* ---------- ground: the grainy gradient behind everything ---------- */
+[data-look="minimal"][data-skin="swiss"] body::before {
+  display: block; content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: var(--sw-grain), linear-gradient(var(--sw-dim), var(--sw-dim)), var(--sw-ground);
+  background-size: 180px 180px, auto, auto, auto, auto;
+  background-blend-mode: overlay, normal, normal, normal, normal;
+}
+/* glass panels carry softer text greys than the bare gradient can */
+[data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar, dialog.sheet) {
+  --text: var(--sw-g-text); --text-2: var(--sw-g-text-2); --text-3: var(--sw-g-text-3); --sw-ink: var(--sw-g-ink); --sw-hair: var(--sw-g-hair);
+  color: var(--text);
 }
 
 /* ---------- type: Geist, big and light for display, mono for labels and section numbers ---------- */
@@ -85,9 +129,13 @@
 [data-look="minimal"][data-skin="swiss"] .goal-num { font-size: 40px; }
 [data-look="minimal"][data-skin="swiss"] :is(.row .val, .bar-day, .tab, .g-big, .g-badge, .g-val, .g-date, #view-grades .stat-sm, .game-bar) { font-weight: 500; }
 [data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode, .daylabels) { font-family: var(--font-mono); font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 35%, var(--text)); }
 
-/* ---------- shell: paper sidebar, numbered contents ---------- */
-[data-look="minimal"][data-skin="swiss"] .sidebar { background: var(--bg); border-right: 1px solid var(--sw-hair); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* ---------- shell: a glass sidebar with numbered contents ---------- */
+[data-look="minimal"][data-skin="swiss"] .sidebar {
+  background: var(--sw-glass); border-right: 1px solid var(--sw-glass-edge); box-shadow: inset -1px 0 0 var(--sw-glass-hi), var(--sw-glass-shadow);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+}
 [data-look="minimal"][data-skin="swiss"] .brand { font: 500 22px/1 var(--font-display); letter-spacing: -0.05em; text-transform: lowercase; }
 [data-look="minimal"][data-skin="swiss"] .brand::before { width: 10px; height: 10px; border-radius: 0; background: var(--sw-hot); }
 [data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 0; color: var(--text-2); font-weight: 400; }
@@ -101,21 +149,25 @@
   [data-look="minimal"][data-skin="swiss"] .app:not(.collapsed) .nav-list .nav-item::before { counter-increment: sw-nav; content: counter(sw-nav, decimal-leading-zero); }
   [data-look="minimal"][data-skin="swiss"] .app:not(.collapsed) .nav-item[aria-current="page"]::before { color: inherit; }
 }
-@media (min-width: 1240px) { [data-look="minimal"][data-skin="swiss"] .side { background: var(--bg); border-left: 1px solid var(--sw-hair); } }
-/* phones: the tab bar floats over the page, so it is glass */
+@media (min-width: 1240px) { [data-look="minimal"][data-skin="swiss"] .side { background: transparent; border-left: 0; } }
+/* phones: the sidebar is a glass tab bar along the bottom */
 @media (max-width: 720px) {
-  [data-look="minimal"][data-skin="swiss"] .sidebar {
-    background: color-mix(in srgb, var(--bg) 74%, transparent); border-right: 0; border-top: 1px solid var(--sw-hair);
-    -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
-  }
+  [data-look="minimal"][data-skin="swiss"] .sidebar { border-right: 0; border-top: 1px solid var(--sw-glass-edge); box-shadow: inset 0 1px 0 var(--sw-glass-hi), 0 -10px 30px rgba(0, 0, 0, 0.1); }
   [data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] { box-shadow: inset 0 4px 0 var(--sw-on-sel); }
 }
 
-/* ---------- cells: hairline squares on the paper, nothing raised ---------- */
-[data-look="minimal"][data-skin="swiss"] .block { background: transparent; border: 1px solid var(--sw-hair); border-radius: 0; box-shadow: none; }
-[data-look="minimal"][data-skin="swiss"] dialog.sheet { background: var(--surface-raised); border: 1px solid var(--sw-ink); border-radius: 0; box-shadow: var(--shadow-float); }
+/* ---------- panels: frosted Liquid Glass slabs, lit along the top edge ---------- */
+[data-look="minimal"][data-skin="swiss"] .block {
+  background: var(--sw-glass); border: 1px solid var(--sw-glass-edge); border-radius: var(--sw-r);
+  box-shadow: inset 0 1px 0 var(--sw-glass-hi), var(--sw-glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+}
+[data-look="minimal"][data-skin="swiss"] dialog.sheet {
+  background: var(--sw-glass-strong); border: 1px solid var(--sw-glass-edge); border-radius: var(--sw-r); box-shadow: inset 0 1px 0 var(--sw-glass-hi), var(--shadow-float);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+}
 [data-look="minimal"][data-skin="swiss"] dialog.sheet h2::before { content: none; }
-[data-look="minimal"][data-skin="swiss"] .toast { border-radius: 0; background: var(--sw-sel); color: var(--sw-on-sel); border: 1px solid var(--sw-on-sel); font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] .toast { border-radius: 14px; background: var(--sw-sel); color: var(--sw-on-sel); border: 1px solid var(--sw-on-sel); font-weight: 500; }
 [data-look="minimal"][data-skin="swiss"] .toast .btn.plain { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; box-shadow: none; }
 [data-look="minimal"][data-skin="swiss"] .toast .btn.plain:hover:not(:disabled) { background: transparent; color: inherit; text-decoration-thickness: 2px; }
 [data-look="minimal"][data-skin="swiss"] .tt-build summary { color: var(--text); font-weight: 500; }
@@ -162,14 +214,15 @@
 [data-look="minimal"][data-skin="swiss"] :is(.timer, .block.now) {
   --text: #000000; --text-2: #000000; --text-3: #000000; --separator: rgba(0, 0, 0, 0.22); --fill: rgba(0, 0, 0, 0.08);
   --sw-ink: #000000; --sw-hair: rgba(0, 0, 0, 0.22); --surface-raised: #FAFAF7; --accent: #0A0A0A; --bg: #F1F0EB;
-  --sw-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
-  color: #000000; color-scheme: light; border: 0;
-  background:
-    var(--sw-grain) 0 0 / 180px 180px,
-    radial-gradient(40% 50% at var(--px) var(--py), var(--sw-blob) 0 10%, transparent 60%),
-    radial-gradient(70% 80% at 100% 100%, var(--sw-pool) 0 28%, transparent 62%),
-    linear-gradient(118deg, var(--sw-f1), var(--sw-f2) 55%, var(--sw-f3));
-  background-blend-mode: overlay, normal, normal, normal;
+  color: #000000; color-scheme: light;
+  /* the gradient is pinned to the window, so the pane shows exactly what lies behind it, undimmed and unfrosted */
+  background-image: radial-gradient(40% 50% at var(--px) var(--py), var(--sw-blob) 0 10%, transparent 60%), var(--sw-grain), linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)), var(--sw-ground);
+  background-size: auto, 180px 180px, auto, auto, auto, auto;
+  background-attachment: scroll, scroll, scroll, fixed, fixed, fixed;
+  background-blend-mode: normal, overlay, normal, normal, normal, normal;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 60px rgba(60, 0, 30, 0.22);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 [data-look="minimal"][data-skin="swiss"] .timer { padding: 28px 32px 32px; gap: var(--s-5); --sw-done: calc(1 - var(--frac, 1)); }
 [data-look="minimal"][data-skin="swiss"] .timer:has(#mode-stopwatch[aria-pressed="true"]) { --sw-done: var(--frac, 0); }
@@ -286,11 +339,12 @@
   [data-look="minimal"][data-skin="swiss"] .timer :is(#b-start, #b-save) { padding: 0 12px; }
   [data-look="minimal"][data-skin="swiss"] .timer .controls .btn.plain { grid-column: 1 / -1; justify-self: start; }
   [data-look="minimal"][data-skin="swiss"] .seg button { padding: 0 10px; }
+  [data-look="minimal"][data-skin="swiss"] dialog.sheet { border-radius: var(--sw-r) var(--sw-r) 0 0; }
   [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days, #game-pick) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
   [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days, #game-pick) button { padding: 0 2px; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-look="minimal"][data-skin="swiss"] .sidebar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-look="minimal"][data-skin="swiss"] :is(.sidebar, .block:not(.timer, .now), dialog.sheet) { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   [data-look="minimal"][data-skin="swiss"] .timer :is(.seg, #b-save) { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: none; backdrop-filter: none; }
   [data-look="minimal"][data-skin="swiss"] .timer #b-start { background: #0A0A0A; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
