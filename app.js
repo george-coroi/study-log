@@ -502,7 +502,15 @@
     var txt = fmtClock(sec);
     // This runs 4 times a second, so only touch the page when something actually changed.
     var clock = $('clock'), lit = Math.ceil(frac * TILES), g = $('tiles'), tiles = g.children, title = T.running ? txt + ' · Orbit' : 'Orbit';
-    if (clock.textContent !== txt) { clock.textContent = txt; clock.setAttribute('data-len', txt.length); }   // looks with very large numerals size hours down
+    if (clock.textContent !== txt) {
+      // Each colon gets its own span, so looks with very large numerals can lift it to the middle of the figures.
+      clock.textContent = '';
+      txt.split(':').forEach(function (part, i) {
+        if (i) { var c = document.createElement('span'); c.className = 'colon'; c.textContent = ':'; clock.appendChild(c); }
+        clock.appendChild(document.createTextNode(part));
+      });
+      clock.setAttribute('data-len', txt.length);   // looks with very large numerals size hours down
+    }
     if (g._lit !== lit + ':' + tiles.length) {
       g._lit = lit + ':' + tiles.length;
       for (var i = 0; i < tiles.length; i++) tiles[i].setAttribute('class', i < lit ? (i === lit - 1 ? 'on hi' : 'on') : '');

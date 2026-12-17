@@ -101,7 +101,15 @@ pub fn update_clock() {
     let txt = fmt_clock(sec);
     // This runs 4 times a second, so only touch the page when something actually changed.
     let clock = by_id("clock");
-    if text_of(&clock) != txt { set_text(&clock, &txt); let _ = clock.set_attribute("data-len", &txt.chars().count().to_string()); }   // looks with very large numerals size hours down
+    if text_of(&clock) != txt {
+        // Each colon gets its own span, so looks with very large numerals can lift it to the middle of the figures.
+        clear(&clock);
+        for (i, part) in txt.split(':').enumerate() {
+            if i > 0 { let c = el("span"); c.set_class_name("colon"); set_text(&c, ":"); let _ = clock.append_child(&c); }
+            let _ = clock.append_child(&text(part));
+        }
+        let _ = clock.set_attribute("data-len", &txt.chars().count().to_string());   // looks with very large numerals size hours down
+    }
     let g = by_id("tiles");
     let tiles = kids(&g);
     let lit = (frac * TILES as f64).ceil() as usize;

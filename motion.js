@@ -91,9 +91,12 @@
   document.addEventListener('contextmenu', function (e) { if (holdBtn(e)) e.preventDefault(); });   // a long press on a phone
   document.addEventListener('close', function (e) { e.target.querySelectorAll && e.target.querySelectorAll('[data-hold]').forEach(stop); }, true);
 
-  // ---------- Swiss look: light on the glass, magnetic main buttons ----------
+  // ---------- Swiss look: liquid light, magnetic main buttons, refracting glass ----------
   // Only with a mouse or trackpad, and only when motion is allowed. Both effects are CSS variables the look reads:
-  // --px/--py place a highlight on the panel under the pointer; --mag-x/--mag-y nudge the main button (at most 6px).
+  // --px/--py say where the pointer is over a panel (the timer's light drifts there); --mag-x/--mag-y nudge the main
+  // button (at most 6px). Glass that bends what is behind it (backdrop-filter with an SVG filter) only renders in
+  // Chromium, and CSS cannot test for that, so data-lens on the root turns it on there; elsewhere the glass blurs.
+  if (/Chrome\//.test(navigator.userAgent)) document.documentElement.setAttribute('data-lens', '');
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   var pt = { x: 0, y: 0, el: null }, frame = 0, lit = null, mag = null;
   function swiss() { return document.documentElement.getAttribute('data-skin') === 'swiss'; }

@@ -2,7 +2,7 @@
 // app.js is the same app in plain JavaScript, used only where WebAssembly cannot run
 // (very old browsers, iPhone Lockdown Mode). The sign-in and grid scripts load after the app,
 // because cloud.js calls window.studyLogData and the other functions the app sets up.
-var V = 'b295cf2813';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
+var V = '74ea364f0c';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
 
 function load(src) {
   return new Promise(function (ok, fail) {
