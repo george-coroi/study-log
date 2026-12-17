@@ -51,7 +51,7 @@ Settings > Look swaps the pixel world for a calmer style: Minimal, Exercise Book
 
 - **Aero** is a mid-2000s desktop on a summer day: a drawn sky with clouds, glossy hills and soap bubbles, frosted glass windows and gel buttons. The colour theme picks the sky: Night is Aqua, Mint is Eco, Ember is Solar, Sakura is Blossom. Dark mode turns it into deep water with light coming down from the surface.
 - **Chrome** is a Y2K club flyer. Dark mode is one electric colour field with pale poster type; light mode is a silver plate. Liquid chrome is kept for the running clock, the Orbit mark, the main button and a chrome star. A small star travels along a wire under the clock as the session runs.
-- **Swiss** is a Swiss poster set in Liquid Glass. The whole page is a grainy gradient (hot fuchsia with lime pools, or a sunset in Ember), dimmed in dark mode. The sidebar and every panel are frosted glass floating on it, with Geist set big and light, mono labels and numbered sections. The timer is the one clear pane: it shows the gradient at full colour behind giant black numerals, and its light drifts toward the mouse. The controls on it are Liquid Glass lenses that bend the gradient behind them in Chrome and Edge and blur it elsewhere. The Start button leans toward the mouse and fills with lime like a progress bar while a session runs. Chosen things are lime with forest-green ink, and ticks fill from the bottom.
+- **Swiss** is a Swiss poster set in Liquid Glass, in the style of Apple's. One grainy gradient lies behind the whole page (hot fuchsia with lime pools, or a sunset in Ember), dimmed in dark mode. Everything floats on it as clear glass: the sidebar (a floating tab bar on phones), the timer and every panel. The glass is lightly tinted and blurred so text stays readable, its rim catches the light from the top left and from the mouse, and in Chrome and Edge its edges bend the gradient behind it. Geist is set big and light, with mono labels and numbered sections. The timer's controls are smaller glass lenses; the Start button leans toward the mouse and fills with lime like a progress bar while a session runs. Chosen things are lime with forest-green ink, and ticks fill from the bottom.
 
 ## Accounts and privacy
 
@@ -85,7 +85,7 @@ The Google button then appears in Settings > Account. Accounts do not work when 
 | `rust/` | the whole app, in Rust; `rust/build.sh` rebuilds `wasm/` |
 | `wasm/` | the built app, committed because GitHub Pages has no build step |
 | `app.js` | the same app in plain JavaScript, kept as the fallback |
-| `motion.js` | small animations shared by both versions, hold-to-confirm for deleting your account, and the Swiss look's mouse effects and glass switch |
+| `motion.js` | small animations shared by both versions, hold-to-confirm for deleting your account, and the Swiss look's mouse effects and the maps that bend its glass |
 | `styles/` | colours, spacing and layout |
 | `sprites.js`, `ascii-animals.html` | the animals |
 | `cloud.js` | Google sign-in and saving to your account |
