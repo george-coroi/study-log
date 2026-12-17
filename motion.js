@@ -3,6 +3,7 @@
 //  - The pressed option in a single-choice group glides to the new one: the leading edge moves first, the back follows.
 //  - Sheets grow out of the button that opened them.
 //  - Buttons marked data-hold confirm only after being held down; letting go early drains the fill back.
+//  - In the Swiss look, light follows the pointer across glass panels and the main button leans toward the pointer.
 // Each movement is under 300 ms and can be interrupted. With reduced motion on, nothing moves: the glide and the
 // grow are skipped, and the hold fill still shows how long is left.
 (function () {
@@ -89,4 +90,30 @@
   document.addEventListener('keyup', function (e) { var b = holdBtn(e); if (b && (e.key === ' ' || e.key === 'Enter')) stop(b); });
   document.addEventListener('contextmenu', function (e) { if (holdBtn(e)) e.preventDefault(); });   // a long press on a phone
   document.addEventListener('close', function (e) { e.target.querySelectorAll && e.target.querySelectorAll('[data-hold]').forEach(stop); }, true);
+
+  // ---------- Swiss look: light on the glass, magnetic main buttons ----------
+  // Only with a mouse or trackpad, and only when motion is allowed. Both effects are CSS variables the look reads:
+  // --px/--py place a highlight on the panel under the pointer; --mag-x/--mag-y nudge the main button (at most 6px).
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var pt = { x: 0, y: 0, el: null }, frame = 0, lit = null, mag = null;
+  function swiss() { return document.documentElement.getAttribute('data-skin') === 'swiss'; }
+  function clear(el, a, b) { if (el) { el.style.removeProperty(a); el.style.removeProperty(b); } }
+  function paint() {
+    frame = 0;
+    var t = pt.el && pt.el.closest ? pt.el : null, on = t && swiss() && fine.matches && !calm.matches;
+    var b = on ? t.closest('.block') : null;
+    if (lit !== b) { clear(lit, '--px', '--py'); lit = b; }
+    if (b) { var r = b.getBoundingClientRect(); b.style.setProperty('--px', Math.round(pt.x - r.left) + 'px'); b.style.setProperty('--py', Math.round(pt.y - r.top) + 'px'); }
+    var m = on ? t.closest('.btn.primary:not(:disabled)') : null;
+    if (mag !== m) { clear(mag, '--mag-x', '--mag-y'); mag = m; }
+    if (m) {
+      var q = m.getBoundingClientRect(), lean = function (d) { return Math.max(-6, Math.min(6, d * 0.2)).toFixed(1) + 'px'; };
+      m.style.setProperty('--mag-x', lean(pt.x - q.left - q.width / 2)); m.style.setProperty('--mag-y', lean(pt.y - q.top - q.height / 2));
+    }
+  }
+  document.addEventListener('pointermove', function (e) {
+    pt.x = e.clientX; pt.y = e.clientY; pt.el = e.target;
+    if (!frame && (lit || mag || swiss())) frame = requestAnimationFrame(paint);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', function () { pt.el = null; if (!frame) frame = requestAnimationFrame(paint); });
 })();

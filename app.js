@@ -502,7 +502,7 @@
     var txt = fmtClock(sec);
     // This runs 4 times a second, so only touch the page when something actually changed.
     var clock = $('clock'), lit = Math.ceil(frac * TILES), g = $('tiles'), tiles = g.children, title = T.running ? txt + ' · Orbit' : 'Orbit';
-    if (clock.textContent !== txt) clock.textContent = txt;
+    if (clock.textContent !== txt) { clock.textContent = txt; clock.setAttribute('data-len', txt.length); }   // looks with very large numerals size hours down
     if (g._lit !== lit + ':' + tiles.length) {
       g._lit = lit + ':' + tiles.length;
       for (var i = 0; i < tiles.length; i++) tiles[i].setAttribute('class', i < lit ? (i === lit - 1 ? 'on hi' : 'on') : '');
@@ -557,6 +557,7 @@
     $('cfg-pomo').hidden = T.mode !== 'pomodoro';
     $('cfg-pomo').textContent = S.settings.focus + ' min focus, ' + S.settings.short + ' min break, ' + S.settings.long + ' min long break after ' + S.settings.every + ' rounds.';
     $('b-start').textContent = T.running ? 'Pause' : (hasProgress() ? 'Resume' : 'Start');
+    $('ring').parentNode.setAttribute('data-run', T.running ? '1' : '0');   // looks can show a running session on the timer box
     $('b-save').textContent = isFocus() ? 'Finish and save' : 'Skip break';
     $('b-save').disabled = isFocus() && elapsed() < 1000;
     $('b-reset').disabled = !hasProgress();
@@ -1045,9 +1046,9 @@
     var p = S.ui.palette, known = PALETTES.some(function (x) { return x[0] === p; });
     if (known && p !== 'night') document.documentElement.setAttribute('data-palette', p); else document.documentElement.removeAttribute('data-palette');
     if (isMin()) document.documentElement.setAttribute('data-look', 'minimal'); else document.documentElement.removeAttribute('data-look');
-    if (['book', 'studio', 'ascii', 'aero', 'chrome'].indexOf(S.ui.look) >= 0) document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
+    if (['book', 'studio', 'ascii', 'aero', 'chrome', 'swiss'].indexOf(S.ui.look) >= 0) document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
   }
-  function isMin() { return ['minimal', 'book', 'studio', 'ascii', 'aero', 'chrome'].indexOf(S.ui.look) >= 0; }   // Minimal look: no pixel art, no animal background
+  function isMin() { return ['minimal', 'book', 'studio', 'ascii', 'aero', 'chrome', 'swiss'].indexOf(S.ui.look) >= 0; }   // Minimal look: no pixel art, no animal background
   // Background animals run in a separate page (ascii-animals.html) shown behind the app.
   function applyCritters() {
     var k = S.ui.animals, f = $('critters');

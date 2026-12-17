@@ -101,7 +101,7 @@ pub fn update_clock() {
     let txt = fmt_clock(sec);
     // This runs 4 times a second, so only touch the page when something actually changed.
     let clock = by_id("clock");
-    if text_of(&clock) != txt { set_text(&clock, &txt); }
+    if text_of(&clock) != txt { set_text(&clock, &txt); let _ = clock.set_attribute("data-len", &txt.chars().count().to_string()); }   // looks with very large numerals size hours down
     let g = by_id("tiles");
     let tiles = kids(&g);
     let lit = (frac * TILES as f64).ceil() as usize;
@@ -185,6 +185,7 @@ pub fn render_timer() {
     hide(&cp, t.mode != "pomodoro");
     set_text(&cp, &format!("{} min focus, {} min break, {} min long break after {} rounds.", ns(s.n("focus")), ns(s.n("short")), ns(s.n("long")), ns(every)));
     set_text(&by_id("b-start"), if t.running { "Pause" } else if prog { "Resume" } else { "Start" });
+    if let Some(tb) = by_id("ring").parent_element() { let _ = tb.set_attribute("data-run", if t.running { "1" } else { "0" }); }   // looks can show a running session on the timer box
     set_text(&by_id("b-save"), if focus { "Finish and save" } else { "Skip break" });
     set_disabled(&by_id("b-save"), focus && el_ < 1000.0);
     set_disabled(&by_id("b-reset"), !prog);

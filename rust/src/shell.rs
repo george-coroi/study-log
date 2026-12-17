@@ -12,14 +12,14 @@ extern "C" {
 }
 
 /// Minimal look: no pixel art, no animal background. Exercise Book, Studio, ASCII, Aero and Chrome sit on top of it.
-pub fn is_min() -> bool { matches!(st().u("look"), "minimal" | "book" | "studio" | "ascii" | "aero" | "chrome") }
+pub fn is_min() -> bool { matches!(st().u("look"), "minimal" | "book" | "studio" | "ascii" | "aero" | "chrome" | "swiss") }
 pub fn apply_theme() {
     let (theme, pal, look) = { let s = st(); (s.u("theme").to_string(), s.u("palette").to_string(), s.u("look").to_string()) };
     set_root_attr("data-theme", if theme == "light" || theme == "dark" { Some(&theme) } else { None });
     let known = PALETTES.iter().any(|p| p.0 == pal);
     set_root_attr("data-palette", if known && pal != "night" { Some(&pal) } else { None });
     set_root_attr("data-look", if is_min() { Some("minimal") } else { None });
-    set_root_attr("data-skin", if matches!(look.as_str(), "book" | "studio" | "ascii" | "aero" | "chrome") { Some(&look) } else { None });
+    set_root_attr("data-skin", if matches!(look.as_str(), "book" | "studio" | "ascii" | "aero" | "chrome" | "swiss") { Some(&look) } else { None });
 }
 /// Background animals run in a separate page (ascii-animals.html) shown behind the app.
 pub fn apply_critters() {
