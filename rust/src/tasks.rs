@@ -30,7 +30,11 @@ pub fn render_tasks() {
         bx.set_checked(t.done);
         {
             let id = id.clone();
-            on(&bx, "change", move |_| { sm(|s| if let Some(t) = s.list_mut(key).iter_mut().find(|t| t.id == id) { t.done = !t.done; }); persist(); render_tasks(); });
+            on(&bx, "change", move |_| {
+                let done = sm(|s| match s.list_mut(key).iter_mut().find(|t| t.id == id) { Some(t) => { t.done = !t.done; t.done } None => false });
+                persist(); render_tasks();
+                if done { if let Some(b) = opt_id(&format!("task-{id}")) { pulse(&b, "win"); } }
+            });
         }
         let subj = if !personal && !t.subject_id.is_empty() { s.subject(&t.subject_id) } else { None };
         let x = el("button").a("type", "button").c("x").a("title", "Delete").a("aria-label", &format!("Delete {}", t.text)).t("×")

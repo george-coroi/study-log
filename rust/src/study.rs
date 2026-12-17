@@ -42,8 +42,8 @@ pub fn advance() {
 }
 fn add_session(sec: f64) -> bool {
     let (subject, act) = { let s = st(); (s.subject(s.u("subjectId")).cloned(), s.activity(s.u("activityId")).cloned()) };
-    let Some(subject) = subject else { toast("Choose a subject first. Add one in Settings if the list is empty."); return false };
-    let Some(act) = act else { toast("Choose an activity first."); return false };
+    let Some(subject) = subject else { toast("Choose a subject first. Add one in Settings if the list is empty."); pulse(&by_id("t-subject"), "nope"); return false };
+    let Some(act) = act else { toast("Choose an activity first."); pulse(&by_id("t-activity"), "nope"); return false };
     let at: String = now().to_iso_string().into();
     sm(|s| {
         let mut extra = Extra::new();
@@ -51,6 +51,9 @@ fn add_session(sec: f64) -> bool {
         s.sessions.push(Session { id: uid(), subject_id: subject.id.clone(), activity_id: act.id.clone(), at, seconds: sec, extra });
     });
     persist(); shell::render_all();
+    // end on a win: the new session lands in the list and today's total bumps
+    if let Some(row) = by_id("today-list").first_element_child() { pulse(&row, "win"); }
+    pulse(&by_id("today-big"), "win");
     toast(&format!("{} session saved: {} of {}.", act.name, fmt_dur(sec), subject.name));
     let fresh = side::newly_unlocked(sec);
     if !fresh.is_empty() { timeout(2400, move || toast(&format!("New animal in your pocket zoo: {}.", fresh.join(", ")))); }

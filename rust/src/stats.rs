@@ -115,8 +115,9 @@ pub fn bind() {
         let (sj, ac) = { let s = st(); (s.subject(&sel("m-subject").value()).cloned(), s.activity(&sel("m-activity").value()).cloned()) };
         let mins = jround(num_str(&inp("m-min").value()));
         let dv = inp("m-date").value();
-        let (Some(sj), Some(ac)) = (sj, ac) else { toast("Pick a subject and an activity for the session."); return };
-        if !(mins >= 1.0) || dv.is_empty() { toast("Enter a date and a number of minutes."); return; }
+        let miss = if sj.is_none() { "m-subject" } else { "m-activity" };
+        let (Some(sj), Some(ac)) = (sj, ac) else { toast("Pick a subject and an activity for the session."); pulse(&by_id(miss), "nope"); return };
+        if !(mins >= 1.0) || dv.is_empty() { toast("Enter a date and a number of minutes."); pulse(&by_id(if dv.is_empty() { "m-date" } else { "m-min" }), "nope"); return; }
         let d = parse_key(&dv);
         d.set_hours(12); d.set_minutes(0); d.set_seconds(0); d.set_milliseconds(0);
         let mut extra = Extra::new();

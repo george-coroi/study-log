@@ -74,10 +74,16 @@ fn show_toast(msg: &str, undo: Option<Box<dyn FnOnce()>>) {
     let id = timeout(4000, || hide(&by_id("toast"), true));
     lm(|l| l.toast_timer = id);
 }
-pub fn confirm_sheet(title: &str, body: &str, ok: &str, f: impl FnOnce() + 'static) {
+pub fn confirm_sheet(title: &str, body: &str, ok: &str, f: impl FnOnce() + 'static) { confirm_sheet_hold(title, body, ok, false, f); }
+/// `hold`: the action cannot be undone, so the button has to be held down (motion.js runs the hold and fires "hold").
+/// Without motion.js the button stays an ordinary click.
+pub fn confirm_sheet_hold(title: &str, body: &str, ok: &str, hold: bool, f: impl FnOnce() + 'static) {
+    let hold = hold && js_sys::Reflect::get(&win(), &"orbitMotion".into()).map(|v| v.is_truthy()).unwrap_or(false);
+    let b = by_id("sheet-ok");
     set_text(&by_id("sheet-title"), title);
     set_text(&by_id("sheet-body"), body);
-    set_text(&by_id("sheet-ok"), ok);
+    set_text(&b, &if hold { format!("Hold to {}", ok.to_lowercase()) } else { ok.to_string() });
+    let _ = b.toggle_attribute_with_force("data-hold", hold);
     SHEET_FN.put(Some(Box::new(f)));
     let _ = dlg("sheet").show_modal();
 }
@@ -87,7 +93,9 @@ pub fn bind_sheets() {
         hide(&by_id("toast"), true);
         if let Some(f) = UNDO.take() { f(); }
     });
-    on_id("sheet-ok", "click", |_| { let f = SHEET_FN.take(); dlg("sheet").close(); if let Some(f) = f { f(); } });
+    let ok = || { let f = SHEET_FN.take(); dlg("sheet").close(); if let Some(f) = f { f(); } };
+    on_id("sheet-ok", "click", move |_| if !by_id("sheet-ok").has_attribute("data-hold") { ok() });
+    on_id("sheet-ok", "hold", move |_| ok());
     on_id("sheet-cancel", "click", |_| { SHEET_FN.put(None); dlg("sheet").close(); });
     on_id("sheet-close", "click", |_| { SHEET_FN.put(None); dlg("sheet").close(); });
     on_id("sheet", "cancel", |_| SHEET_FN.put(None));

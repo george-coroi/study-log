@@ -101,7 +101,7 @@
             leaving = false; window.studyLogCloud.changed();   // anything waiting to be saved goes up again
             note.textContent = 'Could not delete your account data just now. Nothing was removed. Check your connection and try again.';
           });
-        });
+        }, true);   // cannot be undone, so the button has to be held
     });
   }).catch(function () { box.hidden = true; });  // offline or blocked: carry on without accounts
 })();

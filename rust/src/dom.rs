@@ -82,6 +82,14 @@ extern "C" {
 }
 pub fn timeout(ms: i32, f: impl FnOnce() + 'static) -> f64 { set_timeout_js(&Closure::once_into_js(f), ms) }
 pub fn clear_timeout(id: f64) { clear_timeout_js(id); }
+/// Plays a one-shot CSS animation class on `e` ("nope" shakes a field, "win" celebrates), restarting it if it is already running.
+pub fn pulse(e: &Element, c: &str) {
+    let _ = e.class_list().remove_1(c);
+    let _ = e.unchecked_ref::<HtmlElement>().offset_width();
+    let _ = e.class_list().add_1(c);
+    let (e, c) = (e.clone(), c.to_string());
+    timeout(700, move || { let _ = e.class_list().remove_1(&c); });
+}
 pub fn interval(ms: i32, f: impl FnMut() + 'static) {
     let cb = Closure::<dyn FnMut()>::new(f).into_js_value();
     win().set_interval_with_callback_and_timeout_and_arguments_0(cb.unchecked_ref(), ms).unwrap();

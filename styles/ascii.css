@@ -33,7 +33,7 @@
 [data-skin="ascii"] #ab-bar { color: var(--text-3); }
 [data-skin="ascii"] #ab-right { margin-left: auto; }
 [data-skin="ascii"] body { padding-bottom: 30px; }
-[data-skin="ascii"] :is(.sidebar, .side) { height: calc(100vh - 30px); }
+[data-skin="ascii"] :is(.sidebar, .side) { height: calc(100vh - 30px); height: calc(100svh - 30px); }
 @media (max-width: 900px) { [data-skin="ascii"] #ab-bar { display: none; } }
 @media (max-width: 720px) { [data-skin="ascii"] .ascii-bar { display: none; } [data-skin="ascii"] body { padding-bottom: 0; } [data-skin="ascii"] :is(.sidebar, .side) { height: auto; } }
 

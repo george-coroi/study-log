@@ -110,7 +110,7 @@ fn tt_topic_queue(s: &State, x: &Subject) -> Vec<Topic> {
 }
 fn tt_build() {
     let subs = tt_subjects(&st());
-    if subs.is_empty() { toast("Pick at least one subject."); return; }
+    if subs.is_empty() { toast("Pick at least one subject."); pulse(&by_id("tt-subjects"), "nope"); return; }
     let before = st().plan.clone();
     sm(|s| s.plan.retain(|p| p.gen.is_none()));
     let (slots, block) = { let s = st(); (tt_free_slots(&s), s.settings.i("ttBlock")) };

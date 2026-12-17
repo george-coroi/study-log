@@ -2,7 +2,7 @@
 // app.js is the same app in plain JavaScript, used only where WebAssembly cannot run
 // (very old browsers, iPhone Lockdown Mode). The sign-in and grid scripts load after the app,
 // because cloud.js calls window.studyLogData and the other functions the app sets up.
-var V = 'c3c9b51cb9';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
+var V = '15b9dc627a';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
 
 function load(src) {
   return new Promise(function (ok, fail) {
@@ -23,6 +23,6 @@ async function start() {
     console.warn('Orbit: WebAssembly is not available here, so the JavaScript version is running.', e);
     await load('app.js');
   }
-  for (var src of ['firebase-config.js', 'cloud.js', 'grid-snap.js']) await load(src);
+  for (var src of ['motion.js', 'firebase-config.js', 'cloud.js', 'grid-snap.js']) await load(src);
 }
 start();

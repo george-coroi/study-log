@@ -11,15 +11,15 @@ extern "C" {
     #[wasm_bindgen(js_namespace = orbitGames, js_name = hide)] fn games_hide();
 }
 
-/// Minimal look: no pixel art, no animal background. Exercise Book, Studio and ASCII sit on top of it.
-pub fn is_min() -> bool { matches!(st().u("look"), "minimal" | "book" | "studio" | "ascii") }
+/// Minimal look: no pixel art, no animal background. Exercise Book, Studio, ASCII, Aero and Chrome sit on top of it.
+pub fn is_min() -> bool { matches!(st().u("look"), "minimal" | "book" | "studio" | "ascii" | "aero" | "chrome") }
 pub fn apply_theme() {
     let (theme, pal, look) = { let s = st(); (s.u("theme").to_string(), s.u("palette").to_string(), s.u("look").to_string()) };
     set_root_attr("data-theme", if theme == "light" || theme == "dark" { Some(&theme) } else { None });
     let known = PALETTES.iter().any(|p| p.0 == pal);
     set_root_attr("data-palette", if known && pal != "night" { Some(&pal) } else { None });
     set_root_attr("data-look", if is_min() { Some("minimal") } else { None });
-    set_root_attr("data-skin", if matches!(look.as_str(), "book" | "studio" | "ascii") { Some(&look) } else { None });
+    set_root_attr("data-skin", if matches!(look.as_str(), "book" | "studio" | "ascii" | "aero" | "chrome") { Some(&look) } else { None });
 }
 /// Background animals run in a separate page (ascii-animals.html) shown behind the app.
 pub fn apply_critters() {
@@ -179,9 +179,9 @@ fn bridges() {
         let cloud_done = v.get("settings").and_then(|s| s.get("setupDone")).and_then(|x| x.as_f64()) == Some(1.0);
         settings::after_apply(cloud_done);
     }).into_js_value());
-    set_global("studyLogConfirm", &Closure::<dyn Fn(JsValue, JsValue, JsValue, JsValue)>::new(|t: JsValue, b: JsValue, ok: JsValue, f: JsValue| {
+    set_global("studyLogConfirm", &Closure::<dyn Fn(JsValue, JsValue, JsValue, JsValue, JsValue)>::new(|t: JsValue, b: JsValue, ok: JsValue, f: JsValue, hold: JsValue| {
         let s = |v: &JsValue| v.as_string().unwrap_or_default();
-        confirm_sheet(&s(&t), &s(&b), &s(&ok), move || { if let Some(f) = f.dyn_ref::<Function>() { let _ = f.call0(&JsValue::NULL); } });
+        confirm_sheet_hold(&s(&t), &s(&b), &s(&ok), hold.is_truthy(), move || { if let Some(f) = f.dyn_ref::<Function>() { let _ = f.call0(&JsValue::NULL); } });
     }).into_js_value());
     set_global("studyLogWipe", &Closure::<dyn Fn()>::new(|| { lm(|l| l.wiped = true); if let Some(s) = storage() { let _ = s.remove_item(KEY); } }).into_js_value());
     // The Orbit desktop app calls this with Papers results.

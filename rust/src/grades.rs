@@ -132,11 +132,11 @@ fn render_subject(s: &State, body: &web_sys::Element, sj: &Subject) {
         on(&form, "submit", move |e| {
             e.prevent_default();
             let gv = gi.value().trim().to_uppercase();
-            if !(gv.len() == 1 && "123456789U".contains(&gv)) { toast("Type a grade from 1 to 9, or U."); let _ = gi.focus(); return; }
+            if !(gv.len() == 1 && "123456789U".contains(&gv)) { toast("Type a grade from 1 to 9, or U."); pulse(&gi, "nope"); let _ = gi.focus(); return; }
             let mkv = if mk.value().is_empty() { None } else { Some(num_str(&mk.value())) };
             let otv = if ot.value().is_empty() { None } else { Some(num_str(&ot.value())) };
-            if mkv.is_none() != otv.is_none() { toast("Fill in both marks and out of, or leave both empty."); return; }
-            if let (Some(m), Some(o)) = (mkv, otv) { if !(o > 0.0 && m >= 0.0 && m <= o) { toast("Marks must be between 0 and the total."); return; } }
+            if mkv.is_none() != otv.is_none() { toast("Fill in both marks and out of, or leave both empty."); pulse(if mkv.is_none() { &mk } else { &ot }, "nope"); return; }
+            if let (Some(m), Some(o)) = (mkv, otv) { if !(o > 0.0 && m >= 0.0 && m <= o) { toast("Marks must be between 0 and the total."); pulse(&mk, "nope"); return; } }
             let k = kd.value().trim().to_string();
             let d = dt.value();
             let rec = Grade {

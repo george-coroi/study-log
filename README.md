@@ -45,6 +45,13 @@ The look is a small pixel world that follows the clock and your progress.
 
 Add these to the web address to preview: `?hour=22` (time of day), `?study=biology` (a prop), `?outfit=100` (an outfit).
 
+## Other looks
+
+Settings > Look swaps the pixel world for a calmer style: Minimal, Exercise Book, Studio, ASCII, Aero or Chrome.
+
+- **Aero** is glossy glass over a bright sky with hills and bubbles. The colour theme picks the sky: Night is Aqua, Mint is Eco, Ember is Solar, Sakura is Blossom. Dark mode turns it into deep water.
+- **Chrome** is Y2K liquid metal: polished rims and type, holographic buttons, over a grainy gradient. Light mode is silver and dark mode is black.
+
 ## Accounts and privacy
 
 Without signing in, everything stays in your own browser. Sign in with Google to keep your log on every device.
@@ -77,6 +84,7 @@ The Google button then appears in Settings > Account. Accounts do not work when 
 | `rust/` | the whole app, in Rust; `rust/build.sh` rebuilds `wasm/` |
 | `wasm/` | the built app, committed because GitHub Pages has no build step |
 | `app.js` | the same app in plain JavaScript, kept as the fallback |
+| `motion.js` | small animations shared by both versions, and hold-to-confirm for deleting your account |
 | `styles/` | colours, spacing and layout |
 | `sprites.js`, `ascii-animals.html` | the animals |
 | `cloud.js` | Google sign-in and saving to your account |

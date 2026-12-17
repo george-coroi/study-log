@@ -355,13 +355,20 @@
   }
   function setStatus(msg) { if (msg) toast(msg); }
   var sheetFn = null;
-  function confirmSheet(title, body, okLabel, fn) {
-    var d = $('sheet');
+  // hold: the action cannot be undone, so the button has to be held down (motion.js runs the hold and fires "hold").
+  function confirmSheet(title, body, okLabel, fn, hold) {
+    var d = $('sheet'), b = $('sheet-ok');
     if (!d.showModal) { fn(); return; }
-    $('sheet-title').textContent = title; $('sheet-body').textContent = body; $('sheet-ok').textContent = okLabel;
+    hold = !!(hold && window.orbitMotion);
+    $('sheet-title').textContent = title; $('sheet-body').textContent = body; b.textContent = hold ? 'Hold to ' + okLabel.toLowerCase() : okLabel;
+    b.toggleAttribute('data-hold', hold);
     sheetFn = fn; d.showModal();
   }
-  $('sheet-ok').addEventListener('click', function () { var f = sheetFn; sheetFn = null; $('sheet').close(); if (f) f(); });
+  function sheetOk() { var f = sheetFn; sheetFn = null; $('sheet').close(); if (f) f(); }
+  $('sheet-ok').addEventListener('click', function () { if (!this.hasAttribute('data-hold')) sheetOk(); });
+  $('sheet-ok').addEventListener('hold', sheetOk);
+  // Plays a one-shot CSS animation class ("nope" shakes a field, "win" celebrates), restarting it if it is already running.
+  function pulse(el, c) { if (!el) return; el.classList.remove(c); void el.offsetWidth; el.classList.add(c); setTimeout(function () { el.classList.remove(c); }, 700); }
   $('sheet-cancel').addEventListener('click', function () { sheetFn = null; $('sheet').close(); });
   $('sheet-close').addEventListener('click', function () { sheetFn = null; $('sheet').close(); });
   $('sheet').addEventListener('cancel', function () { sheetFn = null; });
@@ -446,10 +453,11 @@
   }
   function addSession(sec) {
     var subject = byId(S.subjects, S.ui.subjectId), act = byId(S.activities, S.ui.activityId);
-    if (!subject) { toast('Choose a subject first. Add one in Settings if the list is empty.'); return false; }
-    if (!act) { toast('Choose an activity first.'); return false; }
+    if (!subject) { toast('Choose a subject first. Add one in Settings if the list is empty.'); pulse($('t-subject'), 'nope'); return false; }
+    if (!act) { toast('Choose an activity first.'); pulse($('t-activity'), 'nope'); return false; }
     S.sessions.push({ id: uid(), subjectId: subject.id, activityId: act.id, at: new Date().toISOString(), seconds: sec, mode: T.mode });
     persist(); renderAll();
+    pulse($('today-list').firstElementChild, 'win'); pulse($('today-big'), 'win');   // end on a win
     toast(act.name + ' session saved: ' + fmtDur(sec) + ' of ' + subject.name + '.');
     var fresh = newlyUnlocked(sec);
     if (fresh.length) setTimeout(function () { toast('New animal in your pocket zoo: ' + fresh.join(', ') + '.'); }, 2400);
@@ -622,7 +630,7 @@
     open.concat(done).forEach(function (t) {
       var box = el('input', { type: 'checkbox', id: 'task-' + t.id });
       box.checked = !!t.done;
-      box.addEventListener('change', function () { t.done = !t.done; persist(); renderTasks(); });
+      box.addEventListener('change', function () { t.done = !t.done; persist(); renderTasks(); if (t.done) pulse($('task-' + t.id), 'win'); });
       var subj = !personal && t.subjectId ? byId(S.subjects, t.subjectId) : null;
       var x = el('button', { type: 'button', class: 'x', title: 'Delete', 'aria-label': 'Delete ' + t.text, text: '×' });
       x.addEventListener('click', function () { removeWithUndo(function () { return S[key]; }, t, 'Task deleted.', renderTasks); });
@@ -864,10 +872,10 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var gv = gradeIn.value.trim().toUpperCase();
-      if (!/^[1-9U]$/.test(gv)) { toast('Type a grade from 1 to 9, or U.'); gradeIn.focus(); return; }
+      if (!/^[1-9U]$/.test(gv)) { toast('Type a grade from 1 to 9, or U.'); pulse(gradeIn, 'nope'); gradeIn.focus(); return; }
       var mk = marks.value === '' ? null : Number(marks.value), ot = outOf.value === '' ? null : Number(outOf.value);
-      if ((mk === null) !== (ot === null)) { toast('Fill in both marks and out of, or leave both empty.'); return; }
-      if (mk !== null && !(ot > 0 && mk >= 0 && mk <= ot)) { toast('Marks must be between 0 and the total.'); return; }
+      if ((mk === null) !== (ot === null)) { toast('Fill in both marks and out of, or leave both empty.'); pulse(mk === null ? marks : outOf, 'nope'); return; }
+      if (mk !== null && !(ot > 0 && mk >= 0 && mk <= ot)) { toast('Marks must be between 0 and the total.'); pulse(marks, 'nope'); return; }
       var rec = { kind: kind.value.trim() || 'Test', title: title.value.trim(), date: date.value || dkey(new Date()), grade: gv === 'U' ? 0 : Number(gv), marks: mk, outOf: ot };
       if (editing) Object.assign(editing, rec); else S.grades.push(Object.assign({ id: uid(), subjectId: s.id }, rec));
       gradeEdit = null;
@@ -1037,9 +1045,9 @@
     var p = S.ui.palette, known = PALETTES.some(function (x) { return x[0] === p; });
     if (known && p !== 'night') document.documentElement.setAttribute('data-palette', p); else document.documentElement.removeAttribute('data-palette');
     if (isMin()) document.documentElement.setAttribute('data-look', 'minimal'); else document.documentElement.removeAttribute('data-look');
-    if (S.ui.look === 'book' || S.ui.look === 'studio' || S.ui.look === 'ascii') document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
+    if (['book', 'studio', 'ascii', 'aero', 'chrome'].indexOf(S.ui.look) >= 0) document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
   }
-  function isMin() { return S.ui.look === 'minimal' || S.ui.look === 'book' || S.ui.look === 'studio' || S.ui.look === 'ascii'; }   // Minimal look: no pixel art, no animal background
+  function isMin() { return ['minimal', 'book', 'studio', 'ascii', 'aero', 'chrome'].indexOf(S.ui.look) >= 0; }   // Minimal look: no pixel art, no animal background
   // Background animals run in a separate page (ascii-animals.html) shown behind the app.
   function applyCritters() {
     var k = S.ui.animals, f = $('critters');
@@ -1188,7 +1196,7 @@
   }
   function ttBuild() {
     var subs = ttSubjects();
-    if (!subs.length) { toast('Pick at least one subject.'); return; }
+    if (!subs.length) { toast('Pick at least one subject.'); pulse($('tt-subjects'), 'nope'); return; }
     var before = S.plan.slice();
     S.plan = S.plan.filter(function (p) { return !p.gen; });
     var slots = ttFreeSlots();
@@ -2379,8 +2387,8 @@
     e.preventDefault();
     var sj = byId(S.subjects, $('m-subject').value), ac = byId(S.activities, $('m-activity').value);
     var mins = Math.round(Number($('m-min').value)), dv = $('m-date').value;
-    if (!sj || !ac) { toast('Pick a subject and an activity for the session.'); return; }
-    if (!(mins >= 1) || !dv) { toast('Enter a date and a number of minutes.'); return; }
+    if (!sj || !ac) { toast('Pick a subject and an activity for the session.'); pulse($(sj ? 'm-activity' : 'm-subject'), 'nope'); return; }
+    if (!(mins >= 1) || !dv) { toast('Enter a date and a number of minutes.'); pulse($(dv ? 'm-min' : 'm-date'), 'nope'); return; }
     var d = parseKey(dv); d.setHours(12, 0, 0, 0);
     S.sessions.push({ id: uid(), subjectId: sj.id, activityId: ac.id, at: d.toISOString(), seconds: mins * 60, mode: 'manual' });
     ui.day = dv; persist(); renderAll();
