@@ -339,8 +339,8 @@ body::before {
 h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
 .brand { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; display: inline-flex; align-items: center; gap: var(--s-2); }
 .brand svg { width: 20px; height: 20px; flex: none; }
-/* ornaments that only some looks draw (index.html: .brand .mark, .deco) */
-.brand .mark, .deco { display: none; }
+/* the page ornament layer, drawn only by the looks that use it (Aero) */
+.deco { display: none; }
 h2 { font: 500 var(--fs-13)/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); }
 .label, .phase-label, .note, .row .sec, .bar-val, .bar-date, .pct, .tcode, .code, .time { font-family: var(--font-mono); }
 .label { font-size: var(--fs-12); letter-spacing: 0.02em; }
@@ -592,4 +592,60 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px; text-align: cen
   html:not([data-look="minimal"]) .side > .side-card:has(#zoo) { flex: 190 1 0; min-height: 120px; }
   html:not([data-look="minimal"]) .side :is(#tree, #garden, #zoo) { flex: 1 1 0; height: auto; min-height: 0; }
   html:not([data-look="minimal"]) #zoo-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* ---------- phone: less scrolling. Fit the timer on one screen, keep "at a glance" to the Study page as a row you
+   swipe, and keep list rows to one or two lines ---------- */
+@media (max-width: 720px) {
+  html:not([data-skin="book"]) h1 { font-size: var(--fs-28); }
+  html:not([data-skin="book"]) .page-head { margin-bottom: var(--s-4); }
+  html:not([data-skin="book"]) .page-head .sub { font-size: var(--fs-15); margin-top: var(--s-1); }
+  html:not([data-skin="book"]) .stack { gap: var(--s-4); }
+  html:not([data-skin="book"]) .pad { padding: var(--s-4); }
+
+  /* timer: the pickers side by side, the controls on one line, the mode's long note left to the desktop */
+  html:not([data-skin="book"]) .timer .pickers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html:not([data-skin="book"]) .ring { width: min(100%, 236px); }
+  html:not([data-skin="book"]) #cfg-pomo { display: none; }
+  html:not([data-skin="book"]) .controls { flex-wrap: nowrap; }
+  html:not([data-skin="book"]) .controls .btn { padding: 0 var(--s-3); font-size: var(--fs-13); }
+  html:not([data-skin="book"]) .controls .btn.primary { flex: 1 1 0; min-width: 0; }
+  html:not([data-skin="book"]) .controls #b-save { flex: 1.5 1 0; min-width: 0; }
+  html:not([data-skin="book"]) .controls .btn.plain { padding: 0 var(--s-2); }
+
+  /* today: two small tiles side by side, the rest full width */
+  html:not([data-skin="book"]) #view-study .col-5.stack { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
+  html:not([data-skin="book"]) #view-study .col-5.stack > * { grid-column: 1 / -1; }
+  html:not([data-skin="book"]) #view-study .col-5.stack > .block.pad:nth-child(-n + 2) { grid-column: auto; }
+  html:not([data-skin="book"]) #view-study .col-5 .stat { font-size: var(--fs-28); }
+  html:not([data-skin="book"]) #streak-note { font-size: var(--fs-12); }
+  html:not([data-skin="book"]) .grid12 { gap: var(--s-4); }
+
+  /* at a glance: only on Study, as one row of cards you swipe through, Up next first */
+  .app:has(#view-study:not([hidden])) .side {
+    display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; align-items: start; gap: var(--s-3);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--s-4); scrollbar-width: none;
+  }
+  .app:has(#view-study:not([hidden])) .side::-webkit-scrollbar { display: none; }
+  .app:has(#view-study:not([hidden])) .side-row { display: contents; }
+  .app:has(#view-study:not([hidden])) :is(.side > *, .side-row > *) { scroll-snap-align: start; }
+  .app:has(#view-study:not([hidden])) .side > section:has(#upnext) { order: -1; }
+  .tree { height: 200px; }
+  /* elsewhere the side only shows what is running now */
+  .app:has(#view-study[hidden]) .side > :not(#now, #buddy) { display: none; }
+
+  /* topics: the subjects as one row you swipe; each topic on two lines */
+  #topic-subjects { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  #topic-subjects::-webkit-scrollbar { display: none; }
+  #topic-subjects button { flex: none; }
+  .trow, .trow.editing { grid-template-columns: 2.4rem auto minmax(0, 1fr) auto; grid-template-areas: "code title title title" ". dots rev btn"; column-gap: var(--s-2); }
+  .trow .rev { font-size: var(--fs-12); line-height: 1.25; min-width: 0; }
+  #view-topics .page-head .sub { display: none; }   /* the how-to is on the desktop; the page explains itself */
+  .trow { --inset: calc(var(--s-4) + 2.4rem + var(--s-2)); }
+
+  /* settings: each subject on one line */
+  .sub-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.5rem) auto; gap: var(--s-2); }
+  #view-settings :is(div, section):has(> h2 + .block #keys-open) { display: none; }   /* no keyboard on a phone */
+  .sub-row select { grid-column: auto; height: 36px; font-size: var(--fs-12); padding-inline: var(--s-2); }
+  html:not([data-skin="book"]) .set-block + .set-block { margin-top: var(--s-5); }
 }

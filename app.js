@@ -264,6 +264,7 @@
   function normalise(st) {
     sanitise(st);
     addMissingLists(st);
+    if (st.ui.look === 'chrome') st.ui.look = 'minimal';   // the Chrome look was removed
     // One-time (the flag syncs with settings): add the new subjects and fill in their boards; a subject deleted later stays deleted.
     if (!st.settings.subjectsV3) {
       Object.keys(NEW_BOARDS).forEach(function (n) {
@@ -1048,9 +1049,9 @@
     var p = S.ui.palette, known = PALETTES.some(function (x) { return x[0] === p; });
     if (known && p !== 'night') document.documentElement.setAttribute('data-palette', p); else document.documentElement.removeAttribute('data-palette');
     if (isMin()) document.documentElement.setAttribute('data-look', 'minimal'); else document.documentElement.removeAttribute('data-look');
-    if (['book', 'studio', 'ascii', 'aero', 'chrome', 'swiss'].indexOf(S.ui.look) >= 0) document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
+    if (['book', 'studio', 'ascii', 'aero', 'swiss'].indexOf(S.ui.look) >= 0) document.documentElement.setAttribute('data-skin', S.ui.look); else document.documentElement.removeAttribute('data-skin');   // Exercise Book and Studio sit on top of Minimal
   }
-  function isMin() { return ['minimal', 'book', 'studio', 'ascii', 'aero', 'chrome', 'swiss'].indexOf(S.ui.look) >= 0; }   // Minimal look: no pixel art, no animal background
+  function isMin() { return ['minimal', 'book', 'studio', 'ascii', 'aero', 'swiss'].indexOf(S.ui.look) >= 0; }   // Minimal look: no pixel art, no animal background
   // Background animals run in a separate page (ascii-animals.html) shown behind the app.
   function applyCritters() {
     var k = S.ui.animals, f = $('critters');

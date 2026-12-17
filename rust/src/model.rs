@@ -293,6 +293,7 @@ pub fn sanitise(v: &Value) -> State {
 /// Saves from before a subject's list existed get it added (ratings already saved are left alone); the first, unofficial lists are
 /// dropped when nothing in them was rated; and, once, the subjects added in Nov 2026 are put on the list with their boards.
 pub fn normalise(st: &mut State) {
+    if st.u("look") == "chrome" { st.ui.set("look", "minimal"); }   // the Chrome look was removed
     SEED.with(|seed| {
         st.modules.retain(|m| !seed.retired.contains(&m.id) || m.topics.iter().any(|t| t.level > 0 || t.revised.as_deref().map(|r| !r.is_empty()).unwrap_or(false)));
         let have: std::collections::HashSet<String> = st.modules.iter().map(|m| m.id.clone()).collect();
