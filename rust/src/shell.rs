@@ -1,14 +1,11 @@
-// Theme, sidebar and views; keyboard shortcuts; the ASCII status line; start-up; and what cloud.js and games.js call.
+// Theme, sidebar and views; keyboard shortcuts; the ASCII status line; start-up; and what cloud.js calls.
 use crate::prelude::*;
-use js_sys::{Function, Object, Reflect};
+use js_sys::{Function, Reflect};
 
 const PALETTES: [(&str, &str, &str); 4] = [("night", "Night", "#6E9BFF"), ("sakura", "Sakura", "#FF8FB8"), ("mint", "Mint", "#2ED6A0"), ("ember", "Ember", "#FFA14A")];
 
 #[wasm_bindgen]
 extern "C" {
-    #[wasm_bindgen(js_namespace = orbitGames, js_name = init)] fn games_init(store: &JsValue);
-    #[wasm_bindgen(js_namespace = orbitGames, js_name = show)] fn games_show();
-    #[wasm_bindgen(js_namespace = orbitGames, js_name = hide)] fn games_hide();
 }
 
 /// Minimal look: no pixel art, no animal background. Exercise Book, Studio, ASCII, Aero and Chrome sit on top of it.
@@ -47,7 +44,6 @@ pub fn set_view(v: &str) {
         "stats" => stats::render_stats(), "topics" => topics::render_topics(), "plan" => plan::render_plan(), "orbit" => habits::render_orbit(),
         "grades" => grades::render_grades(), "settings" => settings::render_settings(), "study" => study::render_today(), _ => {}
     }
-    if v == "games" { games_show(); } else { games_hide(); }
     study::update_clock();
     persist();
     win().scroll_to_with_x_and_y(0.0, 0.0);
@@ -189,13 +185,6 @@ fn bridges() {
         let txt = js_sys::JSON::stringify(&list).ok().and_then(|s| s.as_string()).unwrap_or_default();
         serde_json::from_str(&txt).map(|v| topics::orbit_papers(&v)).unwrap_or(0)
     }).into_js_value());
-    // games.js keeps its best scores in settings and remembers the last game in ui.
-    let store = Object::new();
-    let _ = Reflect::set(&store, &"best".into(), &Closure::<dyn Fn(JsValue) -> f64>::new(|g: JsValue| st().settings.0.get(&format!("g{}", g.as_string().unwrap_or_default())).copied().unwrap_or(0.0)).into_js_value());
-    let _ = Reflect::set(&store, &"save".into(), &Closure::<dyn Fn(JsValue, f64)>::new(|g: JsValue, v: f64| { let k = format!("g{}", g.as_string().unwrap_or_default()); sm(|s| s.settings.set(&k, v)); persist(); }).into_js_value());
-    let _ = Reflect::set(&store, &"game".into(), &Closure::<dyn Fn() -> String>::new(|| st().u("game").to_string()).into_js_value());
-    let _ = Reflect::set(&store, &"setGame".into(), &Closure::<dyn Fn(JsValue)>::new(|g: JsValue| { let g = g.as_string().unwrap_or_default(); if st().u("game") != g { sm(|s| s.ui.set("game", &g)); persist(); } }).into_js_value());
-    games_init(&store);
 }
 
 pub fn start() {

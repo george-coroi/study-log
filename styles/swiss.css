@@ -128,7 +128,7 @@
   font: 500 12px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--text-3);
 }
 #view-study { --sw-n: "(01)"; } #view-tasks { --sw-n: "(02)"; } #view-topics { --sw-n: "(03)"; } #view-plan { --sw-n: "(04)"; } #view-orbit { --sw-n: "(05)"; }
-#view-grades { --sw-n: "(06)"; } #view-stats { --sw-n: "(07)"; } #view-games { --sw-n: "(08)"; } #view-settings { --sw-n: "(09)"; }
+#view-grades { --sw-n: "(06)"; } #view-stats { --sw-n: "(07)"; } #view-settings { --sw-n: "(08)"; }
 [data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-7); }
 [data-look="minimal"][data-skin="swiss"] .page-head .sub { margin-top: var(--s-3); max-width: 60ch; color: var(--text-2); font-size: 15px; }
 /* section titles: small mono capitals, numbered within the page */
@@ -141,7 +141,7 @@
 [data-look="minimal"][data-skin="swiss"] .stat { font-size: 56px; line-height: 0.95; margin-top: var(--s-2); }
 [data-look="minimal"][data-skin="swiss"] .stat-sm { font-size: 40px; line-height: 1; }
 [data-look="minimal"][data-skin="swiss"] .goal-num { font-size: 40px; }
-[data-look="minimal"][data-skin="swiss"] :is(.row .val, .bar-day, .tab, .g-big, .g-badge, .g-val, .g-date, #view-grades .stat-sm, .game-bar) { font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] :is(.row .val, .bar-day, .tab, .g-big, .g-badge, .g-val, .g-date, #view-grades .stat-sm) { font-weight: 500; }
 [data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode, .daylabels) { font-family: var(--font-mono); font-weight: 500; }
 [data-look="minimal"][data-skin="swiss"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 35%, var(--text)); }
 
@@ -352,8 +352,8 @@
   [data-look="minimal"][data-skin="swiss"] .timer .controls .btn.plain { grid-column: 1 / -1; justify-self: start; }
   [data-look="minimal"][data-skin="swiss"] .seg button { padding: 0 10px; }
   [data-look="minimal"][data-skin="swiss"] dialog.sheet { border-radius: var(--sw-r) var(--sw-r) 0 0; }
-  [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days, #game-pick) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
-  [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days, #game-pick) button { padding: 0 2px; }
+  [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
+  [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days) button { padding: 0 2px; }
 }
 @media (prefers-reduced-transparency: reduce) {
   [data-look="minimal"][data-skin="swiss"] :is(.sidebar, .block:not(.timer), .timer::before, dialog.sheet) { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }

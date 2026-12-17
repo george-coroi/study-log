@@ -579,14 +579,6 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px; text-align: cen
   .tt-day span, .tt-axis span, .tt-time, .tt-what, .tt-any > .label { color: #444444 !important; }
 }
 
-/* ---------- games ---------- */
-#game-pick { flex-wrap: wrap; }
-.game-box { min-width: 0; width: 100%; padding: var(--s-3); display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
-.game-bar { display: flex; justify-content: space-between; width: 100%; font-family: var(--font-display); color: var(--text-2); font-variant-numeric: tabular-nums; }
-#game-cv { display: block; min-width: 0; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
-.game-ctrls { display: flex; flex-wrap: wrap; gap: var(--s-2); justify-content: center; }
-.game-ctrls .btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
-#view-games .stack { grid-template-columns: minmax(0, 1fr); }
 
 /* Pixel side panel fits the window height exactly: the tree, garden and zoo pictures stretch or shrink
    to share whatever height is left, so nothing needs scrolling (scrolls only if the window is tiny). */

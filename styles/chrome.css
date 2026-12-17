@@ -81,7 +81,7 @@
 [data-look="minimal"][data-skin="chrome"] .app h2 { text-transform: lowercase; }
 [data-look="minimal"][data-skin="chrome"] :is(.stat, .stat-sm, .goal-num, .now-time, .range) { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
 [data-look="minimal"][data-skin="chrome"] .stat { font-size: 30px; }
-[data-look="minimal"][data-skin="chrome"] :is(.row .val, .bar-day, .tab, .g-badge, .g-val, .g-date, #view-grades .stat-sm, .game-bar) { font-weight: 500; }
+[data-look="minimal"][data-skin="chrome"] :is(.row .val, .bar-day, .tab, .g-badge, .g-val, .g-date, #view-grades .stat-sm) { font-weight: 500; }
 
 /* ---------- shell: black, a chrome edge; the current page is a chrome bar ---------- */
 [data-look="minimal"][data-skin="chrome"] .sidebar { background: linear-gradient(180deg, #0C0D10, #060608); border-right: 1px solid transparent; border-image: linear-gradient(180deg, #5C616B, var(--cx-hi) 30%, #2A2D33 60%, var(--cx-mid)) 1; }
@@ -211,6 +211,6 @@
   [data-look="minimal"][data-skin="chrome"] .timer .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
   [data-look="minimal"][data-skin="chrome"] .timer .seg button { padding: 0 6px; }
   [data-look="minimal"][data-skin="chrome"] .seg button { padding: 0 10px; }
-  [data-look="minimal"][data-skin="chrome"] :is(#tt-days, #habit-days, #game-pick) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-  [data-look="minimal"][data-skin="chrome"] :is(#tt-days, #habit-days, #game-pick) button { padding: 0 2px; }
+  [data-look="minimal"][data-skin="chrome"] :is(#tt-days, #habit-days) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  [data-look="minimal"][data-skin="chrome"] :is(#tt-days, #habit-days) button { padding: 0 2px; }
 }

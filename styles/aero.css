@@ -273,8 +273,8 @@
   [data-look="minimal"][data-skin="aero"] .timer .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
   [data-look="minimal"][data-skin="aero"] .timer .seg button { padding: 0 6px; }
   [data-look="minimal"][data-skin="aero"] .seg button { padding: 0 10px; }
-  [data-look="minimal"][data-skin="aero"] :is(#tt-days, #habit-days, #game-pick) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-  [data-look="minimal"][data-skin="aero"] :is(#tt-days, #habit-days, #game-pick) button { padding: 0 2px; }
+  [data-look="minimal"][data-skin="aero"] :is(#tt-days, #habit-days) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  [data-look="minimal"][data-skin="aero"] :is(#tt-days, #habit-days) button { padding: 0 2px; }
 }
 /* people who ask for less transparency get solid windows */
 @media (prefers-reduced-transparency: reduce) {

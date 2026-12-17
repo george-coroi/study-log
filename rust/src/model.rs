@@ -9,26 +9,25 @@ pub const KEY: &str = "study-log-v1";
 pub const BOARDS: [&str; 8] = ["", "AQA", "Edexcel", "OCR", "WJEC Eduqas", "WJEC", "CCEA", "Other"];
 pub const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 pub const LEVELS: [&str; 5] = ["Not started", "Shaky", "Getting there", "Confident", "Nailed it"];
-pub const VIEWS: [&str; 9] = ["study", "tasks", "topics", "plan", "orbit", "grades", "stats", "games", "settings"];
+pub const VIEWS: [&str; 8] = ["study", "tasks", "topics", "plan", "orbit", "grades", "stats", "settings"];
 pub const NEW_BOARDS: [(&str, &str); 5] = [("Geography", "AQA"), ("Business", "AQA"), ("Japanese", "Edexcel"), ("German", "Edexcel"), ("Computer Science", "Edexcel")];
 const SUBJECTS: [&str; 16] = ["Maths", "Further Maths", "English Literature", "English Language", "Italian", "French", "History",
     "Design and Technology", "Computer Science", "Biology", "Physics", "Chemistry", "Geography", "Business", "Japanese", "German"];
 const ACTS: [&str; 5] = ["Coursework", "Revision", "Practice questions", "Past papers", "Homework"];
 
 /// Settings: name, default, and the range its control allows (None: any number from 0).
-pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 22] = [
+pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 17] = [
     ("focus", 25.0, Some((1.0, 180.0))), ("short", 5.0, Some((1.0, 60.0))), ("long", 15.0, Some((1.0, 120.0))), ("every", 4.0, Some((2.0, 12.0))),
     ("timerMinutes", 45.0, Some((1.0, 600.0))), ("staleDays", 14.0, Some((1.0, 90.0))), ("goalMinutes", 120.0, Some((5.0, 600.0))),
     ("subjectsV3", 0.0, None), ("setupDone", 0.0, None), ("colourSeq", 16.0, None),
-    ("gsnake", 0.0, None), ("gbricks", 0.0, None), ("gpong", 0.0, None), ("ggridfill", 0.0, None), ("gsudoku", 0.0, None),
     // timetable builder: days as bits (Mon = 1), free time in minutes after midnight, block and break lengths in minutes
     ("ttDays", 127.0, Some((0.0, 127.0))), ("ttWdFrom", 1020.0, Some((0.0, 1440.0))), ("ttWdTo", 1200.0, Some((0.0, 1440.0))),
     ("ttWeFrom", 600.0, Some((0.0, 1440.0))), ("ttWeTo", 780.0, Some((0.0, 1440.0))), ("ttBlock", 45.0, Some((5.0, 240.0))), ("ttBreak", 10.0, Some((0.0, 120.0))),
 ];
-pub const UI: [(&str, &str); 18] = [
+pub const UI: [(&str, &str); 17] = [
     ("mode", "pomodoro"), ("subjectId", ""), ("activityId", ""), ("view", "study"), ("topicSubject", "Biology"), ("topicFilter", "all"), ("theme", "system"),
     ("collapsed", "0"), ("animals", "all"), ("taskList", "school"), ("volume", "40"), ("gradeSubject", "all"), ("palette", "night"), ("look", "pixel"),
-    ("subjectsV2", "0"), ("game", "snake"), ("planView", "grid"), ("ttSkip", ""),
+    ("subjectsV2", "0"), ("planView", "grid"), ("ttSkip", ""),
 ];
 
 pub fn ser_num<S: Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {

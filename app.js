@@ -6,7 +6,7 @@
   var BOARDS = ['', 'AQA', 'Edexcel', 'OCR', 'WJEC Eduqas', 'WJEC', 'CCEA', 'Other'];
   var DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var LEVELS = ['Not started', 'Shaky', 'Getting there', 'Confident', 'Nailed it'];
-  var VIEWS = ['study', 'tasks', 'topics', 'plan', 'orbit', 'grades', 'stats', 'games', 'settings'];
+  var VIEWS = ['study', 'tasks', 'topics', 'plan', 'orbit', 'grades', 'stats', 'settings'];
   var TILES = 60;   // timer ring: one square tile per minute-mark
   var introUntil = Date.now() + 900; // bars fill in once on first render only
 
@@ -208,10 +208,10 @@
       subjects: subjects.map(function (n, i) { return { id: uid(), name: n, c: i % 6, board: n === 'Biology' || n === 'Chemistry' || n === 'Physics' ? 'OCR' : (NEW_BOARDS[n] || '') }; }),
       activities: acts.map(function (n) { return { id: uid(), name: n }; }),
       tasks: [], chores: [], grades: [], targets: {}, sessions: [], modules: seedModules(), plan: [], habits: [],
-      settings: { focus: 25, short: 5, long: 15, every: 4, timerMinutes: 45, staleDays: 14, goalMinutes: 120, subjectsV3: 0, setupDone: 0, colourSeq: subjects.length, gsnake: 0, gbricks: 0, gpong: 0, ggridfill: 0, gsudoku: 0,
+      settings: { focus: 25, short: 5, long: 15, every: 4, timerMinutes: 45, staleDays: 14, goalMinutes: 120, subjectsV3: 0, setupDone: 0, colourSeq: subjects.length,
         // timetable builder: days as bits (Mon = 1), free time in minutes after midnight, block and break lengths in minutes
         ttDays: 127, ttWdFrom: 1020, ttWdTo: 1200, ttWeFrom: 600, ttWeTo: 780, ttBlock: 45, ttBreak: 10 },
-      ui: { mode: 'pomodoro', subjectId: '', activityId: '', view: 'study', topicSubject: 'Biology', topicFilter: 'all', theme: 'system', collapsed: '0', animals: 'all', taskList: 'school', volume: '40', gradeSubject: 'all', palette: 'night', look: 'pixel', subjectsV2: '0', game: 'snake', planView: 'grid', ttSkip: '' },
+      ui: { mode: 'pomodoro', subjectId: '', activityId: '', view: 'study', topicSubject: 'Biology', topicFilter: 'all', theme: 'system', collapsed: '0', animals: 'all', taskList: 'school', volume: '40', gradeSubject: 'all', palette: 'night', look: 'pixel', subjectsV2: '0', planView: 'grid', ttSkip: '' },
       timer: null
     };
   }
@@ -299,12 +299,6 @@
     return base;
   }
   var S = load();
-  window.orbitGames.init({
-    best: function (g) { return S.settings['g' + g] || 0; },
-    save: function (g, v) { S.settings['g' + g] = v; persist(); },
-    game: function () { return S.ui.game; },
-    setGame: function (g) { if (S.ui.game !== g) { S.ui.game = g; persist(); } }
-  });
   var storageOk = true, wiped = false;
   function persist() {
     if (wiped) return;   // signed out or deleted: nothing may be written back while the page reloads
@@ -1093,7 +1087,6 @@
     if (v === 'grades') renderGrades();
     if (v === 'settings') renderSettings();
     if (v === 'study') renderToday();
-    if (v === 'games') window.orbitGames.show(); else window.orbitGames.hide();
     updateClock();
     persist();
     window.scrollTo(0, 0);

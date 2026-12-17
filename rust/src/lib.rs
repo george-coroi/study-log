@@ -1,4 +1,4 @@
-// Orbit in Rust: the whole app, compiled to WebAssembly. cloud.js (Google sign-in and sync) and games.js stay JavaScript for now.
+// Orbit in Rust: the whole app, compiled to WebAssembly. cloud.js (Google sign-in and sync) stays JavaScript, as Firebase only comes as a JavaScript library.
 mod dom;
 mod grades;
 mod habits;
