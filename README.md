@@ -80,6 +80,9 @@ The Google button then appears in Settings > Account. Accounts do not work when 
 | `firebase-config.js` | your Firebase settings |
 | `firestore.rules` | who can read and write what |
 | `docs/` | the images on this page |
+| `orbit-rs.html`, `orbit-rs.js` | the same app built from Rust (test page) |
+| `rust/` | the Rust source; `rust/build.sh` rebuilds `wasm/` |
+| `wasm/` | the built Rust app, committed because GitHub Pages has no build step |
 
 ## Known limits
 
