@@ -26,7 +26,7 @@ If it helps your revision, a star on this page helps other students find it.
 | **Study** | Pomodoro, timer and stopwatch. Every session has a subject and an activity. |
 | **Tasks** | Separate school and personal to-do lists. |
 | **Topics** | Topic lists with a confidence rating and last-revised date for each, plus revision reminders. Science follows OCR Gateway A. Maths (1MA1) is laid out term by term from Year 9 to 11, with CGP revision guide page numbers. Maths, Further Maths (7M20), Computer Science (1CP2), French (1FR1) and Italian (1IN0) follow the Pearson Edexcel specifications. History (8145) and Design and Technology (8552) follow AQA. You can edit any list. |
-| **Plan** | A weekly revision timetable. Tell it when you are free and it builds one for you, giving more blocks to the subjects you are least confident in and a weak or overdue topic to each block. Click a block to move it, tick it off or start the timer, print it on one A4 page, and see the next block under Up next. There is also a list view and spaced-repetition suggestions. |
+| **Plan** | A weekly revision timetable. Tell it when you are free and it builds one for you, giving more blocks to the subjects you are least confident in and a weak or overdue topic to each block. Click a block to move it, tick it off or start the timer, or click an empty space to add one. Print it on one A4 page, add it to your phone's calendar as weekly events with reminders, and see the next block under Up next. There is also a list view and spaced-repetition suggestions. |
 | **Habits** | Daily habits and a five-week heat map. |
 | **Grades** | A tab for each subject, with target grades. |
 | **Stats** | Daily and weekly totals. |
@@ -50,10 +50,11 @@ Add these to the web address to preview: `?hour=22` (time of day), `?study=biolo
 Without signing in, everything stays in your own browser. Sign in with Google to keep your log on every device.
 
 - One record per person, holding only their study data. Nothing else is read from your Google account.
-- Security rules (`firestore.rules`) mean you can only read and write your own record.
+- Security rules (`firestore.rules`) mean you can only read, save and delete your own record.
 - Signing out clears the data from that device (it stays in your account), so shared computers stay private.
-- The page uses a Content-Security-Policy, and the app never turns typed text into code.
-- If you run your own copy and collect people's Google accounts, you are responsible for looking after them. For under-18s in the UK that means UK GDPR and the ICO Children's Code. Add a short privacy notice and a way to delete accounts.
+- Settings > Account > Delete my account data removes your saved log from your account and from that device.
+- The page uses a Content-Security-Policy that blocks inline scripts, and the app never turns typed text into code.
+- If you run your own copy and collect people's Google accounts, you are responsible for looking after them. For under-18s in the UK that means UK GDPR and the ICO Children's Code. Add a short privacy notice. Republish `firestore.rules` whenever it changes, or account deletion will be refused.
 
 ## Run your own copy
 
@@ -71,7 +72,8 @@ The Google button then appears in Settings > Account. Accounts do not work when 
 
 | File | What it is |
 | --- | --- |
-| `index.html` | the whole app |
+| `index.html` | the page |
+| `app.js` | the whole app |
 | `styles/` | colours, spacing and layout |
 | `sprites.js`, `ascii-animals.html` | the animals |
 | `cloud.js` | Google sign-in and saving to your account |

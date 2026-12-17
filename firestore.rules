@@ -1,13 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each signed-in person can read and write only their own document, up to about 900 KB.
+    // Each signed-in person can read, save and delete only their own document, up to about 900 KB.
+    // Nobody can list the collection or touch anyone else's document.
     match /users/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if request.auth != null && request.auth.uid == uid
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                   && request.resource.data.keys().hasAll(['data', 'updatedAt'])
                    && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
                    && request.resource.data.data is string
-                   && request.resource.data.data.size() < 900000;
+                   && request.resource.data.data.size() < 900000
+                   && request.resource.data.updatedAt is number;
     }
   }
 }
