@@ -1,7 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Hind:wght@300;400;500;600;700&display=swap");
-/* Aero look: a mid-2000s desktop on a summer day. A drawn sky with clouds and glossy hills (index.html, .deco-aero),
-   frosted glass windows with a diagonal glare, and gel controls with a hard highlight across the top. Dark is
-   underwater: deep water, light rays from the surface, the same bubbles. Segoe UI where Windows has it, Hind elsewhere.
+/* Aero look: a mid-2000s desktop on a summer day. A rendered sky with lit clouds, hazy distant hills and grassy
+   slopes (art/aero-*.webp, drawn by tools/aero_scene.py), frosted glass windows with a gloss across the top and a
+   diagonal glare, and gel controls with a hard highlight across the top. Dark is underwater: deep water, light rays
+   and caustics from the surface, kelp, bubbles. Segoe UI where Windows has it, Hind elsewhere.
    The colour theme picks the sky and the gel: Night = Aqua (blue), Mint = Eco (green), Ember = Solar (sunrise),
    Sakura = Blossom (pink). Sits on minimal.css (data-skin="aero"). */
 
@@ -24,7 +25,7 @@
   --ae-s1: #EE7A34; --ae-s2: #FFBE66; --ae-s3: #FFF0CC;
   --ae-h1: #BFE35A; --ae-h2: #6DAA36; --ae-h3: #4A8A2A;
   --ae-w1: #9A4A2C; --ae-w2: #4E2018; --ae-w3: #1A0A08;
-  --ae-gel1: #FFD080; --ae-gel2: #BB5F00; --ae-gel3: #8A4200;
+  --ae-gel1: #FFD080; --ae-gel2: #A65200; --ae-gel3: #7A3A00;
   --ae-acc: #A34A00; --ae-acc-d: #FFC27A; --ae-ink: #3A1C04; --ae-ink-d: #FFF0DE;
 }
 [data-skin="aero"][data-palette="sakura"] {
@@ -41,7 +42,7 @@
   --font-display: "Segoe UI Variable Display", "Segoe UI", "Hind", system-ui, sans-serif;
   --bg: var(--ae-s3);
   --surface: rgba(255, 255, 255, 0.7); --surface-raised: #F5FAFE; --m-timer: transparent; --m-line2: color-mix(in srgb, var(--ae-acc) 30%, white);
-  --text: var(--ae-ink); --text-2: color-mix(in srgb, var(--ae-ink) 82%, white); --text-3: color-mix(in srgb, var(--ae-ink) 74%, white);
+  --text: var(--ae-ink); --text-2: color-mix(in srgb, var(--ae-ink) 90%, white); --text-3: color-mix(in srgb, var(--ae-ink) 84%, white);
   --separator: color-mix(in srgb, var(--ae-acc) 22%, transparent); --fill: rgba(255, 255, 255, 0.55);
   --accent: var(--ae-acc); --accent-hover: color-mix(in srgb, var(--ae-acc) 85%, black);
   --accent-text: #FFFFFF; --accent-solid: var(--ae-gel2); --accent-solid-hover: var(--ae-gel3); --accent-glow: transparent;
@@ -50,15 +51,17 @@
   --seg-thumb: var(--ae-gel2);
   --shadow-float: 0 2px 6px color-mix(in srgb, var(--ae-ink) 14%, transparent), 0 20px 48px color-mix(in srgb, var(--ae-ink) 24%, transparent);
   --r-sm: 6px; --r-md: 12px; --r-lg: 16px;
-  --ae-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.64));
+  --ae-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.72));
   --ae-glare: linear-gradient(112deg, transparent 0 20%, rgba(255, 255, 255, 0.42) 20% 27%, transparent 27% 31%, rgba(255, 255, 255, 0.26) 31% 33%, transparent 33%);
+  --ae-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0.18) 36px, rgba(255, 255, 255, 0) 37px);
+  --ae-frost: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --ae-frame: color-mix(in srgb, var(--ae-ink) 26%, transparent); --ae-rim: rgba(255, 255, 255, 0.95);
   --ae-shadow: 0 1px 2px color-mix(in srgb, var(--ae-ink) 12%, transparent), 0 10px 30px color-mix(in srgb, var(--ae-ink) 16%, transparent);
   --ae-well: #FFFFFF; --ae-track: linear-gradient(180deg, #E4EBF1, #FFFFFF);
   --ae-bar-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.25) 48%, transparent 52%, rgba(255, 255, 255, 0.18) 100%);
   --ae-btn: linear-gradient(180deg, #FFFFFF 0%, #F4F8FB 48%, #E2ECF4 50%, #F3F8FC 100%);
   --ae-btn-hover: linear-gradient(180deg, #F4FBFF 0%, #DFF1FD 48%, #C3E5FA 50%, #E4F5FF 100%);
-  --ae-halo: 0 0 1px #FFFFFF, 0 0 5px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.9), 0 0 24px rgba(255, 255, 255, 0.6);
+  --ae-halo: 0 0 2px #FFFFFF, 0 0 6px #FFFFFF, 0 0 12px rgba(255, 255, 255, 0.95), 0 0 24px rgba(255, 255, 255, 0.7);
   --ae-clock: var(--ae-ink); --ae-clock-glow: 0 1px 0 #FFFFFF, 0 0 24px rgba(255, 255, 255, 0.95);
   --ae-gel-glow: 0 2px 5px color-mix(in srgb, var(--ae-gel3) 35%, transparent);
   color-scheme: light;
@@ -68,7 +71,7 @@
   :root:root:root:root[data-look="minimal"][data-skin="aero"]:not([data-theme="light"]) {
     --bg: var(--ae-w3);
     --surface: color-mix(in srgb, var(--ae-w3) 60%, transparent); --surface-raised: color-mix(in srgb, var(--ae-w2) 60%, var(--ae-w3)); --m-line2: color-mix(in srgb, var(--ae-acc-d) 32%, transparent);
-    --text: var(--ae-ink-d); --text-2: color-mix(in srgb, var(--ae-ink-d) 86%, var(--ae-w3)); --text-3: color-mix(in srgb, var(--ae-ink-d) 78%, var(--ae-w3));
+    --text: var(--ae-ink-d); --text-2: color-mix(in srgb, var(--ae-ink-d) 92%, var(--ae-w3)); --text-3: color-mix(in srgb, var(--ae-ink-d) 86%, var(--ae-w3));
     --separator: color-mix(in srgb, var(--ae-acc-d) 24%, transparent); --fill: rgba(255, 255, 255, 0.08);
     --accent: var(--ae-acc-d); --accent-hover: color-mix(in srgb, var(--ae-acc-d) 80%, white);
     --accent-text: var(--ae-w3); --accent-solid: var(--ae-gel2); --accent-solid-hover: var(--ae-gel3);
@@ -76,15 +79,16 @@
     --selection: color-mix(in srgb, var(--ae-acc-d) 35%, transparent);
     --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4), 0 22px 50px rgba(0, 0, 0, 0.55);
     --subj-1: #8FB8FF; --subj-2: #7FE0BE; --subj-3: #F2C46A; --subj-4: #F5A3D0; --subj-5: #C3B2FF; --subj-6: #FFAB85;
-    --ae-glass: linear-gradient(180deg, color-mix(in srgb, var(--ae-w1) 34%, transparent), color-mix(in srgb, var(--ae-w3) 58%, transparent));
+    --ae-glass: linear-gradient(180deg, color-mix(in srgb, var(--ae-w2) 72%, transparent), color-mix(in srgb, var(--ae-w3) 82%, transparent));
     --ae-glare: linear-gradient(112deg, transparent 0 20%, rgba(255, 255, 255, 0.07) 20% 27%, transparent 27% 31%, rgba(255, 255, 255, 0.05) 31% 33%, transparent 33%);
+    --ae-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0, rgba(255, 255, 255, 0.05) 36px, rgba(255, 255, 255, 0) 37px);
     --ae-frame: color-mix(in srgb, var(--ae-acc-d) 36%, transparent); --ae-rim: rgba(255, 255, 255, 0.14);
     --ae-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
     --ae-well: rgba(0, 0, 0, 0.28); --ae-track: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
   --ae-bar-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.08) 48%, transparent 52%);
-    --ae-btn: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.12) 100%);
-    --ae-btn-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.18) 48%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.18) 100%);
-    --ae-halo: 0 0 4px color-mix(in srgb, var(--ae-w3) 90%, transparent), 0 0 12px color-mix(in srgb, var(--ae-w3) 80%, transparent);
+    --ae-btn: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(0, 0, 0, 0.22) 50%, rgba(0, 0, 0, 0.12) 100%), color-mix(in srgb, var(--ae-w3) 82%, transparent);
+    --ae-btn-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(0, 0, 0, 0.14) 50%, rgba(0, 0, 0, 0.04) 100%), color-mix(in srgb, var(--ae-w3) 82%, transparent);
+    --ae-halo: 0 0 4px color-mix(in srgb, var(--ae-w3) 90%, transparent), 0 0 12px color-mix(in srgb, var(--ae-w3) 80%, transparent); --ae-scrim: rgba(0, 8, 16, 0.3);
   --ae-clock: var(--ae-ink-d); --ae-clock-glow: 0 0 26px color-mix(in srgb, var(--ae-acc-d) 70%, transparent);
     --ae-gel-glow: 0 0 16px color-mix(in srgb, var(--ae-gel1) 45%, transparent);
     color-scheme: dark;
@@ -93,7 +97,7 @@
 :root:root:root:root[data-look="minimal"][data-skin="aero"][data-theme="dark"] {
   --bg: var(--ae-w3);
   --surface: color-mix(in srgb, var(--ae-w3) 60%, transparent); --surface-raised: color-mix(in srgb, var(--ae-w2) 60%, var(--ae-w3)); --m-line2: color-mix(in srgb, var(--ae-acc-d) 32%, transparent);
-  --text: var(--ae-ink-d); --text-2: color-mix(in srgb, var(--ae-ink-d) 86%, var(--ae-w3)); --text-3: color-mix(in srgb, var(--ae-ink-d) 78%, var(--ae-w3));
+  --text: var(--ae-ink-d); --text-2: color-mix(in srgb, var(--ae-ink-d) 92%, var(--ae-w3)); --text-3: color-mix(in srgb, var(--ae-ink-d) 86%, var(--ae-w3));
   --separator: color-mix(in srgb, var(--ae-acc-d) 24%, transparent); --fill: rgba(255, 255, 255, 0.08);
   --accent: var(--ae-acc-d); --accent-hover: color-mix(in srgb, var(--ae-acc-d) 80%, white);
   --accent-text: var(--ae-w3); --accent-solid: var(--ae-gel2); --accent-solid-hover: var(--ae-gel3);
@@ -101,44 +105,48 @@
   --selection: color-mix(in srgb, var(--ae-acc-d) 35%, transparent);
   --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.4), 0 22px 50px rgba(0, 0, 0, 0.55);
   --subj-1: #8FB8FF; --subj-2: #7FE0BE; --subj-3: #F2C46A; --subj-4: #F5A3D0; --subj-5: #C3B2FF; --subj-6: #FFAB85;
-  --ae-glass: linear-gradient(180deg, color-mix(in srgb, var(--ae-w1) 34%, transparent), color-mix(in srgb, var(--ae-w3) 58%, transparent));
+  --ae-glass: linear-gradient(180deg, color-mix(in srgb, var(--ae-w2) 72%, transparent), color-mix(in srgb, var(--ae-w3) 82%, transparent));
   --ae-glare: linear-gradient(112deg, transparent 0 20%, rgba(255, 255, 255, 0.07) 20% 27%, transparent 27% 31%, rgba(255, 255, 255, 0.05) 31% 33%, transparent 33%);
+  --ae-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0, rgba(255, 255, 255, 0.05) 36px, rgba(255, 255, 255, 0) 37px);
   --ae-frame: color-mix(in srgb, var(--ae-acc-d) 36%, transparent); --ae-rim: rgba(255, 255, 255, 0.14);
   --ae-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
   --ae-well: rgba(0, 0, 0, 0.28); --ae-track: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
   --ae-bar-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.08) 48%, transparent 52%);
-  --ae-btn: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.12) 100%);
-  --ae-btn-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.18) 48%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.18) 100%);
-  --ae-halo: 0 0 4px color-mix(in srgb, var(--ae-w3) 90%, transparent), 0 0 12px color-mix(in srgb, var(--ae-w3) 80%, transparent);
+  --ae-btn: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(0, 0, 0, 0.22) 50%, rgba(0, 0, 0, 0.12) 100%), color-mix(in srgb, var(--ae-w3) 82%, transparent);
+  --ae-btn-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(0, 0, 0, 0.14) 50%, rgba(0, 0, 0, 0.04) 100%), color-mix(in srgb, var(--ae-w3) 82%, transparent);
+  --ae-halo: 0 0 4px color-mix(in srgb, var(--ae-w3) 90%, transparent), 0 0 12px color-mix(in srgb, var(--ae-w3) 80%, transparent); --ae-scrim: rgba(0, 8, 16, 0.3);
   --ae-clock: var(--ae-ink-d); --ae-clock-glow: 0 0 26px color-mix(in srgb, var(--ae-acc-d) 70%, transparent);
   --ae-gel-glow: 0 0 16px color-mix(in srgb, var(--ae-gel1) 45%, transparent);
   color-scheme: dark;
 }
 
-/* ---------- the drawn sky (or sea), fixed behind everything ---------- */
-[data-look="minimal"][data-skin="aero"] .deco { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-[data-look="minimal"][data-skin="aero"] .deco > svg { display: none; }
-[data-look="minimal"][data-skin="aero"] .deco > .deco-aero { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.deco-aero .ae-s1 { stop-color: var(--ae-s1); } .deco-aero .ae-s2 { stop-color: var(--ae-s2); } .deco-aero .ae-s3 { stop-color: var(--ae-s3); }
-.deco-aero .ae-h1 { stop-color: var(--ae-h1); } .deco-aero .ae-h2 { stop-color: var(--ae-h2); } .deco-aero .ae-h3 { stop-color: var(--ae-h3); }
-.deco-aero .ae-w1 { stop-color: var(--ae-w1); } .deco-aero .ae-w2 { stop-color: var(--ae-w2); } .deco-aero .ae-w3 { stop-color: var(--ae-w3); }
-.deco-aero .ae-bed { fill: color-mix(in srgb, var(--ae-w3) 70%, black); }
-.deco-aero .ae-night { display: none; }
-@media (prefers-color-scheme: dark) {
-  [data-skin="aero"]:not([data-theme="light"]) .deco-aero .ae-night { display: inline; }
-  [data-skin="aero"]:not([data-theme="light"]) .deco-aero .ae-day { display: none; }
-  [data-skin="aero"]:not([data-theme="light"]) .deco-aero .ae-bubbles { opacity: 0.7; }
+/* ---------- the rendered sky (or sea), fixed behind everything ---------- */
+[data-look="minimal"][data-skin="aero"] .deco {
+  display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: linear-gradient(var(--ae-scrim, transparent), var(--ae-scrim, transparent)), var(--ae-scene) 50% 100% / cover no-repeat, var(--bg);
 }
-[data-skin="aero"][data-theme="dark"] .deco-aero .ae-night { display: inline; }
-[data-skin="aero"][data-theme="dark"] .deco-aero .ae-day { display: none; }
-[data-skin="aero"][data-theme="dark"] .deco-aero .ae-bubbles { opacity: 0.7; }
+[data-look="minimal"][data-skin="aero"] .deco > svg { display: none; }
+[data-skin="aero"] { --ae-scene: url("../art/aero-night-day.webp"); }
+[data-skin="aero"][data-palette="mint"] { --ae-scene: url("../art/aero-mint-day.webp"); }
+[data-skin="aero"][data-palette="ember"] { --ae-scene: url("../art/aero-ember-day.webp"); }
+[data-skin="aero"][data-palette="sakura"] { --ae-scene: url("../art/aero-sakura-day.webp"); }
+@media (prefers-color-scheme: dark) {
+  [data-skin="aero"]:not([data-theme="light"]) { --ae-scene: url("../art/aero-night-night.webp"); }
+  [data-skin="aero"][data-palette="mint"]:not([data-theme="light"]) { --ae-scene: url("../art/aero-mint-night.webp"); }
+  [data-skin="aero"][data-palette="ember"]:not([data-theme="light"]) { --ae-scene: url("../art/aero-ember-night.webp"); }
+  [data-skin="aero"][data-palette="sakura"]:not([data-theme="light"]) { --ae-scene: url("../art/aero-sakura-night.webp"); }
+}
+[data-skin="aero"][data-theme="dark"] { --ae-scene: url("../art/aero-night-night.webp"); }
+[data-skin="aero"][data-palette="mint"][data-theme="dark"] { --ae-scene: url("../art/aero-mint-night.webp"); }
+[data-skin="aero"][data-palette="ember"][data-theme="dark"] { --ae-scene: url("../art/aero-ember-night.webp"); }
+[data-skin="aero"][data-palette="sakura"][data-theme="dark"] { --ae-scene: url("../art/aero-sakura-night.webp"); }
 
 /* ---------- type ---------- */
 [data-look="minimal"][data-skin="aero"] h1 { font: 600 34px/1.1 var(--font-display); letter-spacing: -0.01em; color: var(--text); }
 [data-look="minimal"][data-skin="aero"] h2 { font: 600 14px/1.3 var(--font-ui); color: var(--text-2); }
 [data-look="minimal"][data-skin="aero"] .page-head .sub { color: var(--text); }
 /* text that can land on open sky gets the glass halo Aero used for window titles, so it reads on any part of the picture */
-[data-look="minimal"][data-skin="aero"] :is(.main, .side) :is(h1, h2, p) { text-shadow: var(--ae-halo); }
+[data-look="minimal"][data-skin="aero"] :is(.main, .side) :is(h1, h2, p, .label) { text-shadow: var(--ae-halo); }
 [data-look="minimal"][data-skin="aero"] .brand { font: 600 18px var(--font-display); }
 /* the brand dot is a gel orb */
 [data-look="minimal"][data-skin="aero"] .brand::before {
@@ -150,18 +158,18 @@
 
 /* ---------- glass windows: frosted, a white inner rim, a darker outer edge, a diagonal glare ---------- */
 [data-look="minimal"][data-skin="aero"] .block {
-  background: var(--ae-glare), var(--ae-glass); border: 1px solid var(--ae-frame); border-radius: 12px;
-  box-shadow: inset 0 0 0 1px var(--ae-rim), var(--ae-shadow);
+  background: var(--ae-gloss), var(--ae-glare), var(--ae-frost), var(--ae-glass); border: 1px solid var(--ae-frame); border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--ae-rim), inset 0 -12px 24px -18px color-mix(in srgb, var(--ae-gel1) 60%, transparent), var(--ae-shadow);
   -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
 }
 [data-look="minimal"][data-skin="aero"] .sidebar {
-  background: var(--ae-glare), var(--ae-glass); border-right: 1px solid var(--ae-frame); box-shadow: inset -1px 0 0 var(--ae-rim);
+  background: var(--ae-glare), var(--ae-frost), var(--ae-glass); border-right: 1px solid var(--ae-frame); box-shadow: inset -1px 0 0 var(--ae-rim);
   -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
 }
 @media (min-width: 1240px) { [data-look="minimal"][data-skin="aero"] .side { background: transparent; border-left: 0; } }
 @media (max-width: 720px) { [data-look="minimal"][data-skin="aero"] .sidebar { background: var(--ae-glass); border-top: 1px solid var(--ae-frame); border-right: 0; box-shadow: inset 0 1px 0 var(--ae-rim); } }
 [data-look="minimal"][data-skin="aero"] :is(dialog.sheet, .toast) {
-  background: var(--ae-glare), var(--ae-glass); border: 1px solid var(--ae-frame);
+  background: var(--ae-gloss), var(--ae-glare), var(--ae-frost), var(--ae-glass); border: 1px solid var(--ae-frame);
   box-shadow: inset 0 0 0 1px var(--ae-rim), var(--shadow-float);
   -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
 }
@@ -172,13 +180,13 @@
 
 /* ---------- gel: the main button, the current page and every chosen option. A hard highlight on the top half ---------- */
 [data-look="minimal"][data-skin="aero"] :is(.btn.primary, .nav-item[aria-current="page"], .seg button[aria-pressed="true"], .tab[aria-pressed="true"], .swatch[aria-pressed="true"], dialog .btn.danger) {
-  position: relative; color: #FFFFFF; font-weight: 600; text-shadow: 0 1px 1px color-mix(in srgb, var(--ae-gel3) 85%, black);
-  background: radial-gradient(110% 70% at 50% 125%, color-mix(in srgb, var(--ae-gel1) 90%, white), transparent 70%), linear-gradient(180deg, var(--ae-gel3) 0%, var(--ae-gel2) 55%, var(--ae-gel2) 100%);
+  position: relative; color: #FFFFFF; font-weight: 600; text-shadow: 0 1px 2px color-mix(in srgb, var(--ae-gel3) 70%, black), 0 0 6px color-mix(in srgb, var(--ae-gel3) 80%, black);
+  background: radial-gradient(90% 40% at 50% 120%, color-mix(in srgb, var(--ae-gel1) 50%, transparent), transparent 70%), linear-gradient(180deg, var(--ae-gel3) 0%, var(--ae-gel2) 60%, color-mix(in srgb, var(--ae-gel2) 85%, var(--ae-gel3)) 100%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ae-gel3) 80%, black), inset 0 -2px 5px color-mix(in srgb, var(--ae-gel1) 55%, transparent), var(--ae-gel-glow);
 }
 [data-look="minimal"][data-skin="aero"] :is(.btn.primary, .nav-item[aria-current="page"], .seg button[aria-pressed="true"], .tab[aria-pressed="true"], .swatch[aria-pressed="true"], dialog .btn.danger)::after {
-  content: ""; position: absolute; left: 7%; right: 7%; top: 1px; height: 48%; border-radius: 999px 999px 45% 45% / 999px 999px 70% 70%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.1)); pointer-events: none;
+  content: ""; position: absolute; left: 7%; right: 7%; top: 1px; height: 38%; border-radius: 999px 999px 45% 45% / 999px 999px 70% 70%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.03) 85%); pointer-events: none;
 }
 [data-look="minimal"][data-skin="aero"] :is(.btn.primary:hover:not(:disabled), .nav-item[aria-current="page"]:hover) { filter: brightness(1.08) saturate(1.05); }
 [data-look="minimal"][data-skin="aero"] .nav-item[aria-current="page"] .ic { color: inherit; }
@@ -189,7 +197,8 @@
 [data-look="minimal"][data-skin="aero"] .btn { border-radius: 999px; font-weight: 600; color: var(--text); background: var(--ae-btn); box-shadow: inset 0 0 0 1px var(--ae-frame), inset 0 1px 0 var(--ae-rim), 0 1px 2px color-mix(in srgb, var(--ae-ink) 14%, transparent); }
 [data-look="minimal"][data-skin="aero"] .btn:hover:not(:disabled) { background: var(--ae-btn-hover); }
 [data-look="minimal"][data-skin="aero"] :is(.btn.plain, .btn.danger) { background: transparent; box-shadow: none; }
-[data-look="minimal"][data-skin="aero"] .btn.plain { color: var(--accent); }
+[data-look="minimal"][data-skin="aero"] .btn.plain { color: color-mix(in srgb, var(--accent) 72%, var(--text)); text-shadow: var(--ae-halo); }
+[data-look="minimal"][data-skin="aero"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 40%, var(--text)); }
 [data-look="minimal"][data-skin="aero"] .btn.danger { color: var(--danger); }
 [data-look="minimal"][data-skin="aero"] :is(.btn.plain, .btn.danger):hover:not(:disabled) { background: var(--fill); }
 [data-look="minimal"][data-skin="aero"] .btn:disabled { filter: saturate(0.3); }

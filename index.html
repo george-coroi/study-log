@@ -572,53 +572,6 @@
 <!-- page ornaments, drawn only by the looks that use them -->
 <div class="deco" aria-hidden="true">
   <svg class="deco-chrome" viewBox="0 0 400 400"><ellipse cx="200" cy="205" rx="186" ry="58" transform="rotate(-22 200 205)" fill="none" stroke-width="13"/><use href="#i-star4" x="92" y="92" width="216" height="216"/><use href="#i-star4" x="300" y="40" width="64" height="64"/></svg>
-  <svg class="deco-aero" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
-    <defs>
-      <linearGradient id="ae-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ae-s1"/><stop offset=".45" class="ae-s2"/><stop offset=".8" class="ae-s3"/></linearGradient>
-      <radialGradient id="ae-sun"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <filter id="ae-cloud" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.0034 0.0078" numOctaves="5" seed="11" result="n"/>
-        <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.8 0 0 0 -1.1" result="a"/>
-        <feGaussianBlur in="a" stdDeviation="1.2" result="ab"/>
-        <feDiffuseLighting in="ab" surfaceScale="7" diffuseConstant="1.05" lighting-color="#fff" result="lit"><feDistantLight azimuth="270" elevation="55"/></feDiffuseLighting>
-        <feComponentTransfer in="lit" result="shade"><feFuncR type="linear" slope=".35" intercept=".66"/><feFuncG type="linear" slope=".3" intercept=".7"/><feFuncB type="linear" slope=".2" intercept=".8"/></feComponentTransfer>
-        <feComposite in="shade" in2="ab" operator="in"/>
-      </filter>
-      <linearGradient id="ae-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <mask id="ae-cm"><rect width="1600" height="620" fill="url(#ae-fade)"/></mask>
-      <linearGradient id="ae-hill-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ae-h1"/><stop offset=".5" class="ae-h2"/><stop offset="1" class="ae-h3"/></linearGradient>
-      <linearGradient id="ae-hill-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ae-h1"/><stop offset="1" class="ae-h2"/></linearGradient>
-      <radialGradient id="ae-bub"><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></radialGradient>
-      <linearGradient id="ae-iri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FF3FF"/><stop offset=".35" stop-color="#fff"/><stop offset=".55" stop-color="#FFB8EC"/><stop offset=".8" stop-color="#FFF3A6"/><stop offset="1" stop-color="#9FD8FF"/></linearGradient>
-      <radialGradient id="ae-spec"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <linearGradient id="ae-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ae-w1"/><stop offset=".5" class="ae-w2"/><stop offset="1" class="ae-w3"/></linearGradient>
-      <linearGradient id="ae-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <filter id="ae-soft" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="10"/></filter>
-      <g id="ae-bubble"><circle r="50" fill="url(#ae-bub)" stroke="url(#ae-iri)" stroke-width="1.6" stroke-opacity=".85"/><ellipse cx="-20" cy="-24" rx="15" ry="8" transform="rotate(-38 -20 -24)" fill="url(#ae-spec)" opacity=".95"/><path d="M22 30a38 38 0 0 0 18-24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>
-    </defs>
-    <g class="ae-day">
-      <rect width="1600" height="1000" fill="url(#ae-sky)"/>
-      <circle cx="1330" cy="110" r="330" fill="url(#ae-sun)"/>
-      <g opacity=".5" fill="none" stroke="#fff"><circle cx="1180" cy="230" r="26" stroke-width="2"/><circle cx="1070" cy="300" r="12" fill="#fff" fill-opacity=".25" stroke="none"/><circle cx="980" cy="360" r="40" stroke-width="1.2"/></g>
-      <rect width="1600" height="620" filter="url(#ae-cloud)" mask="url(#ae-cm)"/>
-      <path d="M0 800C220 720 430 700 640 742C860 786 1000 820 1600 760V1000H0Z" fill="url(#ae-hill-a)"/>
-      <path d="M0 800C220 720 430 700 640 742C860 786 1000 820 1600 760" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/>
-      <path d="M-50 1000C120 880 380 830 700 850C1000 868 1300 820 1650 880V1000Z" fill="url(#ae-hill-b)"/>
-      <path d="M-50 1000C120 880 380 830 700 850C1000 868 1300 820 1650 880" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>
-    </g>
-    <g class="ae-night">
-      <rect width="1600" height="1000" fill="url(#ae-water)"/>
-      <g filter="url(#ae-soft)" fill="url(#ae-ray)"><path d="M520 -20L640 -20L420 900L250 900Z"/><path d="M760 -20L830 -20L900 760L700 760Z"/><path d="M1040 -20L1150 -20L1480 860L1290 860Z"/><path d="M300 -20L350 -20L120 640L20 640Z"/></g>
-      <path d="M-50 1000C200 900 420 880 700 905C1000 930 1300 880 1650 920V1000Z" class="ae-bed"/>
-    </g>
-    <g class="ae-bubbles">
-      <use href="#ae-bubble" transform="translate(430 700) scale(.7)"/>
-      <use href="#ae-bubble" transform="translate(515 625) scale(.32)"/>
-      <use href="#ae-bubble" transform="translate(1290 720) scale(.55)"/>
-      <use href="#ae-bubble" transform="translate(1350 640) scale(.26)"/>
-      <use href="#ae-bubble" transform="translate(880 180) scale(.3)"/>
-    </g>
-  </svg>
 </div>
 
 <div class="ascii-bar" id="ascii-bar" aria-hidden="true"><span id="ab-left"></span><span id="ab-bar"></span><span id="ab-right"></span></div>
