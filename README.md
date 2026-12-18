@@ -80,13 +80,11 @@ The Google button then appears in Settings > Account. Accounts do not work when 
 | --- | --- |
 | `index.html` | the page |
 | `boot.js` | starts the app: the Rust build, or `app.js` where WebAssembly cannot run |
-| `rust/` | the whole app, in Rust; `rust/build.sh` rebuilds `wasm/` |
+| `rust/` | the whole app, in Rust, with its animations, the Exercise Book grid and cloud sync; `rust/build.sh` rebuilds `wasm/` |
 | `wasm/` | the built app, committed because GitHub Pages has no build step |
-| `app.js` | the same app in plain JavaScript, kept as the fallback |
-| `motion.js` | small animations shared by both versions, hold-to-confirm for deleting your account, and the Swiss look's mouse effects and the maps that bend its glass |
+| `app.js`, `motion.js`, `grid-snap.js`, `cloud.js` | the same app in plain JavaScript, kept as the fallback for browsers that cannot run WebAssembly |
 | `styles/` | colours, spacing and layout |
-| `sprites.js`, `ascii-animals.html` | the animals |
-| `cloud.js` | Google sign-in and saving to your account |
+| `sprites.js`, `ascii-animals.html` | the animals, for the fallback and the animal preview page |
 | `firebase-config.js` | your Firebase settings |
 | `firestore.rules` | who can read and write what |
 | `docs/` | the images on this page |

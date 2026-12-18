@@ -1,4 +1,4 @@
-// Theme, sidebar and views; keyboard shortcuts; the ASCII status line; start-up; and what cloud.js calls.
+// Theme, sidebar and views; keyboard shortcuts; the ASCII status line; start-up; and the calls other scripts can make.
 use crate::prelude::*;
 use js_sys::{Function, Reflect};
 
@@ -161,25 +161,29 @@ fn ascii_line() {
 }
 
 /* ---------- bridges ---------- */
+/// Load data fetched from the account in place of this device's.
+pub fn apply_data(v: serde_json::Value) {
+    let new = { let s = st(); apply(&s, &v) };
+    sm(|s| *s = new);
+    persist(); study::fill_selects(); render_all(); settings::render_settings();
+    let cloud_done = v.get("settings").and_then(|s| s.get("setupDone")).and_then(|x| x.as_f64()) == Some(1.0);
+    settings::after_apply(cloud_done);
+}
+/// Signed out or deleted: clear this device. It also stops every later save, or the unload and visibility handlers would write the data straight back.
+pub fn wipe() { lm(|l| l.wiped = true); if let Some(s) = storage() { let _ = s.remove_item(KEY); } }
 fn set_global(name: &str, f: &JsValue) { let _ = Reflect::set(&win(), &JsValue::from_str(name), f); }
 fn bridges() {
-    // cloud sync (cloud.js) uses these: what to save, how to load what it fetched, a confirm sheet, and wiping this device.
-    // The wipe stops every later save too, or the unload and visibility handlers would write the data straight back.
+    // For scripts outside the app: what to save, how to load what it fetched, a confirm sheet, and wiping this device.
     set_global("studyLogData", &Closure::<dyn Fn() -> JsValue>::new(|| js_sys::JSON::parse(&settings::data_json(false)).unwrap_or(JsValue::NULL)).into_js_value());
     set_global("studyLogApply", &Closure::<dyn Fn(JsValue)>::new(|d: JsValue| {
         let txt = js_sys::JSON::stringify(&d).ok().and_then(|s| s.as_string()).unwrap_or_default();
-        let Ok(v) = serde_json::from_str::<serde_json::Value>(&txt) else { return };
-        let new = { let s = st(); apply(&s, &v) };
-        sm(|s| *s = new);
-        persist(); study::fill_selects(); render_all(); settings::render_settings();
-        let cloud_done = v.get("settings").and_then(|s| s.get("setupDone")).and_then(|x| x.as_f64()) == Some(1.0);
-        settings::after_apply(cloud_done);
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&txt) { apply_data(v); }
     }).into_js_value());
     set_global("studyLogConfirm", &Closure::<dyn Fn(JsValue, JsValue, JsValue, JsValue, JsValue)>::new(|t: JsValue, b: JsValue, ok: JsValue, f: JsValue, hold: JsValue| {
         let s = |v: &JsValue| v.as_string().unwrap_or_default();
         confirm_sheet_hold(&s(&t), &s(&b), &s(&ok), hold.is_truthy(), move || { if let Some(f) = f.dyn_ref::<Function>() { let _ = f.call0(&JsValue::NULL); } });
     }).into_js_value());
-    set_global("studyLogWipe", &Closure::<dyn Fn()>::new(|| { lm(|l| l.wiped = true); if let Some(s) = storage() { let _ = s.remove_item(KEY); } }).into_js_value());
+    set_global("studyLogWipe", &Closure::<dyn Fn()>::new(wipe).into_js_value());
     // The Orbit desktop app calls this with Papers results.
     set_global("orbitPapers", &Closure::<dyn Fn(JsValue) -> u32>::new(|list: JsValue| {
         let txt = js_sys::JSON::stringify(&list).ok().and_then(|s| s.as_string()).unwrap_or_default();
@@ -226,4 +230,7 @@ pub fn start() {
     interval(100, ascii_line);
     timeout(600, || if st().n("setupDone") == 0.0 { settings::open_setup(true); });
     timeout(900, || { let _ = by_id("ring").class_list().remove_1("intro"); });
+    crate::motion::start();
+    crate::snap::start();
+    crate::cloud::start();
 }

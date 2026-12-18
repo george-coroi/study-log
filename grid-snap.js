@@ -1,4 +1,4 @@
-// Exercise Book: round what CSS can't to whole 24px squares,
+// Exercise Book, JavaScript build (the Rust build has the same in rust/src/snap.rs): round what CSS can't to whole 24px squares,
 // so boxes, rows and buttons start and end on the page's square lines.
 (function () {
   var U = 24, queued = false;

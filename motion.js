@@ -1,4 +1,4 @@
-// Motion shared by the Rust and JavaScript builds. It watches the page and adds the small movements that make
+// Motion for the JavaScript build (the Rust build has the same in rust/src/motion.rs). It watches the page and adds the small movements that make
 // changes easy to follow; the app works the same without it.
 //  - The pressed option in a single-choice group glides to the new one: the leading edge moves first, the back follows.
 //  - Sheets grow out of the button that opened them.

@@ -28,6 +28,8 @@ features = [
   "AudioContext", "BaseAudioContext", "AudioContextState", "OscillatorNode", "OscillatorType", "GainNode", "AudioParam",
   "AudioNode", "AudioDestinationNode", "AudioScheduledSourceNode", "AudioBuffer", "AudioBufferSourceNode", "BiquadFilterNode", "BiquadFilterType",
   "Navigator", "console", "Response", "VisibilityState", "ResizeObserver", "ResizeObserverEntry", "Selection", "Range",
+  "AddEventListenerOptions", "MutationObserver", "MutationObserverInit", "MutationRecord", "ResizeObserverOptions",
+  "ResizeObserverBoxOptions", "ResizeObserverSize", "DomRectReadOnly", "HtmlHeadElement", "CssStyleDeclaration",
 ]
 
 [profile.release]

@@ -1,4 +1,4 @@
-/* Google sign-in and cloud save (Firebase). Does nothing until firebase-config.js is filled in,
+/* Google sign-in and cloud save (Firebase), JavaScript build (the Rust build has the same in rust/src/cloud.rs). Does nothing until firebase-config.js is filled in,
    so the app still works on its own, saving in the browser. One document per person: users/<uid>. */
 (function () {
   var cfg = window.FIREBASE_CONFIG;

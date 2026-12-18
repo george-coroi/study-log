@@ -3,7 +3,6 @@ use crate::dom::*;
 use crate::model::*;
 use std::cell::{Ref, RefCell, RefMut};
 use std::collections::HashSet;
-use wasm_bindgen::{JsCast, JsValue};
 
 /// A global for a single-threaded page (WebAssembly here has no threads).
 pub struct G<T>(RefCell<Option<T>>);
@@ -49,15 +48,7 @@ pub fn persist() {
     let json = serde_json::to_string(&*st()).unwrap();
     let ok = storage().map(|s| s.set_item(KEY, &json).is_ok()).unwrap_or(false);
     hide(&by_id("storage-warn"), ok);
-    cloud_changed();
-}
-fn cloud_changed() {
-    let w: JsValue = win().into();
-    let Ok(c) = js_sys::Reflect::get(&w, &"studyLogCloud".into()) else { return };
-    if !c.is_object() { return; }
-    if let Ok(f) = js_sys::Reflect::get(&c, &"changed".into()) {
-        if let Some(f) = f.dyn_ref::<js_sys::Function>() { let _ = f.call0(&c); }
-    }
+    crate::cloud::changed();
 }
 
 /* ---------- toast and confirm sheet ---------- */
@@ -75,10 +66,10 @@ fn show_toast(msg: &str, undo: Option<Box<dyn FnOnce()>>) {
     lm(|l| l.toast_timer = id);
 }
 pub fn confirm_sheet(title: &str, body: &str, ok: &str, f: impl FnOnce() + 'static) { confirm_sheet_hold(title, body, ok, false, f); }
-/// `hold`: the action cannot be undone, so the button has to be held down (motion.js runs the hold and fires "hold").
-/// Without motion.js the button stays an ordinary click.
+/// `hold`: the action cannot be undone, so the button has to be held down (motion.rs runs the hold and fires "hold").
+/// Before motion has started the button stays an ordinary click.
 pub fn confirm_sheet_hold(title: &str, body: &str, ok: &str, hold: bool, f: impl FnOnce() + 'static) {
-    let hold = hold && js_sys::Reflect::get(&win(), &"orbitMotion".into()).map(|v| v.is_truthy()).unwrap_or(false);
+    let hold = hold && crate::motion::running();
     let b = by_id("sheet-ok");
     set_text(&by_id("sheet-title"), title);
     set_text(&by_id("sheet-body"), body);
