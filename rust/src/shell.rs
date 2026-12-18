@@ -175,5 +175,6 @@ pub fn start() {
     timeout(600, || if st().n("setupDone") == 0.0 { settings::open_setup(true); });
     timeout(900, || { let _ = by_id("ring").class_list().remove_1("intro"); });
     crate::motion::start();
+    crate::status::start();
     crate::cloud::start();
 }

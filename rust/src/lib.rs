@@ -14,6 +14,7 @@ mod shell;
 mod side;
 mod state;
 mod stats;
+mod status;
 mod study;
 mod tasks;
 mod topics;
