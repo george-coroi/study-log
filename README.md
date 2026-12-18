@@ -15,7 +15,7 @@
   <img src="docs/screenshot.png" alt="The Study tab at night: a Pomodoro ring, the moon blob on the left, and the bonsai on the right" width="90%">
 </p>
 
-Orbit is a study tracker for GCSE students, built by a GCSE student. It is plain HTML, CSS and JavaScript, so it opens in any browser. Built with Claude (Anthropic).
+Orbit is a study tracker for GCSE students, built by a GCSE student. It is written in Rust and runs in the browser as WebAssembly, with no install. Built with Claude (Anthropic).
 
 If it helps your revision, a star on this page helps other students find it.
 
@@ -28,8 +28,7 @@ If it helps your revision, a star on this page helps other students find it.
 | **Topics** | Topic lists with a confidence rating and last-revised date for each, plus revision reminders. Science follows OCR Gateway A. Maths (1MA1) is laid out term by term from Year 9 to 11, with CGP revision guide page numbers. Maths, Further Maths (7M20), Computer Science (1CP2), French (1FR1) and Italian (1IN0) follow the Pearson Edexcel specifications. History (8145) and Design and Technology (8552) follow AQA. You can edit any list. |
 | **Plan** | A weekly revision timetable. Tell it when you are free and it builds one for you, giving more blocks to the subjects you are least confident in and a weak or overdue topic to each block. Click a block to move it, tick it off or start the timer, or click an empty space to add one. Print it on one A4 page, add it to your phone's calendar as weekly events with reminders, and see the next block under Up next. There is also a list view and spaced-repetition suggestions. |
 | **Habits** | Daily habits and a five-week heat map. |
-| **Grades** | A tab for each subject, with target grades. |
-| **Stats** | Daily and weekly totals. |
+| **Progress** | Study time (the week chart and the session log) and grades (a tab for each subject, with target grades). |
 
 Study streaks count a day once you reach 30 minutes. There are four colour themes, and `?` shows the keyboard shortcuts.
 
@@ -46,9 +45,8 @@ Add these to the web address to preview: `?hour=22` (time of day), `?study=biolo
 
 ## Other looks
 
-Settings > Look swaps the pixel world for a calmer style: Minimal, Exercise Book, Studio, ASCII, Aero or Swiss.
+Settings > Look swaps the pixel world for a calmer style: Minimal (quiet and plain) or Swiss.
 
-- **Aero** is a mid-2000s desktop on a summer day: a painted sky with lit clouds, grassy hills, sun flare and soap bubbles behind frosted glass windows with a gloss and a fine grain, plus gel buttons. The colour theme picks the scene: Night is Aqua, Mint is Eco, Ember is Solar, Sakura is Blossom. Dark mode turns it into deep water with light rays, caustics, kelp and drifting bubbles. The scenes are images in `art/`, made by `tools/aero_scene.py` (run `python3 tools/aero_scene.py` from the repo root to redraw them).
 - **Swiss** is a Swiss poster set in Liquid Glass, in the style of Apple's. One grainy gradient lies behind the whole page (hot fuchsia with lime pools, or a sunset in Ember), dimmed in dark mode. Everything floats on it as clear glass: the sidebar (a floating tab bar on phones), the timer and every panel. The glass is lightly tinted and blurred so text stays readable, its rim catches the light from the top left and from the mouse, and in Chrome and Edge its edges bend the gradient behind it. Geist is set big and light, with mono labels and numbered sections. The timer's controls are smaller glass lenses; the Start button leans toward the mouse and fills with lime like a progress bar while a session runs. Chosen things are lime with forest-green ink, and ticks fill from the bottom.
 
 ## Accounts and privacy
@@ -79,12 +77,11 @@ The Google button then appears in Settings > Account. Accounts do not work when 
 | File | What it is |
 | --- | --- |
 | `index.html` | the page |
-| `boot.js` | starts the app: the Rust build, or `app.js` where WebAssembly cannot run |
-| `rust/` | the whole app, in Rust, with its animations, the Exercise Book grid and cloud sync; `rust/build.sh` rebuilds `wasm/` |
+| `boot.js` | starts the Rust build, or shows a note where WebAssembly cannot run |
+| `rust/` | the whole app, in Rust, with its animations and cloud sync; `rust/build.sh` rebuilds `wasm/` |
 | `wasm/` | the built app, committed because GitHub Pages has no build step |
-| `app.js`, `motion.js`, `grid-snap.js`, `cloud.js` | the same app in plain JavaScript, kept as the fallback for browsers that cannot run WebAssembly |
 | `styles/` | colours, spacing and layout |
-| `sprites.js`, `ascii-animals.html` | the animals, for the fallback and the animal preview page |
+| `sprites.js`, `ascii-animals.html` | the animals that roam behind the Pixel look |
 | `firebase-config.js` | your Firebase settings |
 | `firestore.rules` | who can read and write what |
 | `docs/` | the images on this page |

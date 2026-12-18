@@ -26,10 +26,6 @@
 <link rel="stylesheet" href="styles/app.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="styles/minimal.css">
-<link rel="stylesheet" href="styles/exercise-book.css">
-<link rel="stylesheet" href="styles/studio.css">
-<link rel="stylesheet" href="styles/ascii.css">
-<link rel="stylesheet" href="styles/aero.css">
 <link rel="stylesheet" href="styles/swiss.css">
 <style>
   /* Habits tab */
@@ -83,8 +79,7 @@
       <button type="button" class="nav-item" data-view="topics" title="Topics"><svg class="ic"><use href="#i-book"/></svg><span class="lbl">Topics</span></button>
       <button type="button" class="nav-item" data-view="plan" title="Plan"><svg class="ic"><use href="#i-cal"/></svg><span class="lbl">Plan</span></button>
       <button type="button" class="nav-item" data-view="orbit" title="Habits"><svg class="ic"><use href="#i-orbit"/></svg><span class="lbl">Habits</span></button>
-      <button type="button" class="nav-item" data-view="grades" title="Grades"><svg class="ic"><use href="#i-trophy"/></svg><span class="lbl">Grades</span></button>
-      <button type="button" class="nav-item" data-view="stats" title="Stats"><svg class="ic"><use href="#i-chart"/></svg><span class="lbl">Stats</span></button>
+      <button type="button" class="nav-item" data-view="grades" title="Progress"><svg class="ic"><use href="#i-chart"/></svg><span class="lbl">Progress</span></button>
     </nav>
     <div class="nav-spacer"></div>
     <div class="block tree-card side-blob"><canvas id="blob" class="blob" role="img" aria-label="Orbit, a pixel moon blob. It sleeps at night, blinks and hops by day, and a small dot circles it."></canvas></div>
@@ -293,57 +288,59 @@
         </div>
       </section>
 
-      <!-- ================= STATS ================= -->
-      <!-- ================= GRADES ================= -->
+      <!-- ================= PROGRESS: study time and grades ================= -->
       <section id="view-grades" data-page="grades" hidden>
-        <header class="page-head"><h1>Grades</h1><p class="sub">Mock, past paper and test results. One tab for each subject.</p></header>
+        <header class="page-head"><h1>Progress</h1><p class="sub">How much you have studied, and how your grades are going.</p></header>
         <div class="stack">
-          <div class="tabs" id="g-tabs" role="group" aria-label="Subject"></div>
-          <div id="g-body"></div>
+          <div class="seg" id="prog-seg" role="group" aria-label="Show">
+            <button type="button" data-prog="time">Study time</button>
+            <button type="button" data-prog="grades">Grades</button>
+          </div>
+          <div class="stack" id="prog-time">
+            <div class="block pad">
+              <div class="row-between">
+                <span class="range" id="wk-range"></span>
+                <div class="seg" role="group" aria-label="Week">
+                  <button type="button" id="wk-prev" aria-label="Previous week">Previous</button>
+                  <button type="button" id="wk-now">This week</button>
+                  <button type="button" id="wk-next" aria-label="Next week">Next</button>
+                </div>
+              </div>
+              <div class="bars" id="bars"></div>
+              <div class="sum">
+                <div><span class="label">Week total</span><span class="stat-sm" id="s-week">0m</span></div>
+                <div><span class="label" id="s-day-label">Selected day</span><span class="stat-sm" id="s-day">0m</span></div>
+                <div><span class="label">Daily average</span><span class="stat-sm" id="s-avg">0m</span></div>
+              </div>
+            </div>
+            <div class="split">
+              <div><h2>By subject</h2><div class="block pad rows" id="by-subject"></div></div>
+              <div><h2>By activity</h2><div class="block pad rows" id="by-activity"></div></div>
+            </div>
+            <div>
+              <h2 id="log-title">Sessions</h2>
+              <div class="block">
+                <ul id="session-list"></ul>
+                <details class="add">
+                  <summary>Add a past session</summary>
+                  <form id="manual-form">
+                    <div class="field"><label class="label" for="m-subject">Subject</label><select id="m-subject"></select></div>
+                    <div class="field"><label class="label" for="m-activity">Activity</label><select id="m-activity"></select></div>
+                    <div class="field"><label class="label" for="m-date">Date</label><input type="date" id="m-date"></div>
+                    <div class="field"><label class="label" for="m-min">Minutes</label><input type="number" id="m-min" min="1" max="1440" step="1" value="30"></div>
+                    <button type="submit" class="btn">Add session</button>
+                  </form>
+                </details>
+              </div>
+            </div>
+          </div>
+          <div class="stack" id="prog-grades">
+            <div class="tabs" id="g-tabs" role="group" aria-label="Subject"></div>
+            <div id="g-body"></div>
+          </div>
         </div>
       </section>
 
-      <section id="view-stats" data-page="stats" hidden>
-        <header class="page-head"><h1>Stats</h1><p class="sub">How much you studied, and what on.</p></header>
-        <div class="stack">
-          <div class="block pad">
-            <div class="row-between">
-              <span class="range" id="wk-range"></span>
-              <div class="seg" role="group" aria-label="Week">
-                <button type="button" id="wk-prev" aria-label="Previous week">Previous</button>
-                <button type="button" id="wk-now">This week</button>
-                <button type="button" id="wk-next" aria-label="Next week">Next</button>
-              </div>
-            </div>
-            <div class="bars" id="bars"></div>
-            <div class="sum">
-              <div><span class="label">Week total</span><span class="stat-sm" id="s-week">0m</span></div>
-              <div><span class="label" id="s-day-label">Selected day</span><span class="stat-sm" id="s-day">0m</span></div>
-              <div><span class="label">Daily average</span><span class="stat-sm" id="s-avg">0m</span></div>
-            </div>
-          </div>
-          <div class="split">
-            <div><h2>By subject</h2><div class="block pad rows" id="by-subject"></div></div>
-            <div><h2>By activity</h2><div class="block pad rows" id="by-activity"></div></div>
-          </div>
-          <div>
-            <h2 id="log-title">Sessions</h2>
-            <div class="block">
-              <ul id="session-list"></ul>
-              <details class="add">
-                <summary>Add a past session</summary>
-                <form id="manual-form">
-                  <div class="field"><label class="label" for="m-subject">Subject</label><select id="m-subject"></select></div>
-                  <div class="field"><label class="label" for="m-activity">Activity</label><select id="m-activity"></select></div>
-                  <div class="field"><label class="label" for="m-date">Date</label><input type="date" id="m-date"></div>
-                  <div class="field"><label class="label" for="m-min">Minutes</label><input type="number" id="m-min" min="1" max="1440" step="1" value="30"></div>
-                  <button type="submit" class="btn">Add session</button>
-                </form>
-              </details>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <!-- ================= SETTINGS ================= -->
 
@@ -406,10 +403,6 @@
                 <div class="seg" id="look-seg" role="group" aria-labelledby="look-label">
                   <button type="button" data-lk="pixel">Pixel</button>
                   <button type="button" data-lk="minimal">Minimal</button>
-                  <button type="button" data-lk="book">Exercise Book</button>
-                  <button type="button" data-lk="studio">Studio</button>
-                  <button type="button" data-lk="ascii">ASCII</button>
-                  <button type="button" data-lk="aero">Aero</button>
                   <button type="button" data-lk="swiss">Swiss</button>
                 </div>
               </div>
@@ -432,7 +425,7 @@
           <div>
             <h2>Keyboard</h2>
             <div class="block pad">
-              <p class="note">Space starts the timer, 1 to 8 switch pages, N adds a task, P changes the colour theme. Press ? any time to see them all.</p>
+              <p class="note">Space starts the timer, 1 to 7 switch pages, N adds a task, P changes the colour theme. Press ? any time to see them all.</p>
               <div style="margin-top:var(--s-3)"><button type="button" class="btn" id="keys-open">Show shortcuts</button></div>
             </div>
           </div>
@@ -515,11 +508,7 @@
   </aside>
 </div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
-<!-- page ornaments, drawn only by the looks that use them -->
-<div class="deco" aria-hidden="true">
-</div>
 
-<div class="ascii-bar" id="ascii-bar" aria-hidden="true"><span id="ab-left"></span><span id="ab-bar"></span><span id="ab-right"></span></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span id="toast-msg"></span>
   <button type="button" class="btn plain" id="toast-undo" hidden>Undo</button>
@@ -529,7 +518,7 @@
   <div class="sheet-head"><h2 id="keys-title">Keyboard shortcuts</h2><button type="button" class="x" id="keys-close" aria-label="Close">&times;</button></div>
   <dl class="keys">
     <dt><kbd>Space</kbd></dt><dd>Start or pause the timer</dd>
-    <dt><kbd>1</kbd> to <kbd>8</kbd></dt><dd>Study, Tasks, Topics, Plan, Habits, Grades, Stats, Settings</dd>
+    <dt><kbd>1</kbd> to <kbd>7</kbd></dt><dd>Study, Tasks, Topics, Plan, Habits, Progress, Settings</dd>
     <dt><kbd>N</kbd> or <kbd>/</kbd></dt><dd>Add a new task</dd>
     <dt><kbd>P</kbd></dt><dd>Next colour theme</dd>
     <dt><kbd>D</kbd></dt><dd>Switch light and dark</dd>

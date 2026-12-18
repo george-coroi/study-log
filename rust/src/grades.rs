@@ -28,7 +28,21 @@ fn grade_line(x: &Grade) -> String {
 fn pick(id: String) { sm(|s| s.ui.set("gradeSubject", &id)); persist(); render_grades(); }
 fn grade_list<'a>(s: &'a mut State, _: &str) -> Option<&'a mut Vec<Grade>> { Some(&mut s.grades) }
 
+/// Progress shows one half at a time: study time (the week chart and the session log) or grades.
+pub fn render_progress_switch() {
+    let which = if st().u("progress") == "grades" { "grades" } else { "time" };
+    for b in kids(&by_id("prog-seg")) { pressed(&b, attr(&b, "data-prog") == which); }
+    hide(&by_id("prog-time"), which != "time");
+    hide(&by_id("prog-grades"), which != "grades");
+}
+pub fn bind() {
+    for b in kids(&by_id("prog-seg")) {
+        let v = attr(&b, "data-prog");
+        on(&b, "click", move |_| { sm(|s| s.ui.set("progress", &v)); persist(); render_progress_switch(); });
+    }
+}
 pub fn render_grades() {
+    render_progress_switch();
     let fix = { let s = st(); let cur = s.u("gradeSubject"); cur != "all" && s.subject(cur).is_none() };
     if fix { sm(|s| s.ui.set("gradeSubject", "all")); }   // that subject was removed
     let s = st();

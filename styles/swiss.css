@@ -128,7 +128,7 @@
   font: 500 12px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--text-3);
 }
 #view-study { --sw-n: "(01)"; } #view-tasks { --sw-n: "(02)"; } #view-topics { --sw-n: "(03)"; } #view-plan { --sw-n: "(04)"; } #view-orbit { --sw-n: "(05)"; }
-#view-grades { --sw-n: "(06)"; } #view-stats { --sw-n: "(07)"; } #view-settings { --sw-n: "(08)"; }
+#view-grades { --sw-n: "(06)"; } #view-settings { --sw-n: "(07)"; }
 [data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-7); }
 [data-look="minimal"][data-skin="swiss"] .page-head .sub { margin-top: var(--s-3); max-width: 60ch; color: var(--text-2); font-size: 15px; }
 /* section titles: small mono capitals, numbered within the page */

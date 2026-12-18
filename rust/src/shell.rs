@@ -1,4 +1,4 @@
-// Theme, sidebar and views; keyboard shortcuts; the ASCII status line; start-up; and the calls other scripts can make.
+// Theme, sidebar and views; keyboard shortcuts; start-up; and the calls other scripts can make.
 use crate::prelude::*;
 use js_sys::{Function, Reflect};
 
@@ -8,15 +8,15 @@ const PALETTES: [(&str, &str, &str); 4] = [("night", "Night", "#6E9BFF"), ("saku
 extern "C" {
 }
 
-/// Minimal look: no pixel art, no animal background. Exercise Book, Studio, ASCII, Aero and Swiss sit on top of it.
-pub fn is_min() -> bool { matches!(st().u("look"), "minimal" | "book" | "studio" | "ascii" | "aero" | "swiss") }
+/// Minimal look: no pixel art, no animal background. Swiss sits on top of it.
+pub fn is_min() -> bool { matches!(st().u("look"), "minimal" | "swiss") }
 pub fn apply_theme() {
     let (theme, pal, look) = { let s = st(); (s.u("theme").to_string(), s.u("palette").to_string(), s.u("look").to_string()) };
     set_root_attr("data-theme", if theme == "light" || theme == "dark" { Some(&theme) } else { None });
     let known = PALETTES.iter().any(|p| p.0 == pal);
     set_root_attr("data-palette", if known && pal != "night" { Some(&pal) } else { None });
     set_root_attr("data-look", if is_min() { Some("minimal") } else { None });
-    set_root_attr("data-skin", if matches!(look.as_str(), "book" | "studio" | "ascii" | "aero" | "swiss") { Some(&look) } else { None });
+    set_root_attr("data-skin", if look == "swiss" { Some(&look) } else { None });
 }
 /// Background animals run in a separate page (ascii-animals.html) shown behind the app.
 pub fn apply_critters() {
@@ -41,8 +41,8 @@ pub fn set_view(v: &str) {
         if attr(&b, "data-view") == v { let _ = b.set_attribute("aria-current", "page"); } else { let _ = b.remove_attribute("aria-current"); }
     }
     match v {
-        "stats" => stats::render_stats(), "topics" => topics::render_topics(), "plan" => plan::render_plan(), "orbit" => habits::render_orbit(),
-        "grades" => grades::render_grades(), "settings" => settings::render_settings(), "study" => study::render_today(), _ => {}
+        "topics" => topics::render_topics(), "plan" => plan::render_plan(), "orbit" => habits::render_orbit(),
+        "grades" => { grades::render_grades(); stats::render_stats(); } "settings" => settings::render_settings(), "study" => study::render_today(), _ => {}
     }
     study::update_clock();
     persist();
@@ -87,8 +87,8 @@ fn bind() {
         if query("dialog[open]").is_some() { return; }   // dialogs close themselves with Esc
         let key = k.key();
         if key == " " { if tag == "BUTTON" || tag == "A" { return; } k.prevent_default(); if study::running() { study::pause(); } else { study::start(); } return; }
-        let views = ["study", "tasks", "topics", "plan", "orbit", "grades", "stats", "settings"];
-        if key.len() == 1 { if let Some(n) = key.chars().next().and_then(|c| c.to_digit(10)) { if (1..=8).contains(&n) { set_view(views[n as usize - 1]); return; } } }
+        let views = ["study", "tasks", "topics", "plan", "orbit", "grades", "settings"];
+        if key.len() == 1 { if let Some(n) = key.chars().next().and_then(|c| c.to_digit(10)) { if (1..=7).contains(&n) { set_view(views[n as usize - 1]); return; } } }
         if key == "n" || key == "N" || key == "/" { k.prevent_default(); set_view("tasks"); focus(&by_id("task-text")); return; }
         if key == "p" || key == "P" {
             let cur = st().u("palette").to_string();
@@ -106,60 +106,6 @@ fn bind() {
     });
 }
 
-/* ASCII look: a terminal status line along the bottom (spinner, what the timer is doing, a session bar, today, a clock)
-   and page titles that type themselves out. Runs 10 times a second; does nothing in the other looks. */
-struct Ascii { n: u64, view: String, typing: Option<(web_sys::Element, Vec<char>, usize)> }
-static ASCII: G<Ascii> = G::new();
-fn ascii_line() {
-    let (look, view) = { let s = st(); (s.u("look").to_string(), s.u("view").to_string()) };
-    let mut a = ASCII.get_mut();
-    if look != "ascii" {
-        if let Some((e, full, _)) = a.typing.take() { set_text(&e, &full.iter().collect::<String>()); }
-        a.view.clear();
-        return;
-    }
-    a.n += 1;
-    let n = a.n;
-    let (el_, run, w) = (study::elapsed(), study::running(), 28usize);
-    if view != a.view {   // a new page: type its title out, one letter per tick
-        a.view = view.clone();
-        if let Some((e, full, _)) = a.typing.take() { set_text(&e, &full.iter().collect::<String>()); }
-        let h = opt_id(&format!("view-{view}")).and_then(|v| v.query_selector("h1").ok().flatten());
-        a.typing = h.filter(|h| h.children().length() == 0 && !lm(|l| l.reduce_motion)).map(|h| { let full: Vec<char> = text_of(&h).chars().collect(); (h, full, 0) });
-    }
-    let mut done = false;
-    if let Some((e, full, k)) = a.typing.as_mut() { *k += 1; set_text(e, &full.iter().take(*k).collect::<String>()); done = *k >= full.len(); }
-    if done { a.typing = None; }
-    drop(a);
-    let target = st().timer.target_sec;
-    let frac = if study::is_countdown() { (el_ / (target * 1000.0)).min(1.0) } else { (el_ % 3600000.0) / 3600000.0 };
-    let fill = jround(frac * w as f64) as usize;
-    let mut bar = String::new();
-    if run {   // filled part with a bright '=' running along it, '>' at the head
-        let shine = (n % (fill as u64 + 6)) as usize;
-        for i in 0..w { bar.push(if i < fill { if i == shine { '=' } else { '#' } } else if i == fill { '>' } else { '.' }); }
-    } else if el_ > 0.0 {   // paused: the head blinks
-        for i in 0..w { bar.push(if i < fill { '#' } else if i == fill && n % 10 < 5 { '>' } else { '.' }); }
-    } else {   // nothing running: a dot drifts back and forth
-        let p = (n % ((w as u64 - 1) * 2)) as usize;
-        let at = if p < w { p } else { (w - 1) * 2 - p };
-        for i in 0..w { bar.push(if i == at { 'o' } else { '.' }); }
-    }
-    let sub = sel("t-subject");
-    let name = if sub.selected_index() >= 0 { sub.options().item(sub.selected_index() as u32).map(|o| text_of(&o).to_lowercase()).unwrap_or_default() } else { String::new() };
-    let clock = text_of(&by_id("clock"));
-    let left = if run { format!("{} {}{} · {}", ['|', '/', '-', '\\'][(n % 4) as usize], if study::is_focus() { "focusing" } else { "on a break" }, if name.is_empty() { String::new() } else { format!(" · {name}") }, clock) }
-        else if el_ > 0.0 { format!("= paused · {clock}") } else { format!("$ ready{}", if n % 10 < 5 { "_" } else { " " }) };
-    let nw = now();
-    let hm = format!("{}{}{}", pad(nw.get_hours() as f64), if n % 10 < 5 { ":" } else { " " }, pad(nw.get_minutes() as f64));
-    let right = format!("today {} · streak {} · {}", text_of(&by_id("today-big")), text_of(&by_id("streak-big")), hm);
-    let l = by_id("ab-left");
-    if text_of(&l) != left { set_text(&l, &left); }
-    set_text(&by_id("ab-bar"), &format!("[{}] {:>3}%", bar, ns(jround(frac * 100.0))));
-    let rt = by_id("ab-right");
-    if text_of(&rt) != right { set_text(&rt, &right); }
-}
-
 /* ---------- bridges ---------- */
 /// Load data fetched from the account in place of this device's.
 pub fn apply_data(v: serde_json::Value) {
@@ -173,7 +119,7 @@ pub fn apply_data(v: serde_json::Value) {
 pub fn wipe() { lm(|l| l.wiped = true); if let Some(s) = storage() { let _ = s.remove_item(KEY); } }
 fn set_global(name: &str, f: &JsValue) { let _ = Reflect::set(&win(), &JsValue::from_str(name), f); }
 fn bridges() {
-    // For scripts outside the app: what to save, how to load what it fetched, a confirm sheet, and wiping this device.
+    // For scripts outside the app (and the tests): what to save, how to load data, a confirm sheet, and wiping this device.
     set_global("studyLogData", &Closure::<dyn Fn() -> JsValue>::new(|| js_sys::JSON::parse(&settings::data_json(false)).unwrap_or(JsValue::NULL)).into_js_value());
     set_global("studyLogApply", &Closure::<dyn Fn(JsValue)>::new(|d: JsValue| {
         let txt = js_sys::JSON::stringify(&d).ok().and_then(|s| s.as_string()).unwrap_or_default();
@@ -199,11 +145,10 @@ pub fn start() {
         day: today_key(), tt_scrolled: false, build_opened: false, slot: None, new_habit_days: vec![0, 1, 2, 3, 4, 5, 6],
         reduce_motion: media("(prefers-reduced-motion: reduce)"), tiles_lit: String::new(),
     }));
-    ASCII.put(Some(Ascii { n: 0, view: String::new(), typing: None }));
     side::init();
     bridges();
     bind_sheets();
-    study::bind(); tasks::bind(); topics::bind(); stats::bind(); settings::bind(); plan::bind(); habits::bind(); side::bind(); bind();
+    study::bind(); tasks::bind(); topics::bind(); stats::bind(); grades::bind(); settings::bind(); plan::bind(); habits::bind(); side::bind(); bind();
     on(&doc(), "visibilitychange", |_| study::tick());
     on(&win(), "beforeunload", |_| persist());
 
@@ -227,10 +172,8 @@ pub fn start() {
         let focused = doc().active_element().map(|a| by_id("tt").contains(Some(&a))).unwrap_or(false);
         if grid && !focused { plan::render_grid(); }
     });
-    interval(100, ascii_line);
     timeout(600, || if st().n("setupDone") == 0.0 { settings::open_setup(true); });
     timeout(900, || { let _ = by_id("ring").class_list().remove_1("intro"); });
     crate::motion::start();
-    crate::snap::start();
     crate::cloud::start();
 }

@@ -9,7 +9,7 @@ pub const KEY: &str = "study-log-v1";
 pub const BOARDS: [&str; 8] = ["", "AQA", "Edexcel", "OCR", "WJEC Eduqas", "WJEC", "CCEA", "Other"];
 pub const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 pub const LEVELS: [&str; 5] = ["Not started", "Shaky", "Getting there", "Confident", "Nailed it"];
-pub const VIEWS: [&str; 8] = ["study", "tasks", "topics", "plan", "orbit", "grades", "stats", "settings"];
+pub const VIEWS: [&str; 7] = ["study", "tasks", "topics", "plan", "orbit", "grades", "settings"];
 pub const NEW_BOARDS: [(&str, &str); 5] = [("Geography", "AQA"), ("Business", "AQA"), ("Japanese", "Edexcel"), ("German", "Edexcel"), ("Computer Science", "Edexcel")];
 const SUBJECTS: [&str; 16] = ["Maths", "Further Maths", "English Literature", "English Language", "Italian", "French", "History",
     "Design and Technology", "Computer Science", "Biology", "Physics", "Chemistry", "Geography", "Business", "Japanese", "German"];
@@ -24,10 +24,10 @@ pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 17] = [
     ("ttDays", 127.0, Some((0.0, 127.0))), ("ttWdFrom", 1020.0, Some((0.0, 1440.0))), ("ttWdTo", 1200.0, Some((0.0, 1440.0))),
     ("ttWeFrom", 600.0, Some((0.0, 1440.0))), ("ttWeTo", 780.0, Some((0.0, 1440.0))), ("ttBlock", 45.0, Some((5.0, 240.0))), ("ttBreak", 10.0, Some((0.0, 120.0))),
 ];
-pub const UI: [(&str, &str); 17] = [
+pub const UI: [(&str, &str); 18] = [
     ("mode", "pomodoro"), ("subjectId", ""), ("activityId", ""), ("view", "study"), ("topicSubject", "Biology"), ("topicFilter", "all"), ("theme", "system"),
     ("collapsed", "0"), ("animals", "all"), ("taskList", "school"), ("volume", "40"), ("gradeSubject", "all"), ("palette", "night"), ("look", "pixel"),
-    ("subjectsV2", "0"), ("planView", "grid"), ("ttSkip", ""),
+    ("subjectsV2", "0"), ("planView", "grid"), ("ttSkip", ""), ("progress", "time"),
 ];
 
 pub fn ser_num<S: Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
@@ -293,7 +293,8 @@ pub fn sanitise(v: &Value) -> State {
 /// Saves from before a subject's list existed get it added (ratings already saved are left alone); the first, unofficial lists are
 /// dropped when nothing in them was rated; and, once, the subjects added in Nov 2026 are put on the list with their boards.
 pub fn normalise(st: &mut State) {
-    if st.u("look") == "chrome" { st.ui.set("look", "minimal"); }   // the Chrome look was removed
+    // looks that were removed open as Minimal
+    if matches!(st.u("look"), "chrome" | "book" | "studio" | "ascii" | "aero") { st.ui.set("look", "minimal"); }
     SEED.with(|seed| {
         st.modules.retain(|m| !seed.retired.contains(&m.id) || m.topics.iter().any(|t| t.level > 0 || t.revised.as_deref().map(|r| !r.is_empty()).unwrap_or(false)));
         let have: std::collections::HashSet<String> = st.modules.iter().map(|m| m.id.clone()).collect();
@@ -331,6 +332,8 @@ pub fn load(raw: Option<String>) -> State {
         if is_plain_obj(d.get("targets")) { base["targets"] = d["targets"].clone(); }
     }
     let mut st = sanitise(&base);
+    // Stats became the Study time half of Progress
+    if st.u("view") == "stats" { st.ui.set("view", "grades"); st.ui.set("progress", "time"); }
     if !VIEWS.contains(&st.u("view")) { st.ui.set("view", "study"); }
     // One-time: make sure the three subjects added later are on the list (older saves lack them).
     if st.u("subjectsV2") != "1" {

@@ -1,9 +1,6 @@
-// Starts Orbit. The app is written in Rust and compiled to WebAssembly (wasm/, built by rust/build.sh), motion,
-// the Exercise Book grid and cloud sync included. firebase-config.js is settings, not code, and loads first.
-// app.js is the same app in plain JavaScript, used only where WebAssembly cannot run (very old browsers, iPhone
-// Lockdown Mode). It brings its own motion, grid and sync scripts, loaded after it, because cloud.js calls
-// window.studyLogData and the other functions app.js sets up.
-var V = '66ba7c3203';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
+// Starts Orbit. The app is written in Rust and compiled to WebAssembly (wasm/, built by rust/build.sh).
+// firebase-config.js is settings, not code, and loads first so cloud sync can read it.
+var V = '2fe3de5117';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
 
 function load(src) {
   return new Promise(function (ok, fail) {
@@ -13,6 +10,16 @@ function load(src) {
   });
 }
 
+// A browser that cannot run WebAssembly (very old, or iPhone Lockdown Mode) gets a short note instead of the app.
+function unsupported() {
+  var box = document.createElement('div'), h = document.createElement('h1'), p = document.createElement('p');
+  box.className = 'unsupported'; box.setAttribute('role', 'alert');
+  h.textContent = 'Orbit cannot run in this browser';
+  p.textContent = 'Orbit needs WebAssembly. Update your browser, or on an iPhone with Lockdown Mode turned on, exclude this site from Lockdown Mode in Settings.';
+  box.appendChild(h); box.appendChild(p);
+  document.body.appendChild(box);
+}
+
 async function start() {
   await load('firebase-config.js').catch(function () {});
   try {
@@ -20,12 +27,10 @@ async function start() {
     var bytes = await (await fetch('wasm/orbit_bg.wasm?v=' + V)).arrayBuffer();
     await glue.default({ module_or_path: await WebAssembly.compile(bytes) });
   } catch (e) {
-    // A RuntimeError means the app started and then failed; running the JavaScript copy too would bind every button twice.
+    // A RuntimeError means the app started and then failed: leave what it drew and report it.
     if (typeof WebAssembly === 'object' && e instanceof WebAssembly.RuntimeError) { console.error('Orbit:', e); return; }
-    console.warn('Orbit: WebAssembly is not available here, so the JavaScript version is running.', e);
-    await load('sprites.js');
-    await load('app.js');
-    for (var src of ['motion.js', 'cloud.js', 'grid-snap.js']) await load(src);
+    console.error('Orbit: WebAssembly is not available here.', e);
+    unsupported();
   }
 }
 start();

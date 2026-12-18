@@ -1,4 +1,4 @@
-// Orbit in Rust: the whole app, compiled to WebAssembly, including motion, the Exercise Book grid and cloud sync.
+// Orbit in Rust: the whole app, compiled to WebAssembly, including motion and cloud sync.
 // Only Firebase itself is JavaScript (Google ships it that way); cloud.rs loads and calls it.
 mod cloud;
 mod dom;
@@ -12,7 +12,6 @@ mod prelude;
 mod settings;
 mod shell;
 mod side;
-mod snap;
 mod state;
 mod stats;
 mod study;

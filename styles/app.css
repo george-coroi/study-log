@@ -206,7 +206,7 @@ select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 0;
   .addtopic { grid-template-columns: 1fr auto; } .addtopic .field:first-child { grid-column: 1 / -1; }
 }
 
-/* ---------- stats ---------- */
+/* ---------- progress: study time ---------- */
 .range { font-size: var(--fs-17); font-weight: 600; letter-spacing: -0.01em; }
 .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-2); margin: var(--s-5) 0 var(--s-3); }
 .bar-col { display: grid; grid-template-rows: auto 120px auto auto; gap: var(--s-1); justify-items: center; background: transparent; border: 0; border-radius: var(--r-sm); padding: var(--s-2) 0; }
@@ -339,8 +339,6 @@ body::before {
 h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; }
 .brand { font-family: var(--font-display); font-weight: 600; letter-spacing: 0; display: inline-flex; align-items: center; gap: var(--s-2); }
 .brand svg { width: 20px; height: 20px; flex: none; }
-/* the page ornament layer, drawn only by the looks that use it (Aero) */
-.deco { display: none; }
 h2 { font: 500 var(--fs-13)/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); }
 .label, .phase-label, .note, .row .sec, .bar-val, .bar-date, .pct, .tcode, .code, .time { font-family: var(--font-mono); }
 .label { font-size: var(--fs-12); letter-spacing: 0.02em; }
@@ -597,29 +595,29 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px; text-align: cen
 /* ---------- phone: less scrolling. Fit the timer on one screen, keep "at a glance" to the Study page as a row you
    swipe, and keep list rows to one or two lines ---------- */
 @media (max-width: 720px) {
-  html:not([data-skin="book"]) h1 { font-size: var(--fs-28); }
-  html:not([data-skin="book"]) .page-head { margin-bottom: var(--s-4); }
-  html:not([data-skin="book"]) .page-head .sub { font-size: var(--fs-15); margin-top: var(--s-1); }
-  html:not([data-skin="book"]) .stack { gap: var(--s-4); }
-  html:not([data-skin="book"]) .pad { padding: var(--s-4); }
+  h1 { font-size: var(--fs-28); }
+  .page-head { margin-bottom: var(--s-4); }
+  .page-head .sub { font-size: var(--fs-15); margin-top: var(--s-1); }
+  .stack { gap: var(--s-4); }
+  .pad { padding: var(--s-4); }
 
   /* timer: the pickers side by side, the controls on one line, the mode's long note left to the desktop */
-  html:not([data-skin="book"]) .timer .pickers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  html:not([data-skin="book"]) .ring { width: min(100%, 236px); }
-  html:not([data-skin="book"]) #cfg-pomo { display: none; }
-  html:not([data-skin="book"]) .controls { flex-wrap: nowrap; }
-  html:not([data-skin="book"]) .controls .btn { padding: 0 var(--s-3); font-size: var(--fs-13); }
-  html:not([data-skin="book"]) .controls .btn.primary { flex: 1 1 0; min-width: 0; }
-  html:not([data-skin="book"]) .controls #b-save { flex: 1.5 1 0; min-width: 0; }
-  html:not([data-skin="book"]) .controls .btn.plain { padding: 0 var(--s-2); }
+  .timer .pickers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ring { width: min(100%, 236px); }
+  #cfg-pomo { display: none; }
+  .controls { flex-wrap: nowrap; }
+  .controls .btn { padding: 0 var(--s-3); font-size: var(--fs-13); }
+  .controls .btn.primary { flex: 1 1 0; min-width: 0; }
+  .controls #b-save { flex: 1.5 1 0; min-width: 0; }
+  .controls .btn.plain { padding: 0 var(--s-2); }
 
   /* today: two small tiles side by side, the rest full width */
-  html:not([data-skin="book"]) #view-study .col-5.stack { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
-  html:not([data-skin="book"]) #view-study .col-5.stack > * { grid-column: 1 / -1; }
-  html:not([data-skin="book"]) #view-study .col-5.stack > .block.pad:nth-child(-n + 2) { grid-column: auto; }
-  html:not([data-skin="book"]) #view-study .col-5 .stat { font-size: var(--fs-28); }
-  html:not([data-skin="book"]) #streak-note { font-size: var(--fs-12); }
-  html:not([data-skin="book"]) .grid12 { gap: var(--s-4); }
+  #view-study .col-5.stack { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3); }
+  #view-study .col-5.stack > * { grid-column: 1 / -1; }
+  #view-study .col-5.stack > .block.pad:nth-child(-n + 2) { grid-column: auto; }
+  #view-study .col-5 .stat { font-size: var(--fs-28); }
+  #streak-note { font-size: var(--fs-12); }
+  .grid12 { gap: var(--s-4); }
 
   /* at a glance: only on Study, as one row of cards you swipe through, Up next first */
   .app:has(#view-study:not([hidden])) .side {
@@ -647,5 +645,9 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px; text-align: cen
   .sub-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.5rem) auto; gap: var(--s-2); }
   #view-settings :is(div, section):has(> h2 + .block #keys-open) { display: none; }   /* no keyboard on a phone */
   .sub-row select { grid-column: auto; height: 36px; font-size: var(--fs-12); padding-inline: var(--s-2); }
-  html:not([data-skin="book"]) .set-block + .set-block { margin-top: var(--s-5); }
+  .set-block + .set-block { margin-top: var(--s-5); }
 }
+
+/* no WebAssembly: boot.js shows this note over the empty app */
+.unsupported { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: var(--s-3); padding: var(--s-6); background: var(--bg); color: var(--text); text-align: center; }
+.unsupported p { margin: 0 auto; max-width: 34rem; color: var(--text-2); }
