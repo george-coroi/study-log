@@ -32,7 +32,6 @@
   .orbit-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; max-width: 15rem; }
   .orbit-week .wtile { aspect-ratio: auto; height: 24px; border: 0; padding: 0; cursor: pointer; }
   .orbit-week .wtile.off { background: transparent; box-shadow: inset 0 0 0 1px var(--fill); cursor: default; }
-  #habit-sky { max-width: 20rem; }
   .orbit-days { display: grid; gap: var(--s-3); }
   .orbit-card { display: grid; gap: var(--s-3); }
 </style>
@@ -129,7 +128,8 @@
           <aside class="col-5 stack" aria-label="Today">
             <div class="block pad">
               <div class="label">Studied today</div>
-              <div class="stat" id="today-big">0m</div>
+              <div class="goal-line"><span class="stat" id="today-big">0m</span><span class="label" id="goal-of"></span></div>
+              <div class="pix" id="goal-bar" aria-hidden="true"></div>
             </div>
             <div class="block pad">
               <div class="label">Study streak</div>
@@ -267,7 +267,7 @@
 
       <!-- ================= ORBIT ================= -->
       <section id="view-orbit" data-page="orbit" hidden>
-        <header class="page-head"><h1>Habits</h1><p class="sub">Habits you keep coming back to. Tick them off each day and watch your constellation fill in.</p></header>
+        <header class="page-head"><h1>Habits</h1><p class="sub">Habits you keep coming back to. Tick them off each day.</p></header>
         <div class="stack">
           <form id="habit-form" class="stack">
             <div class="task-form personal">
@@ -279,10 +279,6 @@
           <div>
             <h2>Today</h2>
             <div class="block"><ul id="habit-today"></ul></div>
-          </div>
-          <div id="habit-sky-box" hidden>
-            <h2>Constellation</h2>
-            <div class="block pad"><div class="wmap" id="habit-sky"></div><p class="note" style="margin-top:var(--s-3)">The last five weeks. A brighter square means more of that day's habits were done.</p></div>
           </div>
           <div class="orbit-days" id="habit-cards"></div>
         </div>
@@ -477,11 +473,6 @@
         <div class="wmap" id="wmap"></div>
       </section>
     </div>
-    <section class="block side-card" aria-labelledby="goal-h">
-      <h2 id="goal-h">Daily goal</h2>
-      <div class="goal-line"><span class="goal-num" id="goal-num">0m</span><span class="label" id="goal-of"></span></div>
-      <div class="pix" id="goal-bar" aria-hidden="true"></div>
-    </section>
     <section class="block side-card" aria-labelledby="snd-h">
       <h2 id="snd-h">Focus sound</h2>
       <div class="seg sm" id="snd-seg" role="group" aria-label="Sound"></div>

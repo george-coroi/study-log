@@ -1,4 +1,4 @@
-// Orbit: habits, a week grid per habit, and a five-week constellation.
+// Orbit: habits, with a week grid per habit.
 use crate::prelude::*;
 
 fn is_sched(h: &Habit, d: &js_sys::Date) -> bool { h.days.contains(&(day_idx(d) as i64)) }
@@ -71,21 +71,6 @@ pub fn render_orbit() {
             .k(&week)
             .k(&el("span").c("label").t(&label))
             .k(&el("span").c("note").t(&format!("This week: {} of {} so far. Last 30 days: {}.", did, sched, if s30 > 0 { format!("{}%", ns(jround(d30 as f64 / s30 as f64 * 100.0))) } else { "none scheduled".into() }))));
-    }
-
-    hide(&by_id("habit-sky-box"), s.habits.is_empty());
-    let sky = by_id("habit-sky");
-    clear(&sky);
-    let start = add_days(&ws, -28);
-    for n in 0..35 {
-        let day = add_days(&start, n);
-        let key = dkey(&day);
-        let future = key > today;
-        let (mut sc, mut dn) = (0, 0);
-        for h in &s.habits { if is_sched(h, &day) { sc += 1; if h.done.contains(&key) { dn += 1; } } }
-        let lvl = if sc > 0 { (4.0 * dn as f64 / sc as f64).ceil() as i64 } else { 0 };
-        let label = format!("{}{}", ldate(&day, &[("weekday", "long"), ("day", "numeric"), ("month", "long")]), if future { String::new() } else { format!(": {dn} of {sc} habits") });
-        let _ = sky.append_child(&el("span").c(&format!("wtile l{}{}{}", lvl, if key == today { " today" } else { "" }, if future { " future" } else { "" })).a("role", "img").a("aria-label", &label).a("title", &key));
     }
 }
 

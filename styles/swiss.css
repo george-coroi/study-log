@@ -137,12 +137,11 @@
 [data-look="minimal"][data-skin="swiss"] :is([data-page], .side) h2::before { counter-increment: sw-h; content: counter(sw-h, decimal-leading-zero); margin-right: 1.4em; color: var(--text-3); }
 [data-look="minimal"][data-skin="swiss"] .label { font: 500 11px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
 [data-look="minimal"][data-skin="swiss"] .now .label { font: 500 13px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; }
-[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .goal-num, .now-time, .range) { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .now-time, .range) { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 [data-look="minimal"][data-skin="swiss"] .stat { font-size: 56px; line-height: 0.95; margin-top: var(--s-2); }
 [data-look="minimal"][data-skin="swiss"] .stat-sm { font-size: 40px; line-height: 1; }
-[data-look="minimal"][data-skin="swiss"] .goal-num { font-size: 40px; }
 [data-look="minimal"][data-skin="swiss"] :is(.row .val, .bar-day, .tab, .g-big, .g-badge, .g-val, .g-date, #view-grades .stat-sm) { font-weight: 500; }
-[data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode, .daylabels) { font-family: var(--font-mono); font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode) { font-family: var(--font-mono); font-weight: 500; }
 [data-look="minimal"][data-skin="swiss"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 35%, var(--text)); }
 
 /* ---------- Liquid Glass: clear panels that bend the gradient along their edges ---------- */
@@ -317,7 +316,6 @@
 [data-look="minimal"][data-skin="swiss"] .wtile.l4 { background: var(--sw-hot); }
 [data-look="minimal"][data-skin="swiss"] .wtile.today { outline: 2px solid var(--sw-ink); outline-offset: 1px; }
 [data-look="minimal"][data-skin="swiss"] .wtile.future { background: transparent; box-shadow: inset 0 0 0 1px var(--sw-hair); }
-[data-look="minimal"][data-skin="swiss"] .dayline .nowmark { background: var(--sw-hot); width: 2px; }
 [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn i) { border-radius: 0; }
 [data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"] { width: 20px; height: 20px; border: 1px solid var(--sw-ink); background: linear-gradient(var(--sw-sel), var(--sw-sel)) bottom / 100% 0% no-repeat; }
 [data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"]:checked { border-color: var(--sw-ink); background: linear-gradient(var(--sw-sel), var(--sw-sel)) bottom / 100% 100% no-repeat; }

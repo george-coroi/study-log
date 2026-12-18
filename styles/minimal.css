@@ -57,7 +57,6 @@
 }
 
 /* The today timeline only exists in the minimal look */
-:root:not([data-look="minimal"]) .dayline, :root:not([data-look="minimal"]) .daylabels { display: none; }
 
 /* ---------- ground: flat, no grid, no animals, no pixel decoration ---------- */
 [data-look="minimal"] body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
@@ -71,7 +70,7 @@
 [data-look="minimal"] h1 { font: 500 34px/1.1 var(--font-display); letter-spacing: -0.03em; }
 [data-look="minimal"] h2 { font: 500 13px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--text-2); }
 [data-look="minimal"] :is(.label, .phase-label, .note, .row .sec, .pct, .tcode, .code, .time, .bar-val, .bar-date) { font-family: var(--font-ui); letter-spacing: 0; }
-[data-look="minimal"] :is(.stat, .stat-sm, .range, .goal-num, .now-time) { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; }
+[data-look="minimal"] :is(.stat, .stat-sm, .range, .now-time) { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.03em; }
 [data-look="minimal"] .stat { font-size: 34px; }
 [data-look="minimal"] :is(.wday, .gd-names, .nx .kind, .nx .kcode, .tip) { font-family: var(--font-mono); }
 
@@ -151,14 +150,8 @@
 [data-look="minimal"] .side { grid-template-columns: minmax(0, 1fr); }
 [data-look="minimal"] .side-row { grid-template-columns: 1fr; }
 [data-look="minimal"] :is(.side-row > section:first-child, .tree-card, .side .block:has(#garden), .side .block:has(#zoo), .buddy-cv) { display: none !important; }
-[data-look="minimal"] .goal-num { font-size: 30px; }
 [data-look="minimal"] .wmap { max-width: 260px; }
 /* Today as a timeline from 7am to 11pm */
-.dayline { position: relative; height: 28px; margin-top: 14px; border-left: 1px solid var(--separator); border-right: 1px solid var(--separator); }
-.dayline::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--separator); }
-.dayline b { position: absolute; top: 6px; bottom: 6px; border-radius: 3px; }
-.dayline .nowmark { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--text); }
-.daylabels { display: flex; justify-content: space-between; margin-top: 4px; font: 11px var(--font-mono); color: var(--text-3); }
 
 [data-look="minimal"] :is(.toast, dialog.sheet) { background: var(--surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
@@ -166,7 +159,6 @@
 /* Habit days: the label sits above the day choices, with the choices spaced like the other tabs */
 [data-look="minimal"] #habit-days-label { display: block; margin-bottom: var(--s-2); }
 [data-look="minimal"] #habit-days { gap: var(--s-4); flex-wrap: wrap; }
-[data-look="minimal"] #habit-sky { max-width: 280px; }
 /* Numbers and small tabs read in Geist, not the mono/pixel fallback */
 [data-look="minimal"] :is(.row .val, .bar-day, .tab, .g-big, .g-badge, .g-val, .g-date, #view-grades .stat-sm) { font-family: var(--font-ui); letter-spacing: 0; font-weight: 500; }
 [data-look="minimal"] .tab { border-radius: 999px; }

@@ -69,9 +69,6 @@ function __wbg_get_imports() {
         __wbg_add_cf82c8d153d93ae1: function() { return handleError(function (arg0, arg1, arg2) {
             arg0.add(getStringFromWasm0(arg1, arg2));
         }, arguments); },
-        __wbg_after_d06eb2ac2b119baf: function() { return handleError(function (arg0, arg1) {
-            arg0.after(arg1);
-        }, arguments); },
         __wbg_all_79a70a4b6aca6f9e: function(arg0) {
             const ret = Promise.all(arg0);
             return ret;

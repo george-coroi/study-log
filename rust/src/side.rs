@@ -1,4 +1,4 @@
-// Right bar: session aquarium, week map, bonsai, topic garden, pocket zoo, break buddy, Up next and the daily goal;
+// Right bar: session aquarium, week map, bonsai, topic garden, pocket zoo, break buddy, Up next and the daily goal bar;
 // the moon blob in the left sidebar; focus sounds and the timer chime.
 use crate::prelude::*;
 use std::collections::HashMap;
@@ -471,51 +471,16 @@ fn pix_bar(bx: &web_sys::Element, frac: f64) {
     let lit = jround(frac.max(0.0).min(1.0) * 20.0) as usize;
     for (j, k) in kids(bx).iter().enumerate() { k.set_class_name(if j < lit { "on" } else { "" }); }
 }
-/// Daily goal: today's saved study time against the target. It resets every day; nothing is kept about missed days.
+/// Daily goal, shown in the Studied today card: today's saved study time against the target.
+/// It resets every day; nothing is kept about missed days.
 fn render_goal() {
     let today = today_key();
     let (sec, goal) = { let s = st(); (s.sessions.iter().filter(|x| study::session_day(x) == today).map(|x| x.seconds).sum::<f64>(), s.n("goalMinutes") * 60.0) };
     let frac = if goal != 0.0 { (sec / goal).min(1.0) } else { 1.0 };
-    let d = fmt_dur(sec);
-    set_text(&by_id("goal-num"), if d.is_empty() { "0m" } else { &d });
     set_text(&by_id("goal-of"), &format!("of {}{}", fmt_dur(goal), if frac >= 1.0 { " · reached" } else { "" }));
     by_id("goal-bar").set_class_name(if frac >= 1.0 { "pix done" } else { "pix" });
     pix_bar(&by_id("goal-bar"), frac);
     sd(|s| s.goal_frac = frac);
-    render_day_line();
-}
-/// Today's sessions on a 7am to 11pm timeline (the Minimal look shows it).
-fn render_day_line() {
-    let bx = match opt_id("day-line") {
-        Some(b) => b,
-        None => {
-            let b = el("div").a("id", "day-line").c("dayline").a("role", "img");
-            let _ = by_id("goal-bar").after_with_node_1(&b);
-            let _ = b.after_with_node_1(&el("div").c("daylabels").a("aria-hidden", "true").k(&el("span").t("7am")).k(&el("span").t("3pm")).k(&el("span").t("11pm")));
-            b
-        }
-    };
-    clear(&bx);
-    let today = today_key();
-    let (start, span) = (7.0, 16.0);
-    let mut n = 0;
-    let s = st();
-    for x in &s.sessions {
-        if study::session_day(x) != today { continue; }
-        let end = js_sys::Date::new(&x.at.as_str().into());
-        let stt = js_sys::Date::new(&(end.get_time() - x.seconds * 1000.0).into());
-        let h = stt.get_hours() as f64 + stt.get_minutes() as f64 / 60.0;
-        let sj = s.subject(&x.subject_id);
-        let l = ((h - start) / span * 100.0).max(0.0).min(100.0);
-        let w = (x.seconds / 3600.0 / span * 100.0).max(0.8);
-        n += 1;
-        let _ = bx.append_child(&el("b").s(&format!("left:{}%;width:{}%;background:var(--subj-{})", ns(l), ns(w), ns(sj.map(|v| v.c).unwrap_or(0.0) % 6.0 + 1.0)))
-            .a("title", &format!("{} · {}", sj.map(|v| v.name.as_str()).unwrap_or("Session"), fmt_dur(x.seconds))));
-    }
-    let nw = now();
-    let nh = nw.get_hours() as f64 + nw.get_minutes() as f64 / 60.0;
-    if nh >= start && nh <= start + span { let _ = bx.append_child(&el("i").c("nowmark").s(&format!("left:{}%", ns((nh - start) / span * 100.0)))); }
-    let _ = bx.set_attribute("aria-label", &format!("{}{} today, shown on a timeline from 7am to 11pm", n, if n == 1 { " session" } else { " sessions" }));
 }
 /// "Now studying": shown on every page except Study while a session is in progress.
 pub fn render_now(txt: &str, frac: f64) {
