@@ -53,14 +53,14 @@
 /* Sunset: the poster's horizon bands, a yellow sun sinking through orange and raspberry into plum, with a pink afterglow. */
 [data-skin="swiss"][data-palette="sunset"] {
   --sw-ground:
-    radial-gradient(34vmax 18vmax at 52% 22%, rgba(255, 236, 150, 0.85), transparent 70%),
-    radial-gradient(26vmax 20vmax at 10% 40%, rgba(255, 140, 70, 0.6), transparent 70%),
-    radial-gradient(26vmax 20vmax at 88% 46%, rgba(240, 70, 120, 0.55), transparent 70%),
-    radial-gradient(30vmax 20vmax at 22% 84%, rgba(150, 50, 140, 0.55), transparent 70%),
-    radial-gradient(60% 30% at 80% 100%, rgba(240, 90, 150, 0.7), transparent 70%),
-    linear-gradient(180deg, #FCE3AE 0%, #F9CA6F 12%, #F7A458 22%, #F27847 31%, #E4545A 40%, #D73F5C 47%, #BA2860 55%, #8E2A5E 63%, #5E2253 71%, #3F1C47 78%, #4A1C55 85%, #7A2A6E 92%, #B2407F 100%);
-  --sw-accent: #D2386C; --sw-accent-text: #A8204F; --sw-prog: #F9CA6F; --sw-on-prog: #3F1C47;
-  --sw-dark-dim: rgba(40, 8, 40, 0.4);
+    radial-gradient(36vmax 20vmax at 52% 20%, rgba(255, 214, 110, 0.85), transparent 70%),
+    radial-gradient(30vmax 22vmax at 8% 42%, rgba(255, 120, 30, 0.75), transparent 70%),
+    radial-gradient(30vmax 22vmax at 90% 50%, rgba(255, 96, 40, 0.7), transparent 70%),
+    radial-gradient(28vmax 18vmax at 24% 86%, rgba(200, 50, 110, 0.55), transparent 70%),
+    radial-gradient(60% 30% at 80% 100%, rgba(250, 100, 120, 0.7), transparent 70%),
+    linear-gradient(180deg, #FFD27A 0%, #FFB347 12%, #FF9530 24%, #FF7A1F 36%, #F7621E 46%, #EE4F2C 56%, #DE3E48 66%, #B92E5A 76%, #7E2758 86%, #5A2254 93%, #8A2F66 100%);
+  --sw-accent: #C9450E; --sw-accent-text: #A3370A; --sw-prog: #FFD27A; --sw-on-prog: #4A1A10;
+  --sw-dark-dim: rgba(40, 10, 10, 0.4);
 }
 
 /* ---------- Light ---------- */

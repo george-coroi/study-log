@@ -2,7 +2,7 @@
 use crate::prelude::*;
 use js_sys::{Function, Reflect};
 
-const PALETTES: [(&str, &str, &str); 5] = [("night", "Night", "#6E9BFF"), ("sakura", "Sakura", "#FF8FB8"), ("mint", "Mint", "#2ED6A0"), ("ember", "Ember", "#FFA14A"), ("sunset", "Sunset", "#F2685A")];
+const PALETTES: [(&str, &str, &str); 5] = [("night", "Night", "#6E9BFF"), ("sakura", "Sakura", "#FF8FB8"), ("mint", "Mint", "#2ED6A0"), ("ember", "Ember", "#FFA14A"), ("sunset", "Sunset", "#FF7A1F")];
 
 #[wasm_bindgen]
 extern "C" {

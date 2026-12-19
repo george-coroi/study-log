@@ -1,6 +1,6 @@
 // Starts Orbit. The app is written in Rust and compiled to WebAssembly (wasm/, built by rust/build.sh).
 // firebase-config.js is settings, not code, and loads first so cloud sync can read it.
-var V = 'ddb3a6dd5c';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
+var V = 'd84a22ea9b';   // rust/build.sh writes each build's hash here, so a new build never mixes with a cached old one
 
 function load(src) {
   return new Promise(function (ok, fail) {

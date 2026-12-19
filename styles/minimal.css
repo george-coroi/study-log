@@ -8,7 +8,7 @@
 :root[data-palette="sakura"] { --m-acc-l: #B23A68; --m-acc-d: #EE9BBE; }
 :root[data-palette="mint"] { --m-acc-l: #1F7A52; --m-acc-d: #7FCBA4; }
 :root[data-palette="ember"] { --m-acc-l: #B2461E; --m-acc-d: #F0956B; }
-:root[data-palette="sunset"] { --m-acc-l: #B8325E; --m-acc-d: #F28FA6; }
+:root[data-palette="sunset"] { --m-acc-l: #B8460F; --m-acc-d: #F59A5C; }
 
 /* Light: warm paper */
 :root:root:root[data-look="minimal"] {
