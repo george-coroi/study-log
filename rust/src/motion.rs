@@ -236,7 +236,9 @@ thread_local! {
 /// up-down shift (128 = none), and feDisplacementMap applies it to the backdrop. Controls also split the colours
 /// a little at the rim, the way thick glass does.
 const N: usize = 96;
-fn bevel_profile() -> Vec<f64> {
+/// `reach` is the bevel width over the largest shift. The shift may never grow faster toward the edge than the
+/// distance itself, or the rim would fold the picture back on itself and show seams.
+fn bevel_profile(reach: f64) -> Vec<f64> {
     let f = |x: f64| (1.0 - (1.0 - x.clamp(0.0, 1.0)).powi(4)).powf(0.25);   // squircle height, 0 at the edge, 1 inside
     let n = 1.5;
     let mut out: Vec<f64> = (0..N).map(|i| {
@@ -248,15 +250,23 @@ fn bevel_profile() -> Vec<f64> {
         (th - tr).tan() * (1.0 - f(x) * 0.35)   // thicker glass inside bends a little less light out of the way
     }).collect();
     let max = out.iter().cloned().fold(0.0, f64::max).max(1e-6);
-    for v in out.iter_mut() { *v /= max; }
+    for (i, v) in out.iter_mut().enumerate() {
+        let x = i as f64 / (N - 1) as f64;
+        *v = (*v / max).max(0.9 * (1.0 - x).powi(2));   // a thick rounded edge: the bend carries well into the bevel
+    }
+    let step = 0.85 * reach / (N - 1) as f64;
+    for i in (0..N - 1).rev() { out[i] = out[i].min(out[i + 1] + step); }
     out
 }
-fn lens_png(w: f64, h: f64, r: f64, b: f64) -> String {
-    let k = (360.0 / w.max(h)).clamp(0.25, 1.0);   // big panes get a smaller map; the filter stretches it back
-    let (mw, mh) = ((w * k).round().max(2.0) as u32, (h * k).round().max(2.0) as u32);
-    let (bw, rr) = ((b * k).max(1.0), (r * k).min(mw.min(mh) as f64 / 2.0));
-    let prof = bevel_profile();
-    let (cx, cy, hx, hy) = (mw as f64 / 2.0, mh as f64 / 2.0, mw as f64 / 2.0, mh as f64 / 2.0);
+/// Chromium lays the map over the backdrop grown by half the largest shift on every side, so the map carries the same
+/// neutral margin `pad` around the pane, or the rim would land that far inside the right and bottom edges.
+fn lens_png(w: f64, h: f64, r: f64, b: f64, reach: f64, pad: f64) -> String {
+    let k = (360.0 / (w + 2.0 * pad).max(h + 2.0 * pad)).clamp(0.25, 1.0);   // big panes get a smaller map; the filter stretches it back
+    let (mw, mh) = (((w + 2.0 * pad) * k).round().max(2.0) as u32, ((h + 2.0 * pad) * k).round().max(2.0) as u32);
+    let pk = pad * k;
+    let (bw, rr) = ((b * k).max(1.0), (r * k).min((w.min(h) * k) / 2.0));
+    let prof = bevel_profile(reach);
+    let (cx, cy, hx, hy) = (mw as f64 / 2.0, mh as f64 / 2.0, mw as f64 / 2.0 - pk, mh as f64 / 2.0 - pk);
     let mut px = vec![0u8; (mw * mh * 4) as usize];
     for y in 0..mh {
         for x in 0..mw {
@@ -289,28 +299,31 @@ fn lens_png(w: f64, h: f64, r: f64, b: f64) -> String {
 }
 fn lens_make(id: &str, w: f64, h: f64, r: f64, fringe: bool) {
     let Some(home) = opt_id("lens") else { return };
-    let b = if fringe { (w.min(h) * 0.42).clamp(10.0, 24.0) } else { (w.min(h) / 7.0).clamp(14.0, 30.0) }.round();
-    let href = lens_png(w, h, r, b);
+    let b = if fringe { (w.min(h) * 0.5).clamp(14.0, 30.0) } else { (w.min(h) / 3.2).clamp(34.0, 70.0).min(w.min(h) * 0.4) }.round();
+    let scale = b * if fringe { 1.1 } else { 1.9 };
+    let ab = if fringe { 0.1 } else { 0.06 };   // how far red and blue part from green at the rim
+    // feDisplacementMap shifts by scale × (value − 0.5), so the largest shift is half the scale
+    let half = scale * (1.0 + ab) * 0.5;
+    let href = lens_png(w, h, r, b, b / half, half);
     if href.is_empty() { return; }
     let mk = |t: &str| doc().create_element_ns(Some(NS), t).unwrap();
     let set = |e: &Element, list: &[(&str, &str)]| for (k, v) in list { let _ = e.set_attribute(k, v); };
     let f = mk("filter");
     f.set_id(id);
-    set(&f, &[("x", "0"), ("y", "0"), ("width", "100%"), ("height", "100%"), ("color-interpolation-filters", "sRGB")]);
+    // sizes in pixels: with percentages Chromium stretches the map over the grown backdrop and the rim lands off the edge
+    let (ws, hs, hf) = (format!("{w}"), format!("{h}"), format!("{:.2}", -half));
+    set(&f, &[("filterUnits", "userSpaceOnUse"), ("x", "0"), ("y", "0"), ("width", &ws), ("height", &hs), ("color-interpolation-filters", "sRGB")]);
     let img = mk("feImage");
-    set(&img, &[("x", "0"), ("y", "0"), ("width", "100%"), ("height", "100%"), ("preserveAspectRatio", "none"), ("result", "map"), ("href", &href)]);
+    set(&img, &[("x", &hf), ("y", &hf), ("width", &format!("{:.2}", w + 2.0 * half)), ("height", &format!("{:.2}", h + 2.0 * half)), ("preserveAspectRatio", "none"), ("result", "map"), ("href", &href)]);
     let _ = f.append_child(&img);
-    let scale = b * if fringe { 0.55 } else { 0.9 };
     let disp = |s: f64, res: &str| { let d = mk("feDisplacementMap"); set(&d, &[("in", "SourceGraphic"), ("in2", "map"), ("scale", &format!("{s:.1}")), ("xChannelSelector", "R"), ("yChannelSelector", "G"), ("result", res)]); d };
-    if fringe {
-        for (s, res, m) in [(scale * 0.92, "dr", "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"), (scale, "dg", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"), (scale * 1.08, "db", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0")] {
+    {
+        for (s, res, m) in [(scale * (1.0 - ab), "dr", "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"), (scale, "dg", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"), (scale * (1.0 + ab), "db", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0")] {
             let _ = f.append_child(&disp(s, res));
             let cm = mk("feColorMatrix"); set(&cm, &[("in", res), ("values", m), ("result", &format!("c{res}"))]); let _ = f.append_child(&cm);
         }
         let b1 = mk("feBlend"); set(&b1, &[("in", "cdr"), ("in2", "cdg"), ("mode", "screen"), ("result", "rg")]); let _ = f.append_child(&b1);
         let b2 = mk("feBlend"); set(&b2, &[("in", "rg"), ("in2", "cdb"), ("mode", "screen")]); let _ = f.append_child(&b2);
-    } else {
-        let _ = f.append_child(&disp(scale, "d"));
     }
     if let Some(p) = home.parent_node() { let _ = p.append_child(&f); }
 }
