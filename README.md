@@ -47,7 +47,7 @@ Add these to the web address to preview: `?hour=22` (time of day), `?study=biolo
 
 Settings > Look swaps the pixel world for a calmer style: Minimal (quiet and plain) or Swiss.
 
-- **Swiss** is a Swiss poster set in Liquid Glass, in the style of Apple's. One grainy gradient lies behind the whole page (hot fuchsia with lime pools, or a sunset in Ember), dimmed in dark mode. Everything floats on it as clear glass: the sidebar (a floating tab bar on phones), the timer and every panel. The glass is lightly tinted and blurred so text stays readable, its rim catches the light from the top left and from the mouse, and in Chrome and Edge its edges bend the gradient behind it. Geist is set big and light, with mono labels and numbered sections. The timer's controls are smaller glass lenses; the Start button leans toward the mouse and fills with lime like a progress bar while a session runs. Chosen things are lime with forest-green ink, and ticks fill from the bottom.
+- **Swiss** is Apple's Liquid Glass on a vivid grainy gradient: lime, a deep forest-green band and hot fuchsia by default (butter, raspberry and eggplant in Ember). The sidebar floats as glass (a floating tab bar on phones), panels are frosted glass that keeps the colour behind it, and the timer's controls are clear glass. Rims catch the light at the top left and bottom right and from the mouse, and in Chrome and Edge each pane's curved edge bends the gradient behind it. Type, controls and tick boxes follow Apple's own (SF Pro on Apple devices, Inter elsewhere). The Start button leans toward the mouse and fills with lime like a progress bar while a session runs.
 
 ## Accounts and privacy
 

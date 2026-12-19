@@ -1,347 +1,362 @@
-/* Swiss look: a Swiss poster set in Liquid Glass.
-   One grainy gradient lies behind the whole page (hot fuchsia with lime pools by default, a sunset in Ember), dimmed
-   in dark mode. Everything floats on it as clear Liquid Glass, as in Apple's design: the sidebar (a floating panel, a
-   floating tab bar on phones), the timer and every panel. The glass is lightly tinted and blurred so text stays
-   readable, its rim catches the light from the top left and from the pointer, and in Chromium its edges bend the
-   gradient behind it (motion.js draws a displacement map for each panel's size and names it in --lg). The timer's
-   controls are smaller lenses with colour fringes (the #lens filter in index.html). Geist is set big and light, with
-   mono labels and numbered sections. The main button leans toward the pointer and, while a session runs, fills from
-   left to right as a progress bar. Chosen things are lime with forest ink.
-   Colour themes: Night = fuchsia and lime; Sakura = pinks; Mint = greens; Ember = sunset.
-   Sits on minimal.css (data-skin="swiss"). Pointer effects and the lens maps live in motion.js. */
+/* Swiss look, rebuilt as Apple's Liquid Glass on a vivid grainy gradient.
+   The ground is one of the four gradients from the reference video: lime, a deep forest band and hot fuchsia by default
+   (butter, raspberry and eggplant in Ember). Everything floats on it as glass, as in iOS 26 and macOS Tahoe: a floating
+   sidebar (a floating tab bar on phones), frosted panels, and clear glass controls. The glass keeps the colour behind it
+   (it saturates rather than bleaches), its rim catches the light at the top left and bottom right, and in Chromium its
+   squircle bevel bends the gradient (motion.rs draws a refraction map for each size and names it in --lg; the timer's
+   controls also split colour at the rim). Type is Apple's: SF Pro where the system has it, Inter elsewhere. The accent is
+   the video's fuchsia; a running session fills the main button with lime.
+   Colour themes: Night = lime, forest, fuchsia; Sakura = pinks; Mint = greens; Ember = butter, raspberry, eggplant.
+   Sits on minimal.css (data-skin="swiss"). Pointer light, magnet and the refraction maps live in motion.rs. */
 
 /* the light on the glass glides after the pointer instead of jumping to it; it rests at the top left */
-@property --px { syntax: "<length-percentage>"; inherits: true; initial-value: 16%; }
+@property --px { syntax: "<length-percentage>"; inherits: true; initial-value: 20%; }
 @property --py { syntax: "<length-percentage>"; inherits: true; initial-value: 0%; }
 
-/* ---------- colour themes: the poster's gradient, the chosen colour and its ink, the small hot marks ---------- */
+/* ---------- colour themes: the ground, the accent, the progress colour ---------- */
 [data-skin="swiss"] {
-  --sw-f1: #F0168E; --sw-f2: #FF3FA6; --sw-f3: #FF6EBB; --sw-pool: #D4FF3D; --sw-blob: #E2FF6B; --sw-sel: #D4FF3D; --sw-on-sel: #04321E; --sw-hot: #F0168E;
   --sw-ground:
-    radial-gradient(55% 60% at 100% 100%, var(--sw-pool) 0 22%, transparent 64%),
-    radial-gradient(34% 40% at 96% 0%, var(--sw-blob) 0 8%, transparent 62%),
-    linear-gradient(118deg, var(--sw-f1), var(--sw-f2) 55%, var(--sw-f3));
-  --sw-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
-  --sw-r: 24px;
+    radial-gradient(70% 38% at 18% 6%, rgba(232, 255, 140, 0.85), transparent 70%),
+    radial-gradient(60% 34% at 85% 96%, rgba(255, 70, 170, 0.75), transparent 70%),
+    linear-gradient(180deg, #D8F76E 0%, #C4EC5E 11%, #7FBF45 22%, #2F7A35 32%, #0E4D2A 41%, #073823 47%, #2A1A2A 55%, #6E1550 63%, #B01E77 72%, #D72F92 84%, #E8459F 100%);
+  --sw-accent: #C8247F; --sw-accent-text: #A3145F; --sw-accent-ink: #FFFFFF;
+  --sw-prog: #CFF367; --sw-on-prog: #04321E;
+  --sw-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sw-r: 26px;
 }
-[data-skin="swiss"][data-palette="sakura"] { --sw-f1: #FF1F8F; --sw-f2: #FF4FAA; --sw-f3: #FF85C4; --sw-pool: #FFD3EA; --sw-blob: #FFFFFF; --sw-sel: #FFB3D9; --sw-on-sel: #3A0820; --sw-hot: #FF1F8F; }
-[data-skin="swiss"][data-palette="mint"] { --sw-f1: #00B866; --sw-f2: #14D07E; --sw-f3: #3FE29A; --sw-pool: #D4FF3D; --sw-blob: #ECFF8F; --sw-sel: #D4FF3D; --sw-on-sel: #04321E; --sw-hot: #00B866; }
-[data-skin="swiss"][data-palette="ember"] {
-  --sw-blob: #FFF08A; --sw-sel: #FFD60A; --sw-on-sel: #3A0E02; --sw-hot: #FF4A12;
+[data-skin="swiss"][data-palette="sakura"] {
   --sw-ground:
-    radial-gradient(60% 46% at 50% 100%, #FFF4B8 0 16%, transparent 70%),
-    radial-gradient(40% 40% at 100% 0%, #FF3D8B 0 10%, transparent 65%),
-    linear-gradient(180deg, #E0217F 0%, #FF4560 28%, #FF7A2A 56%, #FFAE34 80%, #FFD45C 100%);
+    radial-gradient(70% 38% at 20% 4%, rgba(255, 236, 246, 0.9), transparent 70%),
+    linear-gradient(180deg, #FFD6EA 0%, #FFA6CF 14%, #FF5FA8 28%, #D61A72 40%, #6E0A3C 50%, #8E0F4E 60%, #E0247F 74%, #FF4D9E 88%, #FF7AB8 100%);
+  --sw-accent: #C2185B; --sw-accent-text: #A3104B; --sw-prog: #FFD6EA; --sw-on-prog: #5A0B33;
+}
+[data-skin="swiss"][data-palette="mint"] {
+  --sw-ground:
+    radial-gradient(70% 38% at 18% 6%, rgba(220, 255, 170, 0.85), transparent 70%),
+    linear-gradient(180deg, #DDFBA0 0%, #9FF0B8 13%, #2ED6A0 26%, #0E8E6E 38%, #053F35 48%, #075A48 58%, #0FA57C 72%, #2ED6A0 86%, #8CF5C8 100%);
+  --sw-accent: #087A5B; --sw-accent-text: #066349; --sw-prog: #DDFBA0; --sw-on-prog: #053F35;
+}
+[data-skin="swiss"][data-palette="ember"] {
+  --sw-ground:
+    radial-gradient(120% 70% at 50% 108%, #3D1C4F 0 24%, #8E2462 40%, #CF386D 54%, #F0703F 68%, transparent 84%),
+    linear-gradient(180deg, #F7D37B 0%, #F9C96A 40%, #F5A65A 100%);
+  --sw-accent: #B42A5C; --sw-accent-text: #9C1F4E; --sw-prog: #F7D37B; --sw-on-prog: #3D1C4F;
 }
 
-/* ---------- Light: bright gradient, clear glass with a white tint ---------- */
-/* Tokens at the root are for text on the bare gradient; glass panels swap in the --sw-g-* set */
+/* ---------- Light ---------- */
+/* Root tokens are for text on the bare gradient; glass swaps in the --sw-g-* set */
 :root:root:root:root[data-look="minimal"][data-skin="swiss"] {
-  --font-ui: "Geist", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-display: "Geist", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
-  --bg: #F1F0EB;
-  --surface: transparent; --surface-raised: #FAFAF7; --m-timer: transparent; --m-line2: rgba(0, 0, 0, 0.3);
-  --text: #000000; --text-2: #000000; --text-3: #000000;
-  --separator: rgba(0, 0, 0, 0.16); --fill: rgba(0, 0, 0, 0.06);
-  --accent: #0A0A0A; --accent-hover: #000000; --accent-text: #FFFFFF; --accent-solid: #0A0A0A; --accent-solid-hover: #000000; --accent-glow: transparent;
-  --success: #0E5E33; --danger: #8A0E14; --scrim: rgba(10, 10, 10, 0.42);
-  --selection: color-mix(in srgb, var(--sw-sel) 80%, transparent);
-  --seg-thumb: var(--sw-sel);
-  --shadow-float: 0 1px 1px rgba(60, 0, 30, 0.06), 0 24px 60px rgba(60, 0, 30, 0.22);
-  --r-sm: 0px; --r-md: 0px; --r-lg: 0px;
-  --sw-ink: #000000; --sw-hair: rgba(0, 0, 0, 0.3); --sw-dim: rgba(0, 0, 0, 0);
-  --sw-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16));
-  --sw-glass-sheet: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.58));
-  --sw-glass-fx: blur(14px) saturate(160%) brightness(1.05);
-  --sw-glass-in: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.24), inset 0 0 28px rgba(255, 255, 255, 0.16);
-  --sw-glass-shadow: 0 1px 2px rgba(60, 0, 30, 0.08), 0 12px 36px rgba(60, 0, 30, 0.16);
-  --sw-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.2) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.2) 72%, rgba(255, 255, 255, 0.75));
-  --sw-spec: #FFFFFF; --sw-sheen: rgba(255, 255, 255, 0.18);
-  --sw-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.12)); --sw-lens-on: rgba(255, 255, 255, 0.8); --sw-lens-ink: #000000;
-  --sw-go: linear-gradient(180deg, rgba(10, 10, 10, 0.66), rgba(10, 10, 10, 0.84)); --sw-go-ink: #FFFFFF;
-  --sw-g-text: #000000; --sw-g-text-2: #141414; --sw-g-text-3: #1F1F1D; --sw-g-ink: #000000; --sw-g-hair: rgba(0, 0, 0, 0.2);
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bg: #F2F2F7;
+  --surface: transparent; --surface-raised: #FFFFFF; --m-timer: transparent; --m-line2: rgba(60, 60, 67, 0.29);
+  --text: #000000; --text-2: rgba(0, 0, 0, 0.72); --text-3: rgba(0, 0, 0, 0.6);
+  --separator: rgba(60, 60, 67, 0.22); --fill: rgba(120, 120, 128, 0.16);
+  --accent: var(--sw-accent-text); --accent-hover: var(--sw-accent); --accent-text: #FFFFFF; --accent-solid: var(--sw-accent); --accent-solid-hover: var(--sw-accent-text); --accent-glow: transparent;
+  --success: #1E7F3C; --danger: #D70015; --scrim: rgba(0, 0, 0, 0.3);
+  --selection: color-mix(in srgb, var(--sw-accent) 30%, transparent);
+  --seg-thumb: #FFFFFF;
+  --shadow-float: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 20px 50px rgba(0, 0, 0, 0.22);
+  --r-sm: 10px; --r-md: 14px; --r-lg: 22px;
+  /* glass */
+  --sw-tint: rgba(255, 255, 255, 0.46); --sw-tint-2: rgba(255, 255, 255, 0.3);
+  --sw-fx: blur(22px) saturate(190%) brightness(1.04);
+  --sw-clear: rgba(255, 255, 255, 0.16); --sw-clear-fx: blur(3px) saturate(180%) brightness(1.06);
+  --sw-sheen: rgba(255, 255, 255, 0.28);
+  --sw-rim:
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 1), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.65),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.4),
+    inset 0 6px 8px -6px rgba(255, 255, 255, 0.55), inset 4px 0 8px -6px rgba(255, 255, 255, 0.25), inset 0 -6px 8px -6px rgba(0, 0, 0, 0.06);
+  --sw-drop: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 8px 30px rgba(40, 0, 25, 0.16);
+  --sw-spec: rgba(255, 255, 255, 0.95);
+  --sw-chip: rgba(255, 255, 255, 0.5);
+  --sw-thumb: #FFFFFF; --sw-thumb-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 3px 8px rgba(0, 0, 0, 0.14);
+  --sw-field: rgba(255, 255, 255, 0.55); --sw-paper: #FBF7FA; --sw-track: rgba(0, 0, 0, 0.14);
+  --sw-halo: 0 0 10px rgba(255, 255, 255, 0.75), 0 0 2px rgba(255, 255, 255, 0.6);
+  --sw-g-text: #000000; --sw-g-text-2: rgba(0, 0, 0, 0.66); --sw-g-text-3: rgba(0, 0, 0, 0.55); --sw-g-sep: rgba(60, 60, 67, 0.2);
+  --sw-dim: rgba(0, 0, 0, 0);
   color-scheme: light;
 }
-/* ---------- Dark: the gradient dimmed, smoked glass ---------- */
+/* ---------- Dark: the gradient a little deeper, smoked glass ---------- */
 @media (prefers-color-scheme: dark) {
   :root:root:root:root[data-look="minimal"][data-skin="swiss"]:not([data-theme="light"]) {
-    --bg: #0A0A0A; --surface: transparent; --surface-raised: #161615; --m-line2: rgba(255, 255, 255, 0.3);
-    --text: #FFFFFF; --text-2: #FFFFFF; --text-3: #F2F1EC;
-    --separator: rgba(255, 255, 255, 0.16); --fill: rgba(255, 255, 255, 0.08);
-    --accent: #F2F1EC; --accent-hover: #FFFFFF; --accent-text: #0A0A0A; --accent-solid: #F2F1EC; --accent-solid-hover: #FFFFFF;
-    --success: #9BEA7A; --danger: #FF8C82; --scrim: rgba(0, 0, 0, 0.62);
-    --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.6);
+    --bg: #000000; --surface-raised: #1C1C1E; --m-line2: rgba(235, 235, 245, 0.3);
+    --text: #FFFFFF; --text-2: rgba(255, 255, 255, 0.78); --text-3: rgba(255, 255, 255, 0.64);
+    --separator: rgba(84, 84, 88, 0.6); --fill: rgba(120, 120, 128, 0.3);
+    --accent: #FF6BB8; --accent-hover: #FF8AC7; --success: #30D158; --danger: #FF453A; --scrim: rgba(0, 0, 0, 0.5);
+    --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.6);
     --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
-    --sw-ink: #F2F1EC; --sw-hair: rgba(255, 255, 255, 0.32); --sw-dim: rgba(0, 0, 0, 0.6);
-    --sw-glass: linear-gradient(160deg, rgba(16, 16, 16, 0.36), rgba(16, 16, 16, 0.5));
-    --sw-glass-sheet: linear-gradient(160deg, rgba(24, 24, 24, 0.74), rgba(24, 24, 24, 0.86));
-    --sw-glass-in: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 28px rgba(255, 255, 255, 0.05);
-    --sw-glass-shadow: 0 16px 44px rgba(0, 0, 0, 0.36);
-    --sw-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.1) 72%, rgba(255, 255, 255, 0.4));
-    --sw-spec: rgba(255, 255, 255, 0.7); --sw-sheen: rgba(255, 255, 255, 0.06);
-    --sw-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)); --sw-lens-on: rgba(255, 255, 255, 0.9); --sw-lens-ink: #FFFFFF;
-    --sw-go: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.8)); --sw-go-ink: #000000;
-    --sw-g-text: #F7F6F2; --sw-g-text-2: #E4E3DD; --sw-g-text-3: #CFCEC8; --sw-g-ink: #F2F1EC; --sw-g-hair: rgba(255, 255, 255, 0.14);
+    --sw-tint: rgba(22, 22, 26, 0.5); --sw-tint-2: rgba(22, 22, 26, 0.36);
+    --sw-fx: blur(22px) saturate(170%) brightness(0.9);
+    --sw-clear: rgba(255, 255, 255, 0.08); --sw-clear-fx: blur(3px) saturate(170%) brightness(0.92);
+    --sw-sheen: rgba(255, 255, 255, 0.07);
+    --sw-rim:
+      inset 1px 1px 0.5px -0.5px rgba(255, 255, 255, 0.5), inset -1px -1px 0.5px -0.5px rgba(255, 255, 255, 0.2),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+      inset 0 6px 8px -6px rgba(255, 255, 255, 0.18), inset 4px 0 8px -6px rgba(255, 255, 255, 0.07), inset 0 -6px 8px -6px rgba(0, 0, 0, 0.1);
+    --sw-drop: 0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 8px 30px rgba(0, 0, 0, 0.35);
+    --sw-spec: rgba(255, 255, 255, 0.6);
+    --sw-chip: rgba(22, 22, 26, 0.45);
+    --sw-thumb: rgba(255, 255, 255, 0.24); --sw-thumb-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.3);
+    --sw-field: rgba(118, 118, 128, 0.26); --sw-paper: #241C22; --sw-track: rgba(255, 255, 255, 0.2);
+    --sw-halo: 0 0 10px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.5);
+    --sw-g-text: #FFFFFF; --sw-g-text-2: rgba(235, 235, 245, 0.72); --sw-g-text-3: rgba(235, 235, 245, 0.6); --sw-g-sep: rgba(84, 84, 88, 0.55);
+    --sw-dim: rgba(0, 0, 0, 0.32);
     color-scheme: dark;
   }
 }
 :root:root:root:root[data-look="minimal"][data-skin="swiss"][data-theme="dark"] {
-  --bg: #0A0A0A; --surface: transparent; --surface-raised: #161615; --m-line2: rgba(255, 255, 255, 0.3);
-  --text: #FFFFFF; --text-2: #FFFFFF; --text-3: #F2F1EC;
-  --separator: rgba(255, 255, 255, 0.16); --fill: rgba(255, 255, 255, 0.08);
-  --accent: #F2F1EC; --accent-hover: #FFFFFF; --accent-text: #0A0A0A; --accent-solid: #F2F1EC; --accent-solid-hover: #FFFFFF;
-  --success: #9BEA7A; --danger: #FF8C82; --scrim: rgba(0, 0, 0, 0.62);
-  --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --bg: #000000; --surface-raised: #1C1C1E; --m-line2: rgba(235, 235, 245, 0.3);
+  --text: #FFFFFF; --text-2: rgba(255, 255, 255, 0.78); --text-3: rgba(255, 255, 255, 0.64);
+  --separator: rgba(84, 84, 88, 0.6); --fill: rgba(120, 120, 128, 0.3);
+  --accent: #FF6BB8; --accent-hover: #FF8AC7; --success: #30D158; --danger: #FF453A; --scrim: rgba(0, 0, 0, 0.5);
+  --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.6);
   --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
-  --sw-ink: #F2F1EC; --sw-hair: rgba(255, 255, 255, 0.32); --sw-dim: rgba(0, 0, 0, 0.6);
-  --sw-glass: linear-gradient(160deg, rgba(16, 16, 16, 0.36), rgba(16, 16, 16, 0.5));
-  --sw-glass-sheet: linear-gradient(160deg, rgba(24, 24, 24, 0.74), rgba(24, 24, 24, 0.86));
-  --sw-glass-in: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 28px rgba(255, 255, 255, 0.05);
-  --sw-glass-shadow: 0 16px 44px rgba(0, 0, 0, 0.36);
-  --sw-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1) 28%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.1) 72%, rgba(255, 255, 255, 0.4));
-  --sw-spec: rgba(255, 255, 255, 0.7); --sw-sheen: rgba(255, 255, 255, 0.06);
-  --sw-lens: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)); --sw-lens-on: rgba(255, 255, 255, 0.9); --sw-lens-ink: #FFFFFF;
-  --sw-go: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.8)); --sw-go-ink: #000000;
-  --sw-g-text: #F7F6F2; --sw-g-text-2: #E4E3DD; --sw-g-text-3: #CFCEC8; --sw-g-ink: #F2F1EC; --sw-g-hair: rgba(255, 255, 255, 0.14);
+  --sw-tint: rgba(22, 22, 26, 0.5); --sw-tint-2: rgba(22, 22, 26, 0.36);
+  --sw-fx: blur(22px) saturate(170%) brightness(0.9);
+  --sw-clear: rgba(255, 255, 255, 0.08); --sw-clear-fx: blur(3px) saturate(170%) brightness(0.92);
+  --sw-sheen: rgba(255, 255, 255, 0.07);
+  --sw-rim:
+    inset 1px 1px 0.5px -0.5px rgba(255, 255, 255, 0.5), inset -1px -1px 0.5px -0.5px rgba(255, 255, 255, 0.2),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    inset 0 6px 8px -6px rgba(255, 255, 255, 0.18), inset 4px 0 8px -6px rgba(255, 255, 255, 0.07), inset 0 -6px 8px -6px rgba(0, 0, 0, 0.1);
+  --sw-drop: 0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 8px 30px rgba(0, 0, 0, 0.35);
+  --sw-spec: rgba(255, 255, 255, 0.6);
+  --sw-chip: rgba(22, 22, 26, 0.45);
+  --sw-thumb: rgba(255, 255, 255, 0.24); --sw-thumb-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.3);
+  --sw-field: rgba(118, 118, 128, 0.26); --sw-paper: #241C22; --sw-track: rgba(255, 255, 255, 0.2);
+  --sw-halo: 0 0 10px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.5);
+  --sw-g-text: #FFFFFF; --sw-g-text-2: rgba(235, 235, 245, 0.72); --sw-g-text-3: rgba(235, 235, 245, 0.6); --sw-g-sep: rgba(84, 84, 88, 0.55);
+  --sw-dim: rgba(0, 0, 0, 0.32);
   color-scheme: dark;
 }
 
-/* ---------- ground: the grainy gradient behind everything ---------- */
+/* ---------- ground: the vivid gradient with a fine grain that adds texture without greying it ---------- */
 [data-look="minimal"][data-skin="swiss"] body::before {
   display: block; content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: var(--sw-grain), linear-gradient(var(--sw-dim), var(--sw-dim)), var(--sw-ground);
-  background-size: 180px 180px, auto, auto, auto, auto;
-  background-blend-mode: overlay, normal, normal, normal, normal;
+  background-image: linear-gradient(var(--sw-dim), var(--sw-dim)), var(--sw-ground);
+  background-size: auto; background-repeat: no-repeat; background-color: #0E4D2A;
 }
-/* text on glass: the tint lifts the background, so the greys can be a little softer than on the bare gradient */
+[data-look="minimal"][data-skin="swiss"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--sw-grain) 0 0 / 160px 160px; mix-blend-mode: soft-light; opacity: 0.5;
+}
+/* text on glass */
 [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar, dialog.sheet) {
-  --text: var(--sw-g-text); --text-2: var(--sw-g-text-2); --text-3: var(--sw-g-text-3); --sw-ink: var(--sw-g-ink); --sw-hair: var(--sw-g-hair);
+  --text: var(--sw-g-text); --text-2: var(--sw-g-text-2); --text-3: var(--sw-g-text-3); --separator: var(--sw-g-sep);
   color: var(--text);
 }
 
-/* ---------- type: Geist, big and light for display, mono for labels and section numbers ---------- */
-[data-look="minimal"][data-skin="swiss"] h1 { font: 500 clamp(56px, 7.2vw, 112px)/0.88 var(--font-display); letter-spacing: -0.055em; margin-left: -0.05em; color: var(--text); }
-/* each page carries its number beside the title, like a section of a printed manual */
-[data-look="minimal"][data-skin="swiss"] .page-head h1::after {
-  content: var(--sw-n, ""); display: inline-block; vertical-align: top; margin: 0.5em 0 0 12px;
-  font: 500 12px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--text-3);
+/* ---------- type: Apple's scale ---------- */
+[data-look="minimal"][data-skin="swiss"] body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+[data-look="minimal"][data-skin="swiss"] h1 { font: 700 clamp(34px, 3.2vw, 44px)/1.1 var(--font-display); letter-spacing: -0.022em; color: var(--text); }
+[data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-6); }
+[data-look="minimal"][data-skin="swiss"] .page-head .sub { margin-top: 6px; max-width: 60ch; color: var(--text-2); font-size: 17px; font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] h2 { font: 600 15px/1.3 var(--font-ui); letter-spacing: -0.01em; text-transform: none; color: var(--text); }
+/* headings that sit on the bare gradient get a small glass capsule, so they read on every band of colour */
+[data-look="minimal"][data-skin="swiss"] :is(.main, .side) h2:not(.block h2, dialog h2) {
+  display: inline-flex; width: fit-content; padding: 5px 12px; margin-left: 4px; border-radius: 999px;
+  background: var(--sw-chip); box-shadow: var(--sw-rim); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
 }
-#view-study { --sw-n: "(01)"; } #view-tasks { --sw-n: "(02)"; } #view-topics { --sw-n: "(03)"; } #view-plan { --sw-n: "(04)"; } #view-orbit { --sw-n: "(05)"; }
-#view-grades { --sw-n: "(06)"; } #view-settings { --sw-n: "(07)"; }
-[data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-7); }
-[data-look="minimal"][data-skin="swiss"] .page-head .sub { margin-top: var(--s-3); max-width: 60ch; color: var(--text-2); font-size: 15px; }
-/* section titles: small mono capitals, numbered within the page */
-[data-look="minimal"][data-skin="swiss"] :is([data-page], .side) { counter-reset: sw-h; }
-[data-look="minimal"][data-skin="swiss"] h2 { font: 500 11px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text); }
-[data-look="minimal"][data-skin="swiss"] :is([data-page], .side) h2::before { counter-increment: sw-h; content: counter(sw-h, decimal-leading-zero); margin-right: 1.4em; color: var(--text-3); }
-[data-look="minimal"][data-skin="swiss"] .label { font: 500 11px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
-[data-look="minimal"][data-skin="swiss"] .now .label { font: 500 13px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; }
-[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .now-time, .range) { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
-[data-look="minimal"][data-skin="swiss"] .stat { font-size: 56px; line-height: 0.95; margin-top: var(--s-2); }
-[data-look="minimal"][data-skin="swiss"] .stat-sm { font-size: 40px; line-height: 1; }
-[data-look="minimal"][data-skin="swiss"] :is(.row .val, .bar-day, .tab, .g-big, .g-badge, .g-val, .g-date, #view-grades .stat-sm) { font-weight: 500; }
-[data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode) { font-family: var(--font-mono); font-weight: 500; }
-[data-look="minimal"][data-skin="swiss"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 35%, var(--text)); }
+[data-look="minimal"][data-skin="swiss"] .label { font: 500 13px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--text-2); }
+/* small text straight on the gradient: full-strength ink with a soft halo, so it reads on every band */
+[data-look="minimal"][data-skin="swiss"] :is(.main, .side) :is(.label, .note, .page-head .sub, label):not(.block *, dialog *) { color: var(--text); text-shadow: var(--sw-halo); }
+/* buttons straight on the gradient are small glass capsules */
+[data-look="minimal"][data-skin="swiss"] :is(.main, .side) :is(.btn.plain, .btn.primary:disabled, .btn:not(.primary, .plain, .danger)):not(.block *, dialog *) {
+  background: var(--sw-chip); box-shadow: var(--sw-rim); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+}
+[data-look="minimal"][data-skin="swiss"] :is(.main, .side) .btn.primary:disabled:not(.block *, dialog *) { color: var(--text-2); }
+[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .now-time, .range) { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+[data-look="minimal"][data-skin="swiss"] .stat { font-size: 34px; line-height: 1.05; margin-top: 2px; }
+[data-look="minimal"][data-skin="swiss"] .stat-sm { font-size: 28px; line-height: 1.05; }
+[data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode) { font-family: var(--font-ui); font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 45%, var(--text)); }
 
-/* ---------- Liquid Glass: clear panels that bend the gradient along their edges ---------- */
-/* A light tint and blur keep text readable. The rim is lit from the top left, and brighter where the pointer is;
-   a soft sheen inside follows the pointer too. In Chromium, --lg (set by motion.js) adds the bend. */
+/* ---------- glass panels: frosted, colour kept, rim lit at the top left and bottom right ---------- */
 [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar) {
-  background: radial-gradient(420px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), var(--sw-glass);
-  border: 0; border-radius: var(--sw-r); box-shadow: var(--sw-glass-in), var(--sw-glass-shadow);
-  -webkit-backdrop-filter: var(--sw-glass-fx); backdrop-filter: var(--lg,) var(--sw-glass-fx);
+  background: radial-gradient(480px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), linear-gradient(170deg, var(--sw-tint), var(--sw-tint-2));
+  border: 0; border-radius: var(--sw-r); box-shadow: var(--sw-rim), var(--sw-drop);
+  -webkit-backdrop-filter: var(--sw-fx); backdrop-filter: var(--lg,) var(--sw-fx);
 }
 [data-look="minimal"][data-skin="swiss"] .block { position: relative; }
-/* the rim: a 1px ring masked out of a gradient (not on the timetable, which scrolls sideways and would carry it along) */
+/* the specular ring: brightest where the pointer is (not on the timetable, which scrolls sideways) */
 [data-look="minimal"][data-skin="swiss"] :is(.block:not(.tt-wrap), .sidebar)::after {
-  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: radial-gradient(260px circle at var(--px) var(--py), var(--sw-spec), transparent 70%), var(--sw-rim);
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0.9;
+  background: radial-gradient(220px circle at var(--px) var(--py), var(--sw-spec), transparent 70%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
+[data-look="minimal"][data-skin="swiss"] :is(.row + .row, .trow + .trow, .nx + .nx)::before { background: var(--separator); }
 
-/* ---------- shell: a floating glass sidebar with numbered contents ---------- */
-[data-look="minimal"][data-skin="swiss"] .brand { font: 500 22px/1 var(--font-display); letter-spacing: -0.05em; text-transform: lowercase; }
-[data-look="minimal"][data-skin="swiss"] .brand::before { width: 10px; height: 10px; border-radius: 0; background: var(--sw-hot); }
-[data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 12px; color: var(--text-2); font-weight: 400; }
-[data-look="minimal"][data-skin="swiss"] .nav-item:hover { background: var(--fill); color: var(--text); }
-[data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] { background: var(--sw-sel); color: var(--sw-on-sel); font-weight: 500; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 10px rgba(0, 0, 0, 0.12); }
-[data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] .ic { color: inherit; }
+/* ---------- shell: a floating glass sidebar ---------- */
+[data-look="minimal"][data-skin="swiss"] .brand { font: 700 20px/1 var(--font-display); letter-spacing: -0.02em; }
+[data-look="minimal"][data-skin="swiss"] .brand::before { width: 10px; height: 10px; border-radius: 50%; background: var(--sw-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sw-accent) 22%, transparent); }
+[data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 12px; color: var(--text); font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] .nav-item .ic { color: var(--accent); }
+[data-look="minimal"][data-skin="swiss"] .nav-item:hover { background: var(--fill); }
+[data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] { background: var(--sw-thumb); color: var(--text); font-weight: 600; box-shadow: var(--sw-thumb-shadow); }
+[data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] .ic { color: var(--accent); }
 @media (min-width: 721px) {
-  [data-look="minimal"][data-skin="swiss"] .sidebar { top: 12px; height: calc(100vh / var(--z) - 24px); height: calc(100svh / var(--z) - 24px); margin: 12px 0 12px 12px; }
-  [data-look="minimal"][data-skin="swiss"] .app:not(.collapsed) .nav-list { counter-reset: sw-nav; }
-  [data-look="minimal"][data-skin="swiss"] .app:not(.collapsed) :is(.nav-item .ic) { display: none; }
-  [data-look="minimal"][data-skin="swiss"] .app:not(.collapsed) .nav-item::before { content: ""; flex: none; width: 22px; font: 500 11px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--text-3); }
-  [data-look="minimal"][data-skin="swiss"] .app:not(.collapsed) .nav-list .nav-item::before { counter-increment: sw-nav; content: counter(sw-nav, decimal-leading-zero); }
-  [data-look="minimal"][data-skin="swiss"] .app:not(.collapsed) .nav-item[aria-current="page"]::before { color: inherit; }
+  [data-look="minimal"][data-skin="swiss"] .sidebar { top: 10px; height: calc(100vh / var(--z) - 20px); height: calc(100svh / var(--z) - 20px); margin: 10px 0 10px 10px; }
 }
 @media (min-width: 1240px) { [data-look="minimal"][data-skin="swiss"] .side { background: transparent; border-left: 0; } }
-/* phones: the sidebar is a glass tab bar floating above the bottom edge */
+/* phones: a glass tab bar floating above the bottom edge, the chosen tab a brighter capsule */
 @media (max-width: 720px) {
-  [data-look="minimal"][data-skin="swiss"] .sidebar { inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px; padding: 6px; border-radius: 30px; }
-  [data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 24px; }
+  [data-look="minimal"][data-skin="swiss"] .sidebar { inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px; padding: 5px; border-radius: 32px; }
+  [data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 26px; font-size: 11px; font-weight: 500; }
+  [data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] { color: var(--accent); }
 }
 
-/* ---------- sheets: thicker glass, since they sit over the page and carry forms ---------- */
+/* ---------- sheets, toasts, tips ---------- */
 [data-look="minimal"][data-skin="swiss"] dialog.sheet {
-  background: var(--sw-glass-sheet); border: 0; border-radius: var(--sw-r); box-shadow: var(--sw-glass-in), var(--shadow-float);
-  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  background: linear-gradient(170deg, var(--sw-tint), var(--sw-tint-2)), color-mix(in srgb, var(--bg) 55%, transparent);
+  border: 0; border-radius: 30px; box-shadow: var(--sw-rim), var(--shadow-float);
+  -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%);
 }
-[data-look="minimal"][data-skin="swiss"] dialog.sheet h2::before { content: none; }
-[data-look="minimal"][data-skin="swiss"] .toast { border-radius: 14px; background: var(--sw-sel); color: var(--sw-on-sel); border: 1px solid var(--sw-on-sel); font-weight: 500; }
-[data-look="minimal"][data-skin="swiss"] .toast .btn.plain { color: inherit; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; box-shadow: none; }
-[data-look="minimal"][data-skin="swiss"] .toast .btn.plain:hover:not(:disabled) { background: transparent; color: inherit; text-decoration-thickness: 2px; }
-[data-look="minimal"][data-skin="swiss"] .tt-build summary { color: var(--text); font-weight: 500; }
-[data-look="minimal"][data-skin="swiss"] .tip { border-radius: 0; background: var(--sw-ink); color: var(--bg); border: 0; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.02em; }
+[data-look="minimal"][data-skin="swiss"] .toast {
+  border-radius: 999px; border: 0; color: var(--text); font-weight: 500;
+  background: var(--sw-chip); box-shadow: var(--sw-rim), var(--shadow-float); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
+}
+[data-look="minimal"][data-skin="swiss"] .toast .btn.plain { color: var(--accent); font-weight: 600; box-shadow: none; }
+[data-look="minimal"][data-skin="swiss"] .tt-build summary { color: var(--text); font-weight: 600; }
+[data-look="minimal"][data-skin="swiss"] .tip { border-radius: 10px; background: color-mix(in srgb, var(--surface-raised) 88%, transparent); color: var(--text); border: 0; box-shadow: var(--shadow-float); font: 500 12px/1.3 var(--font-ui); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 
-/* ---------- buttons: square and ruled; they invert on hover ---------- */
-[data-look="minimal"][data-skin="swiss"] .btn { border-radius: 0; font-weight: 500; color: var(--text); background: transparent; box-shadow: inset 0 0 0 1px var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] .btn:hover:not(:disabled) { background: var(--sw-ink); color: var(--bg); }
-[data-look="minimal"][data-skin="swiss"] .btn.primary { background: var(--sw-sel); color: var(--sw-on-sel); box-shadow: inset 0 0 0 1px var(--sw-on-sel); }
-[data-look="minimal"][data-skin="swiss"] .btn.primary:hover:not(:disabled) { background: var(--sw-ink); color: var(--bg); box-shadow: none; }
-/* a main button that cannot be used yet is an empty ruled box, not a faded lime one */
-[data-look="minimal"][data-skin="swiss"] .btn.primary:disabled { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--sw-hair); }
+/* ---------- buttons: capsules; the main one is filled with the accent, the rest are glass ---------- */
+[data-look="minimal"][data-skin="swiss"] .btn { border-radius: 999px; font-weight: 600; color: var(--accent); background: var(--fill); box-shadow: none; }
+[data-look="minimal"][data-skin="swiss"] .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fill) 100%, rgba(120, 120, 128, 0.1)); color: var(--accent-hover); }
+[data-look="minimal"][data-skin="swiss"] .btn.primary { background: var(--sw-accent); color: var(--sw-accent-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px color-mix(in srgb, var(--sw-accent) 35%, transparent); }
+[data-look="minimal"][data-skin="swiss"] .btn.primary:hover:not(:disabled) { background: var(--sw-accent-text); color: var(--sw-accent-ink); }
+[data-look="minimal"][data-skin="swiss"] .btn.primary:disabled { background: var(--fill); color: var(--text-3); box-shadow: none; }
 [data-look="minimal"][data-skin="swiss"] :is(.btn.plain, .btn.danger) { box-shadow: none; background: transparent; }
-[data-look="minimal"][data-skin="swiss"] .btn.plain { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-[data-look="minimal"][data-skin="swiss"] .btn.plain:hover:not(:disabled) { background: transparent; color: var(--text); text-decoration-thickness: 2px; }
-[data-look="minimal"][data-skin="swiss"] .btn.danger { color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
-[data-look="minimal"][data-skin="swiss"] .btn.danger:hover:not(:disabled) { background: var(--danger); color: var(--bg); }
+[data-look="minimal"][data-skin="swiss"] .btn.plain { color: var(--accent); text-decoration: none; }
+[data-look="minimal"][data-skin="swiss"] .btn.plain:hover:not(:disabled) { background: var(--fill); color: var(--accent-hover); }
+[data-look="minimal"][data-skin="swiss"] .btn.danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+[data-look="minimal"][data-skin="swiss"] .btn.danger:hover:not(:disabled) { background: var(--danger); color: #FFFFFF; }
 /* a hold-to-confirm button keeps its colours while held, so the fill that shows the time left stays visible */
-[data-look="minimal"][data-skin="swiss"] .btn.danger[data-hold]:hover:not(:disabled) { background: transparent; color: var(--danger); }
+[data-look="minimal"][data-skin="swiss"] .btn.danger[data-hold]:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
 [data-look="minimal"][data-skin="swiss"] [data-hold]::before { background: color-mix(in srgb, var(--danger) 30%, transparent); }
 
-/* ---------- segmented controls, tabs, swatches: ruled cells; the chosen one is lime ---------- */
-/* each option is its own ruled cell; neighbours share a line, so a group that wraps reads as a table */
-[data-look="minimal"][data-skin="swiss"] .seg { background: transparent; padding: 0 1px 1px 0; gap: 0; border-radius: 0; box-shadow: none; justify-self: start; }
-[data-look="minimal"][data-skin="swiss"] .seg button { height: 34px; margin: 0 -1px -1px 0; padding: 0 14px; border-radius: 0; color: var(--text); font-weight: 400; box-shadow: inset 0 0 0 1px var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] .seg button:hover { background: var(--fill); }
-[data-look="minimal"][data-skin="swiss"] .seg button[aria-pressed="true"] { background: var(--sw-sel); color: var(--sw-on-sel); font-weight: 500; box-shadow: inset 0 0 0 1px var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] :is(.seg.sm, #habit-days) { gap: 0; }
+/* ---------- segmented controls, tabs, swatches: a grey track with a white thumb, as in iOS ---------- */
+[data-look="minimal"][data-skin="swiss"] .seg { background: var(--fill); padding: 2px; gap: 2px; border-radius: 11px; box-shadow: none; justify-self: start; }
+[data-look="minimal"][data-skin="swiss"] .seg button { height: 30px; margin: 0; padding: 0 14px; border-radius: 9px; color: var(--text); font-weight: 500; box-shadow: none; background: transparent; }
+[data-look="minimal"][data-skin="swiss"] .seg button:hover { background: color-mix(in srgb, var(--sw-thumb) 35%, transparent); }
+[data-look="minimal"][data-skin="swiss"] .seg button[aria-pressed="true"] { background: var(--sw-thumb); color: var(--text); font-weight: 600; box-shadow: var(--sw-thumb-shadow); }
 /* the side panel is narrow: share its width out evenly so four options stay on one line */
 [data-look="minimal"][data-skin="swiss"] .side .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
 [data-look="minimal"][data-skin="swiss"] .side .seg button { padding: 0 6px; }
-[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch, .act) { border-radius: 0; background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--sw-hair); font-weight: 500; }
-[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch, .act):hover { box-shadow: inset 0 0 0 1px var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch)[aria-pressed="true"] { background: var(--sw-sel); color: var(--sw-on-sel); box-shadow: inset 0 0 0 1px var(--sw-on-sel); }
+[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch, .act) { border-radius: 999px; background: var(--fill); color: var(--text); box-shadow: none; font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch, .act):hover { background: color-mix(in srgb, var(--fill) 100%, rgba(120, 120, 128, 0.12)); }
+[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch)[aria-pressed="true"] { background: var(--sw-accent); color: var(--sw-accent-ink); }
 
-/* ---------- fields: a ruled line to write on ---------- */
-[data-look="minimal"][data-skin="swiss"] :is(select, input[type="text"], input[type="number"], input[type="date"]) { background-color: transparent; border-radius: 0; padding-left: 0; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--sw-ink) 42%, transparent); }
-[data-look="minimal"][data-skin="swiss"] select { background-color: transparent !important; }
+/* ---------- fields: filled rounded boxes ---------- */
+[data-look="minimal"][data-skin="swiss"] :is(select, input[type="text"], input[type="number"], input[type="date"]) { background-color: var(--sw-field); border-radius: 10px; padding-left: 12px; box-shadow: none; border: 0; }
+[data-look="minimal"][data-skin="swiss"] select { background-color: var(--sw-field) !important; }
 [data-look="minimal"][data-skin="swiss"] select option { background: var(--surface-raised); color: var(--text); }
-[data-look="minimal"][data-skin="swiss"] :is(select, input):hover { box-shadow: inset 0 -1px 0 var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] :is(select, input):focus { outline: 0; box-shadow: inset 0 -2px 0 var(--sw-hot); }
+[data-look="minimal"][data-skin="swiss"] :is(select, input):focus { outline: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--sw-accent) 45%, transparent); }
+[data-look="minimal"][data-skin="swiss"] input[type="range"] { accent-color: var(--sw-accent); }
 
-/* ---------- the timer: the biggest pane of glass, giant numerals, glass controls ---------- */
+/* ---------- the timer: the biggest pane, large light numerals, clear glass controls ---------- */
 /* Its glass is a layer under its contents rather than the panel itself: glass on glass only sees what lies behind it
    inside the outer pane, so this way the controls still see (and bend) the gradient through it. */
-[data-look="minimal"][data-skin="swiss"] .timer { padding: 28px 32px 32px; gap: var(--s-5); isolation: isolate; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; --sw-done: calc(1 - var(--frac, 1)); }
+[data-look="minimal"][data-skin="swiss"] .timer { padding: 26px 30px 30px; gap: var(--s-5); isolation: isolate; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; --sw-done: calc(1 - var(--frac, 1)); }
 [data-look="minimal"][data-skin="swiss"] .timer:has(#mode-stopwatch[aria-pressed="true"]) { --sw-done: var(--frac, 0); }
 [data-look="minimal"][data-skin="swiss"] .timer::before {
   display: block; content: ""; position: absolute; inset: 0; width: auto; height: auto; z-index: -1; border-radius: inherit; transition: none;
-  background: radial-gradient(420px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), var(--sw-glass);
-  -webkit-backdrop-filter: var(--sw-glass-fx); backdrop-filter: var(--lg,) var(--sw-glass-fx);
+  background: radial-gradient(480px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), linear-gradient(170deg, var(--sw-tint), var(--sw-tint-2));
+  -webkit-backdrop-filter: var(--sw-fx); backdrop-filter: var(--lg,) var(--sw-fx);
 }
 [data-look="minimal"][data-skin="swiss"] .ring-center { container-type: inline-size; gap: 0; }
 /* as big as the panel allows: mm:ss fills it, h:mm:ss and hh:mm:ss step down so they still fit */
-[data-look="minimal"][data-skin="swiss"] .clock { font: 300 min(216px, 40cqw)/0.82 var(--font-display); letter-spacing: -0.045em; margin: 8px 0 0 -0.06em; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
-/* Geist's colon sits low for clock figures (the feature that lifts it is not served), so it is lifted by hand */
-[data-look="minimal"][data-skin="swiss"] .clock .colon { position: relative; top: -0.09em; }
-[data-look="minimal"][data-skin="swiss"] .clock[data-len="7"] { font-size: min(176px, 30cqw); }
-[data-look="minimal"][data-skin="swiss"] .clock[data-len="8"] { font-size: min(160px, 26cqw); }
-/* a ruled line under the numerals fills with ink as the session runs */
+[data-look="minimal"][data-skin="swiss"] .clock { font: 200 min(200px, 36cqw)/0.9 var(--font-display); letter-spacing: -0.035em; margin: 6px 0 0 -0.04em; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+[data-look="minimal"][data-skin="swiss"] .clock[data-len="7"] { font-size: min(164px, 28cqw); }
+[data-look="minimal"][data-skin="swiss"] .clock[data-len="8"] { font-size: min(148px, 25cqw); }
+/* a rounded progress line under the numerals */
 [data-look="minimal"][data-skin="swiss"] .ring-center::after {
-  content: ""; order: 1; align-self: stretch; height: 4px; margin: 20px 0 12px;
-  background: linear-gradient(var(--sw-ink), var(--sw-ink)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, var(--sw-hair);
+  content: ""; order: 1; align-self: stretch; height: 6px; margin: 18px 0 12px; border-radius: 999px;
+  background: linear-gradient(var(--sw-accent), var(--sw-accent)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, var(--sw-track);
 }
-[data-look="minimal"][data-skin="swiss"] .phase-label { font: 500 12px/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); }
-[data-look="minimal"][data-skin="swiss"] :is(.dots i, .sdot) { border-radius: 0; }
-[data-look="minimal"][data-skin="swiss"] .dots { margin-top: 10px; }
-[data-look="minimal"][data-skin="swiss"] .dots i { width: 8px; height: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] .dots i.on { background: var(--sw-ink); }
+[data-look="minimal"][data-skin="swiss"] .phase-label { font: 600 15px/1.3 var(--font-ui); text-transform: none; letter-spacing: -0.01em; color: var(--text-2); }
+[data-look="minimal"][data-skin="swiss"] .dots { margin-top: 10px; gap: 6px; }
+[data-look="minimal"][data-skin="swiss"] .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sw-track); box-shadow: none; }
+[data-look="minimal"][data-skin="swiss"] .dots i.on { background: var(--sw-accent); }
 [data-look="minimal"][data-skin="swiss"] .timer .note { color: var(--text-2); }
 
-/* the controls are lenses: a pale tint, a bright rim lit from the top left, and, where the browser can, refraction
-   with colour fringes */
+/* the controls are clear Liquid Glass: almost no tint, a crisp rim, refraction with colour fringes where the browser can */
 [data-look="minimal"][data-skin="swiss"] .timer :is(.seg, #b-start, #b-save) {
-  position: relative; border-radius: 999px; color: var(--sw-lens-ink); background: var(--sw-lens);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(255, 255, 255, 0.2), 0 10px 28px rgba(10, 10, 10, 0.14);
-  -webkit-backdrop-filter: blur(6px) saturate(170%) brightness(1.05); backdrop-filter: blur(6px) saturate(170%) brightness(1.05);
+  position: relative; border-radius: 999px; color: var(--text); background: var(--sw-clear);
+  box-shadow: var(--sw-rim), 0 6px 22px rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(8px) saturate(180%) brightness(1.05); backdrop-filter: var(--lg,) var(--sw-clear-fx);
 }
-[data-lens][data-look="minimal"][data-skin="swiss"] .timer :is(.seg, #b-start, #b-save) { backdrop-filter: url(#lens) blur(1px) saturate(170%) brightness(1.06); }
-[data-look="minimal"][data-skin="swiss"] .timer :is(.seg, #b-start, #b-save)::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.16) 38%, rgba(255, 255, 255, 0.05) 62%, rgba(255, 255, 255, 0.7));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-/* the mode switch: a glass track with a brighter lens on the chosen mode */
 [data-look="minimal"][data-skin="swiss"] .timer .seg { padding: 4px; gap: 2px; }
-[data-look="minimal"][data-skin="swiss"] .timer .seg button { height: 36px; margin: 0; padding: 0 18px; border-radius: 999px; color: var(--sw-lens-ink); box-shadow: none; }
-[data-look="minimal"][data-skin="swiss"] .timer .seg button:hover { background: rgba(255, 255, 255, 0.22); }
-[data-look="minimal"][data-skin="swiss"] .timer .seg button[aria-pressed="true"] { background: var(--sw-lens-on); color: #000000; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 10px rgba(10, 10, 10, 0.12); }
-/* Start: a solid lens (dark on light glass, white on dark glass). While a session runs (Pause) it turns pale and
-   fills with lime as the time passes */
+[data-look="minimal"][data-skin="swiss"] .timer .seg button { height: 36px; padding: 0 18px; border-radius: 999px; }
+[data-look="minimal"][data-skin="swiss"] .timer .seg button:hover { background: color-mix(in srgb, var(--sw-thumb) 30%, transparent); }
+[data-look="minimal"][data-skin="swiss"] .timer .seg button[aria-pressed="true"] { background: var(--sw-thumb); box-shadow: var(--sw-thumb-shadow); }
+/* Start: a tinted glass capsule in the accent that leans toward the pointer. While a session runs (Pause) it turns
+   clear and fills with the progress colour as the time passes */
 [data-look="minimal"][data-skin="swiss"] .timer .controls { gap: var(--s-3); align-items: center; }
-[data-look="minimal"][data-skin="swiss"] .timer :is(#b-start, #b-save) { height: 52px; padding: 0 28px; font-size: 16px; font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] .timer :is(#b-start, #b-save) { height: 52px; padding: 0 30px; font-size: 17px; font-weight: 600; }
 [data-look="minimal"][data-skin="swiss"] .timer #b-start,
 [data-look="minimal"][data-skin="swiss"] .timer #b-start:hover:not(:disabled) {
-  color: var(--sw-go-ink); translate: var(--mag-x, 0) var(--mag-y, 0); background: var(--sw-go);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 12px 30px rgba(10, 10, 10, 0.24);
+  color: #FFFFFF; translate: var(--mag-x, 0) var(--mag-y, 0);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sw-accent) 82%, white), var(--sw-accent));
+  box-shadow: inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.9), inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.45), inset 0 0 0 0.5px rgba(255, 255, 255, 0.3), 0 10px 28px color-mix(in srgb, var(--sw-accent) 45%, transparent);
 }
-[data-look="minimal"][data-skin="swiss"] .timer #b-start:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 16px 36px rgba(10, 10, 10, 0.3); }
 [data-look="minimal"][data-skin="swiss"] .timer[data-run="1"] #b-start,
 [data-look="minimal"][data-skin="swiss"] .timer[data-run="1"] #b-start:hover:not(:disabled) {
-  color: var(--sw-on-sel);
-  background: linear-gradient(var(--sw-sel), var(--sw-sel)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.52));
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 30px rgba(10, 10, 10, 0.16);
+  color: var(--sw-on-prog);
+  background: linear-gradient(var(--sw-prog), var(--sw-prog)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, rgba(255, 255, 255, 0.55);
+  box-shadow: var(--sw-rim), 0 10px 28px rgba(0, 0, 0, 0.14);
 }
-[data-look="minimal"][data-skin="swiss"] .timer #b-save:hover:not(:disabled) { color: #000000; background: var(--sw-lens-on); }
-[data-look="minimal"][data-skin="swiss"] .timer .btn.plain { color: var(--text); }
-[data-look="minimal"][data-skin="swiss"] .timer .presets .btn { height: 34px; padding: 0 12px; }
-[data-look="minimal"][data-skin="swiss"] .now-time { font-size: 40px; line-height: 0.95; }
+[data-look="minimal"][data-skin="swiss"] .timer #b-save { color: var(--text); }
+[data-look="minimal"][data-skin="swiss"] .timer #b-save:hover:not(:disabled) { background: color-mix(in srgb, var(--sw-thumb) 45%, transparent); color: var(--text); }
+[data-look="minimal"][data-skin="swiss"] .timer #b-save:disabled { color: var(--text-3); }
+[data-look="minimal"][data-skin="swiss"] .timer .btn.plain { color: var(--accent); }
+[data-look="minimal"][data-skin="swiss"] .timer .presets .btn { height: 32px; padding: 0 12px; }
+[data-look="minimal"][data-skin="swiss"] .now-time { font-size: 30px; line-height: 1; }
 
-/* ---------- data: ink, one hot mark for today ---------- */
-[data-look="minimal"][data-skin="swiss"] .bar { height: 4px; border-radius: 0; background: var(--sw-hair); }
-[data-look="minimal"][data-skin="swiss"] .bar i { border-radius: 0; background: var(--sw-hot); }
-[data-look="minimal"][data-skin="swiss"] .rowbar .bar i { background: var(--c, var(--sw-ink)); }
-[data-look="minimal"][data-skin="swiss"] .bar-fill { border-radius: 0; background: color-mix(in srgb, var(--sw-ink) 24%, transparent); }
-[data-look="minimal"][data-skin="swiss"] :is(.bar-col[aria-pressed="true"], .bar-col.today) .bar-fill { background: var(--sw-hot); }
-[data-look="minimal"][data-skin="swiss"] .pix { height: 4px; border-radius: 0; background: var(--sw-hair); }
-[data-look="minimal"][data-skin="swiss"] .pix i { height: 4px; }
-[data-look="minimal"][data-skin="swiss"] .pix i.on { background: var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] .wtile { border-radius: 0; background: color-mix(in srgb, var(--sw-ink) 6%, transparent); }
-[data-look="minimal"][data-skin="swiss"] .wtile.l1 { background: color-mix(in srgb, var(--sw-hot) 24%, var(--bg)); }
-[data-look="minimal"][data-skin="swiss"] .wtile.l2 { background: color-mix(in srgb, var(--sw-hot) 48%, var(--bg)); }
-[data-look="minimal"][data-skin="swiss"] .wtile.l3 { background: color-mix(in srgb, var(--sw-hot) 74%, var(--bg)); }
-[data-look="minimal"][data-skin="swiss"] .wtile.l4 { background: var(--sw-hot); }
-[data-look="minimal"][data-skin="swiss"] .wtile.today { outline: 2px solid var(--sw-ink); outline-offset: 1px; }
-[data-look="minimal"][data-skin="swiss"] .wtile.future { background: transparent; box-shadow: inset 0 0 0 1px var(--sw-hair); }
-[data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn i) { border-radius: 0; }
-[data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"] { width: 20px; height: 20px; border: 1px solid var(--sw-ink); background: linear-gradient(var(--sw-sel), var(--sw-sel)) bottom / 100% 0% no-repeat; }
-[data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"]:checked { border-color: var(--sw-ink); background: linear-gradient(var(--sw-sel), var(--sw-sel)) bottom / 100% 100% no-repeat; }
-[data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"]:checked::after { border-color: var(--sw-on-sel); }
-[data-look="minimal"][data-skin="swiss"] .dot-btn i { border-color: var(--sw-ink); }
-[data-look="minimal"][data-skin="swiss"] .dot-btn[aria-pressed="true"] i { background: var(--sw-sel); border-color: var(--sw-ink); }
-/* timetable slots: square tags framed in their subject's colour */
-[data-look="minimal"][data-skin="swiss"] :is(.tt-slot, .tt-chip) { border: 1px solid var(--c); border-radius: 0; background: color-mix(in srgb, var(--c) 16%, var(--bg)); }
-@media (max-width: 720px) { [data-look="minimal"][data-skin="swiss"] :is(.tt-axis, .tt-head > span:first-child) { background: var(--bg); } }
+/* ---------- data: rounded, the accent for today ---------- */
+[data-look="minimal"][data-skin="swiss"] .bar { height: 6px; border-radius: 999px; background: var(--sw-track); }
+[data-look="minimal"][data-skin="swiss"] .bar i { border-radius: 999px; background: var(--sw-accent); }
+[data-look="minimal"][data-skin="swiss"] .rowbar .bar i { background: var(--c, var(--sw-accent)); }
+[data-look="minimal"][data-skin="swiss"] .bar-fill { border-radius: 6px; background: color-mix(in srgb, var(--text) 22%, transparent); }
+[data-look="minimal"][data-skin="swiss"] :is(.bar-col[aria-pressed="true"], .bar-col.today) .bar-fill { background: var(--sw-accent); }
+[data-look="minimal"][data-skin="swiss"] .pix { height: 6px; border-radius: 999px; background: var(--sw-track); overflow: hidden; }
+[data-look="minimal"][data-skin="swiss"] .pix i { height: 6px; }
+[data-look="minimal"][data-skin="swiss"] .pix i.on { background: var(--sw-accent); }
+[data-look="minimal"][data-skin="swiss"] .pix.done i.on { background: var(--success); }
+[data-look="minimal"][data-skin="swiss"] .wtile { border-radius: 6px; background: color-mix(in srgb, var(--text) 9%, var(--sw-paper)); }
+[data-look="minimal"][data-skin="swiss"] .wtile.l1 { background: color-mix(in srgb, var(--sw-accent) 28%, var(--sw-paper)); }
+[data-look="minimal"][data-skin="swiss"] .wtile.l2 { background: color-mix(in srgb, var(--sw-accent) 52%, var(--sw-paper)); }
+[data-look="minimal"][data-skin="swiss"] .wtile.l3 { background: color-mix(in srgb, var(--sw-accent) 76%, var(--sw-paper)); }
+[data-look="minimal"][data-skin="swiss"] .wtile.l4 { background: var(--sw-accent); }
+[data-look="minimal"][data-skin="swiss"] .wtile.today { outline: 2px solid var(--text); outline-offset: 1px; }
+[data-look="minimal"][data-skin="swiss"] .wtile.future { background: transparent; box-shadow: inset 0 0 0 1px var(--separator); }
+/* tick boxes are iOS circles */
+[data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"] { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent); background: transparent; }
+[data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"]:checked { border-color: var(--sw-accent); background: var(--sw-accent); }
+[data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"]:checked::after { border-color: #FFFFFF; }
+[data-look="minimal"][data-skin="swiss"] .dot-btn i { border-radius: 50%; border-color: color-mix(in srgb, var(--text) 40%, transparent); }
+[data-look="minimal"][data-skin="swiss"] .dot-btn[aria-pressed="true"] i { background: var(--sw-accent); border-color: var(--sw-accent); }
+/* timetable slots: rounded tags in their subject's colour */
+[data-look="minimal"][data-skin="swiss"] :is(.tt-slot, .tt-chip) { border: 0; border-left: 3px solid var(--c); border-radius: 8px; background: color-mix(in srgb, var(--c) 22%, var(--sw-field)); }
+@media (max-width: 720px) { [data-look="minimal"][data-skin="swiss"] :is(.tt-axis, .tt-head > span:first-child) { background: var(--surface-raised); } }
 
-/* ---------- touch: chosen things squash as you press them and spring back; a tick fills from the bottom ---------- */
+/* ---------- touch: chosen things squash a little and spring back; the light follows the pointer ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar) { transition: --px 1.4s cubic-bezier(0.23, 1, 0.32, 1), --py 1.4s cubic-bezier(0.23, 1, 0.32, 1); }
+  [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar) { transition: --px 1.2s cubic-bezier(0.23, 1, 0.32, 1), --py 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
   [data-look="minimal"][data-skin="swiss"] .ring-center::after { transition: background-size 1s linear; }
-  [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button) { transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1), background-color 150ms, color 150ms; }
-  [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button):active { transform: scale(0.94, 0.88); transition-duration: 90ms; }
-  [data-look="minimal"][data-skin="swiss"] .task input[type="checkbox"] { transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1), background-size 260ms cubic-bezier(0.23, 1, 0.32, 1); }
-  [data-look="minimal"][data-skin="swiss"] :is(.btn, .nav-item) { transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms, color 150ms; }
-  [data-look="minimal"][data-skin="swiss"] .btn:active:not(:disabled) { transform: scale(0.97); }
-  [data-look="minimal"][data-skin="swiss"] .timer #b-start { transition: translate 240ms cubic-bezier(0.23, 1, 0.32, 1), transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-size 1s linear, color 200ms; }
+  [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button) { transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 180ms, color 180ms; }
+  [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button):active { transform: scale(0.95, 0.9); transition-duration: 90ms; }
+  [data-look="minimal"][data-skin="swiss"] :is(.btn, .nav-item) { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms, color 180ms; }
+  [data-look="minimal"][data-skin="swiss"] .btn:active:not(:disabled) { transform: scale(0.96); }
+  [data-look="minimal"][data-skin="swiss"] .timer #b-start { transition: translate 260ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-size 1s linear, color 200ms; }
 }
 
 /* ---------- phones ---------- */
 @media (max-width: 720px) {
-  [data-look="minimal"][data-skin="swiss"] h1 { font-size: 56px; }
-  [data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-6); }
+  [data-look="minimal"][data-skin="swiss"] h1 { font-size: 34px; }
+  [data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-5); }
   [data-look="minimal"][data-skin="swiss"] .timer { padding: 18px 18px 22px; }
   [data-look="minimal"][data-skin="swiss"] .timer .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
   [data-look="minimal"][data-skin="swiss"] .timer .seg button { padding: 0 6px; }
@@ -349,18 +364,19 @@
   [data-look="minimal"][data-skin="swiss"] .timer :is(#b-start, #b-save) { padding: 0 12px; }
   [data-look="minimal"][data-skin="swiss"] .timer .controls .btn.plain { grid-column: 1 / -1; justify-self: start; }
   [data-look="minimal"][data-skin="swiss"] .seg button { padding: 0 10px; }
-  [data-look="minimal"][data-skin="swiss"] dialog.sheet { border-radius: var(--sw-r) var(--sw-r) 0 0; }
+  [data-look="minimal"][data-skin="swiss"] dialog.sheet { border-radius: 30px 30px 0 0; }
   [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
   [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days) button { padding: 0 2px; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-look="minimal"][data-skin="swiss"] :is(.sidebar, .block:not(.timer), .timer::before, dialog.sheet) { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  [data-look="minimal"][data-skin="swiss"] .timer :is(.seg, #b-save) { background: var(--surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  [data-look="minimal"][data-skin="swiss"] .timer #b-start { background: var(--sw-ink); color: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-look="minimal"][data-skin="swiss"] :is(.sidebar, .block:not(.timer), .timer::before, dialog.sheet, .toast) { background: var(--surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-look="minimal"][data-skin="swiss"] :is(.main, .side) h2:not(.block h2, dialog h2) { background: var(--surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-look="minimal"][data-skin="swiss"] .timer :is(.seg, #b-save) { background: var(--fill); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-look="minimal"][data-skin="swiss"] .timer #b-start { background: var(--sw-accent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* short screens (a phone on its side): size the timer and title by the height too, so the controls stay in view */
+/* short screens (a phone on its side): size the timer by the height too, so the controls stay in view */
 @media (max-height: 560px) {
-  [data-look="minimal"][data-skin="swiss"] .clock { font-size: min(216px, 40cqw, 26vh); }
-  [data-look="minimal"][data-skin="swiss"] h1 { font-size: min(clamp(56px, 7.2vw, 112px), 13vh); }
+  [data-look="minimal"][data-skin="swiss"] .clock { font-size: min(200px, 36cqw, 26vh); }
+  [data-look="minimal"][data-skin="swiss"] h1 { font-size: 30px; }
 }

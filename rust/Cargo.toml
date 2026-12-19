@@ -22,7 +22,7 @@ features = [
   "HtmlInputElement", "HtmlSelectElement", "HtmlTextAreaElement", "HtmlButtonElement", "HtmlDialogElement",
   "HtmlFormElement", "HtmlOptionElement", "HtmlCanvasElement", "HtmlAnchorElement", "HtmlAudioElement", "HtmlMediaElement",
   "HtmlCollection", "HtmlOptionsCollection", "HtmlDetailsElement", "HtmlLabelElement",
-  "CanvasRenderingContext2d", "TextMetrics", "DomRect", "DomTokenList", "CssStyleDeclaration",
+  "CanvasRenderingContext2d", "ImageData", "TextMetrics", "DomRect", "DomTokenList", "CssStyleDeclaration",
   "Storage", "Location", "History", "UrlSearchParams", "Url", "Blob", "BlobPropertyBag", "File", "FileList", "FileReader",
   "MediaQueryList", "MediaQueryListEvent", "Performance", "ScrollIntoViewOptions", "ScrollBehavior", "ScrollLogicalPosition",
   "AudioContext", "BaseAudioContext", "AudioContextState", "OscillatorNode", "OscillatorType", "GainNode", "AudioParam",

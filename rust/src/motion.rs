@@ -230,30 +230,92 @@ thread_local! {
     static LENS_SEEN: WeakSet = WeakSet::new();
     static LENS_RO: RefCell<Option<ResizeObserver>> = const { RefCell::new(None) };
 }
-fn lens_map(w: f64, h: f64, r: f64, b: f64) -> String {
-    format!(concat!(
-        "<svg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}'><defs>",
-        "<linearGradient id='r' x2='1'><stop stop-color='#000'/><stop offset='1' stop-color='#f00'/></linearGradient>",
-        "<linearGradient id='g' x2='0' y2='1'><stop stop-color='#000'/><stop offset='1' stop-color='#0f0'/></linearGradient>",
-        "<filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='{sd}'/></filter></defs>",
-        "<rect width='{w}' height='{h}' fill='url(#r)'/><rect width='{w}' height='{h}' fill='url(#g)' style='mix-blend-mode:screen'/>",
-        "<rect x='{b}' y='{b}' width='{iw}' height='{ih}' rx='{rx}' fill='#808000' filter='url(#b)'/></svg>"),
-        w = w, h = h, sd = b / 2.0, b = b, iw = w - 2.0 * b, ih = h - 2.0 * b, rx = (r - b / 2.0).max(0.0))
+/// Liquid Glass refraction. Each pane is a slab of glass whose edge is a convex squircle bevel b px wide; light
+/// passing through the bevel bends (Snell's law, glass n = 1.5), so the gradient behind the rim is pulled inward
+/// and the flat middle shows it straight. The map is drawn once per size: red and green carry the sideways and
+/// up-down shift (128 = none), and feDisplacementMap applies it to the backdrop. Controls also split the colours
+/// a little at the rim, the way thick glass does.
+const N: usize = 96;
+fn bevel_profile() -> Vec<f64> {
+    let f = |x: f64| (1.0 - (1.0 - x.clamp(0.0, 1.0)).powi(4)).powf(0.25);   // squircle height, 0 at the edge, 1 inside
+    let n = 1.5;
+    let mut out: Vec<f64> = (0..N).map(|i| {
+        let x = i as f64 / (N - 1) as f64;
+        let e = 1e-3;
+        let slope = (f(x + e) - f((x - e).max(0.0))) / (x + e - (x - e).max(0.0));
+        let th = slope.atan();
+        let tr = (th.sin() / n).asin();
+        (th - tr).tan() * (1.0 - f(x) * 0.35)   // thicker glass inside bends a little less light out of the way
+    }).collect();
+    let max = out.iter().cloned().fold(0.0, f64::max).max(1e-6);
+    for v in out.iter_mut() { *v /= max; }
+    out
 }
-fn lens_make(id: &str, w: f64, h: f64, r: f64) {
+fn lens_png(w: f64, h: f64, r: f64, b: f64) -> String {
+    let k = (360.0 / w.max(h)).clamp(0.25, 1.0);   // big panes get a smaller map; the filter stretches it back
+    let (mw, mh) = ((w * k).round().max(2.0) as u32, (h * k).round().max(2.0) as u32);
+    let (bw, rr) = ((b * k).max(1.0), (r * k).min(mw.min(mh) as f64 / 2.0));
+    let prof = bevel_profile();
+    let (cx, cy, hx, hy) = (mw as f64 / 2.0, mh as f64 / 2.0, mw as f64 / 2.0, mh as f64 / 2.0);
+    let mut px = vec![0u8; (mw * mh * 4) as usize];
+    for y in 0..mh {
+        for x in 0..mw {
+            let (p_x, p_y) = (x as f64 + 0.5 - cx, y as f64 + 0.5 - cy);
+            let (qx, qy) = (p_x.abs() - (hx - rr), p_y.abs() - (hy - rr));
+            let outside = (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt();
+            let sdf = outside + qx.max(qy).min(0.0) - rr;   // < 0 inside the rounded rectangle
+            let depth = -sdf;
+            let (mut dx, mut dy) = (0.0, 0.0);
+            if depth > 0.0 && depth < bw {
+                let (nx, ny) = if qx > 0.0 && qy > 0.0 { (qx / outside.max(1e-6), qy / outside.max(1e-6)) } else if qx > qy { (1.0, 0.0) } else { (0.0, 1.0) };
+                let (nx, ny) = (nx * p_x.signum(), ny * p_y.signum());
+                let i = ((depth / bw) * (N - 1) as f64).round() as usize;
+                let m = prof[i.min(N - 1)];
+                dx = -nx * m; dy = -ny * m;   // sample from further in: the rim magnifies what lies behind it
+            }
+            let o = ((y * mw + x) * 4) as usize;
+            px[o] = (128.0 + dx * 127.0).round() as u8;
+            px[o + 1] = (128.0 + dy * 127.0).round() as u8;
+            px[o + 2] = 128; px[o + 3] = 255;
+        }
+    }
+    let Ok(cv) = doc().create_element("canvas") else { return String::new() };
+    let cv: web_sys::HtmlCanvasElement = cv.unchecked_into();
+    cv.set_width(mw); cv.set_height(mh);
+    let Some(c) = cv.get_context("2d").ok().flatten() else { return String::new() };
+    let c: web_sys::CanvasRenderingContext2d = c.unchecked_into();
+    if let Ok(img) = web_sys::ImageData::new_with_u8_clamped_array_and_sh(wasm_bindgen::Clamped(&px), mw, mh) { let _ = c.put_image_data(&img, 0.0, 0.0); }
+    cv.to_data_url().unwrap_or_default()
+}
+fn lens_make(id: &str, w: f64, h: f64, r: f64, fringe: bool) {
     let Some(home) = opt_id("lens") else { return };
-    let b = (w.min(h) / 6.0).clamp(8.0, 20.0).round();
+    let b = if fringe { (w.min(h) * 0.42).clamp(10.0, 24.0) } else { (w.min(h) / 7.0).clamp(14.0, 30.0) }.round();
+    let href = lens_png(w, h, r, b);
+    if href.is_empty() { return; }
     let mk = |t: &str| doc().create_element_ns(Some(NS), t).unwrap();
-    let (f, img, d) = (mk("filter"), mk("feImage"), mk("feDisplacementMap"));
-    f.set_id(id);
     let set = |e: &Element, list: &[(&str, &str)]| for (k, v) in list { let _ = e.set_attribute(k, v); };
+    let f = mk("filter");
+    f.set_id(id);
     set(&f, &[("x", "0"), ("y", "0"), ("width", "100%"), ("height", "100%"), ("color-interpolation-filters", "sRGB")]);
-    let href = format!("data:image/svg+xml,{}", String::from(js_sys::encode_uri_component(&lens_map(w, h, r, b))));
+    let img = mk("feImage");
     set(&img, &[("x", "0"), ("y", "0"), ("width", "100%"), ("height", "100%"), ("preserveAspectRatio", "none"), ("result", "map"), ("href", &href)]);
-    set(&d, &[("in", "SourceGraphic"), ("in2", "map"), ("scale", &(-3.0 * b).to_string()), ("xChannelSelector", "R"), ("yChannelSelector", "G")]);
-    let _ = f.append_child(&img); let _ = f.append_child(&d);
+    let _ = f.append_child(&img);
+    let scale = b * if fringe { 0.55 } else { 0.9 };
+    let disp = |s: f64, res: &str| { let d = mk("feDisplacementMap"); set(&d, &[("in", "SourceGraphic"), ("in2", "map"), ("scale", &format!("{s:.1}")), ("xChannelSelector", "R"), ("yChannelSelector", "G"), ("result", res)]); d };
+    if fringe {
+        for (s, res, m) in [(scale * 0.92, "dr", "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"), (scale, "dg", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"), (scale * 1.08, "db", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0")] {
+            let _ = f.append_child(&disp(s, res));
+            let cm = mk("feColorMatrix"); set(&cm, &[("in", res), ("values", m), ("result", &format!("c{res}"))]); let _ = f.append_child(&cm);
+        }
+        let b1 = mk("feBlend"); set(&b1, &[("in", "cdr"), ("in2", "cdg"), ("mode", "screen"), ("result", "rg")]); let _ = f.append_child(&b1);
+        let b2 = mk("feBlend"); set(&b2, &[("in", "rg"), ("in2", "cdb"), ("mode", "screen")]); let _ = f.append_child(&b2);
+    } else {
+        let _ = f.append_child(&disp(scale, "d"));
+    }
     if let Some(p) = home.parent_node() { let _ = p.append_child(&f); }
 }
+/// The small controls that get colour fringes at the rim.
+const FRINGED: &str = ".timer .seg, .timer #b-start, .timer #b-save";
 fn lens_fit(e: &Element, w: f64, h: f64) {
     let old = LENS_OF.with(|m| m.get(e)).as_string().unwrap_or_default();
     let mut id = String::new();
@@ -262,8 +324,9 @@ fn lens_fit(e: &Element, w: f64, h: f64) {
         let r = win().get_computed_style(e).ok().flatten()
             .and_then(|c| c.get_property_value("border-top-left-radius").ok())
             .and_then(|v| v.trim_end_matches("px").parse::<f64>().ok()).unwrap_or(0.0).round();
-        id = format!("lg-{w}-{h}-{r}");
-        if id != old && !LENS_USE.with(|u| u.borrow().contains_key(&id)) { lens_make(&id, w, h, r); }
+        let fringe = e.matches(FRINGED).unwrap_or(false);
+        id = format!("{}-{w}-{h}-{r}", if fringe { "lf" } else { "lg" });
+        if id != old && !LENS_USE.with(|u| u.borrow().contains_key(&id)) { lens_make(&id, w, h, r, fringe); }
     }
     if id == old { return; }
     if !id.is_empty() {
@@ -290,7 +353,7 @@ fn lens_scan(again: bool) {
         let Some(ro) = ro.as_ref() else { return };
         let o = ResizeObserverOptions::new();
         o.set_box(ResizeObserverBoxOptions::BorderBox);
-        for e in query_all_doc(".block, .sidebar") {
+        for e in query_all_doc(&format!(".block, .sidebar, {FRINGED}")) {
             if LENS_SEEN.with(|s| s.has(&e)) && !again { continue; }
             LENS_SEEN.with(|s| s.add(&e));
             ro.unobserve(&e);
