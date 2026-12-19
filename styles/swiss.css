@@ -26,8 +26,6 @@
   --sw-prog: #CFF367; --sw-on-prog: #04321E;
   --sw-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --sw-r: 26px;
-  /* film grain for the ground: light and dark specks, clear in between, so it adds texture without greying the colour */
-  --sw-film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.95 0 0 0 -0.47'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 200px 200px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.85 0 0 0 0.39'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 200px 200px;
 }
 [data-skin="swiss"][data-palette="sakura"] {
   --sw-ground:
@@ -162,7 +160,8 @@
 }
 [data-look="minimal"][data-skin="swiss"] body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--sw-film);
+  /* film grain: random noise from boot.js, laid over the gradient like ISO 200-400 film */
+  background: var(--sw-grain-img, none) 0 0 / 300px 300px; mix-blend-mode: overlay; opacity: 0.09;
 }
 /* text on glass */
 [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar, dialog.sheet) {
