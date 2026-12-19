@@ -34,11 +34,16 @@
     linear-gradient(180deg, #FFD6EA 0%, #FFA6CF 14%, #FF5FA8 28%, #D61A72 40%, #6E0A3C 50%, #8E0F4E 60%, #E0247F 74%, #FF4D9E 88%, #FF7AB8 100%);
   --sw-accent: #C2185B; --sw-accent-text: #A3104B; --sw-prog: #FFD6EA; --sw-on-prog: #5A0B33;
 }
+/* Mint: an aurora, from lime light through emerald into a deep teal band, lifting to turquoise and aqua. */
 [data-skin="swiss"][data-palette="mint"] {
   --sw-ground:
-    radial-gradient(70% 38% at 18% 6%, rgba(220, 255, 170, 0.85), transparent 70%),
-    linear-gradient(180deg, #DDFBA0 0%, #9FF0B8 13%, #2ED6A0 26%, #0E8E6E 38%, #053F35 48%, #075A48 58%, #0FA57C 72%, #2ED6A0 86%, #8CF5C8 100%);
-  --sw-accent: #087A5B; --sw-accent-text: #066349; --sw-prog: #DDFBA0; --sw-on-prog: #053F35;
+    radial-gradient(28vmax 20vmax at 26% 16%, rgba(230, 255, 110, 0.75), transparent 70%),
+    radial-gradient(26vmax 20vmax at 82% 30%, rgba(40, 240, 170, 0.6), transparent 70%),
+    radial-gradient(30vmax 20vmax at 64% 64%, rgba(20, 220, 210, 0.55), transparent 70%),
+    radial-gradient(24vmax 20vmax at 12% 80%, rgba(10, 170, 120, 0.6), transparent 70%),
+    radial-gradient(60% 34% at 86% 98%, rgba(90, 240, 255, 0.7), transparent 70%),
+    linear-gradient(180deg, #E6FF94 0%, #B4F98A 11%, #5EEB8E 22%, #19CE88 32%, #079A6E 41%, #04634F 49%, #034A40 54%, #06705F 61%, #0AA88E 70%, #14CDB6 80%, #3FE3D6 90%, #7FF2EE 100%);
+  --sw-accent: #06805E; --sw-accent-text: #05654A; --sw-prog: #E6FF94; --sw-on-prog: #034A40;
 }
 /* Ember: the butter, raspberry and eggplant arch from the video, rising from the bottom over a butter ground. */
 [data-skin="swiss"][data-palette="ember"] {
