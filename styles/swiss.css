@@ -40,11 +40,27 @@
     linear-gradient(180deg, #DDFBA0 0%, #9FF0B8 13%, #2ED6A0 26%, #0E8E6E 38%, #053F35 48%, #075A48 58%, #0FA57C 72%, #2ED6A0 86%, #8CF5C8 100%);
   --sw-accent: #087A5B; --sw-accent-text: #066349; --sw-prog: #DDFBA0; --sw-on-prog: #053F35;
 }
+/* Ember: the butter, raspberry and eggplant arch from the video, rising from the bottom over a butter ground. */
 [data-skin="swiss"][data-palette="ember"] {
   --sw-ground:
-    radial-gradient(120% 70% at 50% 108%, #3D1C4F 0 24%, #8E2462 40%, #CF386D 54%, #F0703F 68%, transparent 84%),
-    linear-gradient(180deg, #F7D37B 0%, #F9C96A 40%, #F5A65A 100%);
+    radial-gradient(30vmax 22vmax at 50% 86%, rgba(30, 10, 40, 0.55), transparent 70%),
+    radial-gradient(64% 84% at 50% 102%, #2A1236 0%, #3D1C4F 22%, #7A2259 38%, #B42E64 50%, #D6406A 60%, #E8625F 70%, #F0915E 79%, rgba(243, 190, 104, 0) 90%),
+    radial-gradient(60% 30% at 50% 0%, rgba(255, 226, 150, 0.8), transparent 70%),
+    linear-gradient(180deg, #F7D37B 0%, #F4C76E 50%, #EFB866 100%);
   --sw-accent: #B42A5C; --sw-accent-text: #9C1F4E; --sw-prog: #F7D37B; --sw-on-prog: #3D1C4F;
+  --sw-dark-dim: rgba(42, 8, 36, 0.4);
+}
+/* Sunset: the poster's horizon bands, a yellow sun sinking through orange and raspberry into plum, with a pink afterglow. */
+[data-skin="swiss"][data-palette="sunset"] {
+  --sw-ground:
+    radial-gradient(34vmax 18vmax at 52% 22%, rgba(255, 236, 150, 0.85), transparent 70%),
+    radial-gradient(26vmax 20vmax at 10% 40%, rgba(255, 140, 70, 0.6), transparent 70%),
+    radial-gradient(26vmax 20vmax at 88% 46%, rgba(240, 70, 120, 0.55), transparent 70%),
+    radial-gradient(30vmax 20vmax at 22% 84%, rgba(150, 50, 140, 0.55), transparent 70%),
+    radial-gradient(60% 30% at 80% 100%, rgba(240, 90, 150, 0.7), transparent 70%),
+    linear-gradient(180deg, #FCE3AE 0%, #F9CA6F 12%, #F7A458 22%, #F27847 31%, #E4545A 40%, #D73F5C 47%, #BA2860 55%, #8E2A5E 63%, #5E2253 71%, #3F1C47 78%, #4A1C55 85%, #7A2A6E 92%, #B2407F 100%);
+  --sw-accent: #D2386C; --sw-accent-text: #A8204F; --sw-prog: #F9CA6F; --sw-on-prog: #3F1C47;
+  --sw-dark-dim: rgba(40, 8, 40, 0.4);
 }
 
 /* ---------- Light ---------- */
@@ -108,7 +124,7 @@
     --sw-thumb: rgba(255, 255, 255, 0.24); --sw-thumb-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.3);
     --sw-field: rgba(118, 118, 128, 0.26); --sw-paper: #241C22; --sw-track: rgba(255, 255, 255, 0.2);
     --sw-g-text: #FFFFFF; --sw-g-text-2: rgba(235, 235, 245, 0.72); --sw-g-text-3: rgba(235, 235, 245, 0.6); --sw-g-sep: rgba(84, 84, 88, 0.55);
-    --sw-dim: rgba(0, 0, 0, 0.32);
+    --sw-dim: var(--sw-dark-dim, rgba(0, 0, 0, 0.32));
     color-scheme: dark;
   }
 }
@@ -133,7 +149,7 @@
   --sw-thumb: rgba(255, 255, 255, 0.24); --sw-thumb-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.3);
   --sw-field: rgba(118, 118, 128, 0.26); --sw-paper: #241C22; --sw-track: rgba(255, 255, 255, 0.2);
   --sw-g-text: #FFFFFF; --sw-g-text-2: rgba(235, 235, 245, 0.72); --sw-g-text-3: rgba(235, 235, 245, 0.6); --sw-g-sep: rgba(84, 84, 88, 0.55);
-  --sw-dim: rgba(0, 0, 0, 0.32);
+  --sw-dim: var(--sw-dark-dim, rgba(0, 0, 0, 0.32));
   color-scheme: dark;
 }
 

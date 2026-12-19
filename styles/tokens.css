@@ -152,6 +152,23 @@
   --surface: rgba(28,18,8,0.80); --surface-raised: #241709; --seg-thumb: #3B2511;
 }
 
+:root[data-palette="sunset"] {
+  --accent: #C0305F; --accent-hover: #A2244F; --accent-solid: #C0305F; --accent-solid-hover: #A2244F; --accent-glow: rgba(192,48,95,0.28);
+  --bg: #FCF0EC; --grid: rgba(192,48,95,0.07); --fill: rgba(192,48,95,0.08); --separator: rgba(192,48,95,0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="sunset"]:not([data-theme="light"]) {
+    --accent: #FF8FA8; --accent-hover: #FFB3C3; --accent-glow: rgba(255,143,168,0.40); --accent-solid: #C0305F; --accent-solid-hover: #A2244F;
+    --bg: #140810; --grid: rgba(255,143,168,0.05); --fill: rgba(255,143,168,0.10); --separator: rgba(255,150,175,0.16);
+    --surface: rgba(30,12,24,0.80); --surface-raised: #26101E; --seg-thumb: #3D1A2E;
+    }
+}
+:root[data-theme="dark"][data-palette="sunset"] {
+  --accent: #FF8FA8; --accent-hover: #FFB3C3; --accent-glow: rgba(255,143,168,0.40); --accent-solid: #C0305F; --accent-solid-hover: #A2244F;
+  --bg: #140810; --grid: rgba(255,143,168,0.05); --fill: rgba(255,143,168,0.10); --separator: rgba(255,150,175,0.16);
+  --surface: rgba(30,12,24,0.80); --surface-raised: #26101E; --seg-thumb: #3D1A2E;
+}
+
 /* Dropdown menus: solid and themed, so the open list is easy to read in every palette */
 html select {
   appearance: none; -webkit-appearance: none; cursor: pointer;
