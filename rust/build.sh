@@ -12,5 +12,6 @@ fi
 # stamp the build into boot.js, so browsers fetch the new glue and wasm together
 v=$(cat ../wasm/orbit.js ../wasm/orbit_bg.wasm | sha1sum | cut -c1-10)
 sed -i "s/^var V = '[^']*';/var V = '$v';/" ../boot.js
+../stamp.sh
 ls -l ../wasm
 echo "build $v"

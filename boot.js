@@ -41,11 +41,17 @@ function filmGrain() {
     var dpr = Math.max(1, Math.round(Math.min(window.devicePixelRatio || 1, 3))), css = 256, n = css * dpr;
     var c = document.createElement('canvas'); c.width = c.height = n;
     var ctx = c.getContext('2d'), img = ctx.createImageData(n, n), d = img.data;
-    for (var i = 0; i < d.length; i += 4) {
+    var g = new Float32Array(n * n), b = new Float32Array(n * n), x, y;
+    for (x = 0; x < g.length; x++) g[x] = Math.random() + Math.random() + Math.random() - 1.5;   // roughly bell-shaped, like silver grain
+    // A small Gaussian blur (1-2-1 kernel) softens each grain into its neighbours, like film rather than digital noise.
+    // It wraps at the edges, so the tile still repeats seamlessly.
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+      var l = (x + n - 1) % n, r = (x + 1) % n, u = ((y + n - 1) % n) * n, m = y * n, dn = ((y + 1) % n) * n;
+      b[m + x] = (g[u + l] + 2 * g[u + x] + g[u + r] + 2 * g[m + l] + 4 * g[m + x] + 2 * g[m + r] + g[dn + l] + 2 * g[dn + x] + g[dn + r]) / 16;
+    }
+    for (x = 0, y = 0; x < b.length; x++, y += 4) {
       // each grain is a faint white or black speck, so no blend mode is needed (Safari draws those at low resolution)
-      var g = Math.random() + Math.random() + Math.random() - 1.5;   // roughly bell-shaped, like silver grain
-      var v = g > 0 ? 255 : 0;
-      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.min(255, Math.abs(g) * 26);
+      d[y] = d[y + 1] = d[y + 2] = b[x] > 0 ? 255 : 0; d[y + 3] = Math.min(255, Math.abs(b[x]) * 24);
     }
     ctx.putImageData(img, 0, 0);
     c.toBlob(function (b) {
