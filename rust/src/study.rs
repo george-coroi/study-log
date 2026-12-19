@@ -106,7 +106,8 @@ pub fn update_clock() {
         clear(&clock);
         for (i, part) in txt.split(':').enumerate() {
             if i > 0 { let c = el("span"); c.set_class_name("colon"); set_text(&c, ":"); let _ = clock.append_child(&c); }
-            let _ = clock.append_child(&text(part));
+            // Each digit gets its own span too, so a look can set it in a fixed-width slot and keep its own (unslashed) zero.
+            for ch in part.chars() { let d = el("span"); d.set_class_name("d"); set_text(&d, &ch.to_string()); let _ = clock.append_child(&d); }
         }
         let _ = clock.set_attribute("data-len", &txt.chars().count().to_string());   // looks with very large numerals size hours down
     }

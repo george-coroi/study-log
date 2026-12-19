@@ -53,6 +53,8 @@
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* figures: Mona Sans, heavy and a little condensed like the iOS Lock Screen clock; tabular, so a running timer never jitters */
+  --font-num: "Mona Sans", ui-rounded, -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
   --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
   --bg: #F2F2F7;
   --surface: transparent; --surface-raised: #FFFFFF; --m-timer: transparent; --m-line2: rgba(60, 60, 67, 0.29);
@@ -176,7 +178,10 @@
   background: var(--sw-chip); box-shadow: var(--sw-rim); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
 }
 [data-look="minimal"][data-skin="swiss"] :is(.main, .side) .btn.primary:disabled:not(.block *, dialog *) { color: var(--text-2); }
-[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .now-time, .range) { font-family: var(--font-round); font-weight: 700; letter-spacing: var(--t-track-34); font-variant-numeric: tabular-nums; }
+[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .now-time, .range) { font-family: var(--font-num); font-weight: 650; font-stretch: 92%; letter-spacing: -0.012em; font-variant-numeric: normal; }
+/* The shared sheet gives small figures a slashed zero, which suits the mono looks but not Apple text. */
+[data-look="minimal"][data-skin="swiss"] :is(h2, .label, .phase-label, .note, .row .sec, .bar-val, .bar-date, .pct, .tcode, .code, .time, .row .val, .bar-day, .wday, .nx .kind, .nx .kcode, .gd-names, .tab, .g-date, kbd, .g-big, .g-badge, .g-val) { font-variant-numeric: tabular-nums; }
+/* Mona Sans draws its tabular zero with a slash, so figures use its plain proportional digits; the ticking clock keeps them steady in fixed slots instead. */
 [data-look="minimal"][data-skin="swiss"] .stat { font-size: 34px; line-height: 41px; margin-top: 0; }
 [data-look="minimal"][data-skin="swiss"] .stat-sm { font-size: 28px; line-height: 34px; }
 [data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode) { font-family: var(--font-ui); font-weight: 400; font-size: 12px; letter-spacing: 0; color: var(--text-2); }
@@ -280,9 +285,15 @@
 }
 [data-look="minimal"][data-skin="swiss"] .ring-center { container-type: inline-size; gap: 0; }
 /* as big as the panel allows: mm:ss fills it, h:mm:ss and hh:mm:ss step down so they still fit */
-[data-look="minimal"][data-skin="swiss"] .clock { font: 200 min(200px, 36cqw)/0.9 var(--font-display); letter-spacing: -0.03em; margin: 6px 0 0 -0.04em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "calt", "case"; color: var(--text); white-space: nowrap; }
-[data-look="minimal"][data-skin="swiss"] .clock[data-len="7"] { font-size: min(164px, 28cqw); }
-[data-look="minimal"][data-skin="swiss"] .clock[data-len="8"] { font-size: min(148px, 25cqw); }
+[data-look="minimal"][data-skin="swiss"] .clock {
+  font: 650 min(216px, 40cqw)/0.86 var(--font-num); font-stretch: 87.5%; letter-spacing: -0.02em; margin: 4px 0 0 -0.03em;
+  font-variant-numeric: normal; color: var(--text); white-space: nowrap;
+}
+[data-look="minimal"][data-skin="swiss"] .clock .d { display: inline-block; width: 0.535em; text-align: center; }
+/* the figures firm up while a session runs, so you can see at a glance that time is passing */
+[data-look="minimal"][data-skin="swiss"] .timer[data-run="1"] .clock { font-weight: 720; }
+[data-look="minimal"][data-skin="swiss"] .clock[data-len="7"] { font-size: min(176px, 31cqw); }
+[data-look="minimal"][data-skin="swiss"] .clock[data-len="8"] { font-size: min(160px, 28cqw); }
 /* a rounded progress line under the numerals */
 [data-look="minimal"][data-skin="swiss"] .ring-center::after {
   content: ""; order: 1; align-self: stretch; height: 6px; margin: 18px 0 12px; border-radius: 999px;
@@ -358,6 +369,7 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar) { transition: --px 1.2s cubic-bezier(0.23, 1, 0.32, 1), --py 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
   [data-look="minimal"][data-skin="swiss"] .ring-center::after { transition: background-size 1s linear; }
+  [data-look="minimal"][data-skin="swiss"] .clock { transition: font-weight 400ms cubic-bezier(0.23, 1, 0.32, 1); }
   [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button) { transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 180ms, color 180ms; }
   [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button):active { transform: scale(0.95, 0.9); transition-duration: 90ms; }
   [data-look="minimal"][data-skin="swiss"] :is(.btn, .nav-item) { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms, color 180ms; }
@@ -390,6 +402,6 @@
 
 /* short screens (a phone on its side): size the timer by the height too, so the controls stay in view */
 @media (max-height: 560px) {
-  [data-look="minimal"][data-skin="swiss"] .clock { font-size: min(200px, 36cqw, 26vh); }
+  [data-look="minimal"][data-skin="swiss"] .clock { font-size: min(216px, 40cqw, 26vh); }
   [data-look="minimal"][data-skin="swiss"] h1 { font-size: 28px; line-height: 34px; }
 }
