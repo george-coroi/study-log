@@ -53,6 +53,7 @@
   --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
   --bg: #F2F2F7;
   --surface: transparent; --surface-raised: #FFFFFF; --m-timer: transparent; --m-line2: rgba(60, 60, 67, 0.29);
   --text: #000000; --text-2: rgba(0, 0, 0, 0.72); --text-3: rgba(0, 0, 0, 0.6);
@@ -78,7 +79,6 @@
   --sw-chip: rgba(255, 255, 255, 0.5);
   --sw-thumb: #FFFFFF; --sw-thumb-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 3px 8px rgba(0, 0, 0, 0.14);
   --sw-field: rgba(255, 255, 255, 0.55); --sw-paper: #FBF7FA; --sw-track: rgba(0, 0, 0, 0.14);
-  --sw-halo: 0 0 10px rgba(255, 255, 255, 0.75), 0 0 2px rgba(255, 255, 255, 0.6);
   --sw-g-text: #000000; --sw-g-text-2: rgba(0, 0, 0, 0.66); --sw-g-text-3: rgba(0, 0, 0, 0.55); --sw-g-sep: rgba(60, 60, 67, 0.2);
   --sw-dim: rgba(0, 0, 0, 0);
   color-scheme: light;
@@ -105,7 +105,6 @@
     --sw-chip: rgba(22, 22, 26, 0.45);
     --sw-thumb: rgba(255, 255, 255, 0.24); --sw-thumb-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.3);
     --sw-field: rgba(118, 118, 128, 0.26); --sw-paper: #241C22; --sw-track: rgba(255, 255, 255, 0.2);
-    --sw-halo: 0 0 10px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.5);
     --sw-g-text: #FFFFFF; --sw-g-text-2: rgba(235, 235, 245, 0.72); --sw-g-text-3: rgba(235, 235, 245, 0.6); --sw-g-sep: rgba(84, 84, 88, 0.55);
     --sw-dim: rgba(0, 0, 0, 0.32);
     color-scheme: dark;
@@ -131,7 +130,6 @@
   --sw-chip: rgba(22, 22, 26, 0.45);
   --sw-thumb: rgba(255, 255, 255, 0.24); --sw-thumb-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 3px 8px rgba(0, 0, 0, 0.3);
   --sw-field: rgba(118, 118, 128, 0.26); --sw-paper: #241C22; --sw-track: rgba(255, 255, 255, 0.2);
-  --sw-halo: 0 0 10px rgba(0, 0, 0, 0.7), 0 0 2px rgba(0, 0, 0, 0.5);
   --sw-g-text: #FFFFFF; --sw-g-text-2: rgba(235, 235, 245, 0.72); --sw-g-text-3: rgba(235, 235, 245, 0.6); --sw-g-sep: rgba(84, 84, 88, 0.55);
   --sw-dim: rgba(0, 0, 0, 0.32);
   color-scheme: dark;
@@ -154,28 +152,35 @@
 }
 
 /* ---------- type: Apple's scale ---------- */
-[data-look="minimal"][data-skin="swiss"] body { font-family: var(--font-ui); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
-[data-look="minimal"][data-skin="swiss"] h1 { font: 700 clamp(34px, 3.2vw, 44px)/1.1 var(--font-display); letter-spacing: -0.022em; color: var(--text); }
+/* Apple's text styles: Large Title 34 bold, Title 3 20, Headline 17 semibold, Body 17, Subheadline 15, Footnote 13,
+   Caption 12 and 11. Tracking tightens as the size grows, as SF Pro does; Inter's optical size takes over the rest. */
+[data-look="minimal"][data-skin="swiss"] { --t-track-11: 0.005em; --t-track-13: -0.003em; --t-track-15: -0.009em; --t-track-17: -0.013em; --t-track-20: -0.017em; --t-track-34: -0.021em; }
+[data-look="minimal"][data-skin="swiss"] body { font: 400 15px/1.33 var(--font-ui); letter-spacing: var(--t-track-15); font-optical-sizing: auto; -webkit-font-smoothing: antialiased; font-feature-settings: "calt", "case" 0; }
+[data-look="minimal"][data-skin="swiss"] h1 { font: 700 34px/41px var(--font-display); letter-spacing: var(--t-track-34); color: var(--text); }
 [data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-6); }
-[data-look="minimal"][data-skin="swiss"] .page-head .sub { margin-top: 6px; max-width: 60ch; color: var(--text-2); font-size: 17px; font-weight: 500; }
-[data-look="minimal"][data-skin="swiss"] h2 { font: 600 15px/1.3 var(--font-ui); letter-spacing: -0.01em; text-transform: none; color: var(--text); }
+[data-look="minimal"][data-skin="swiss"] .page-head .sub { margin-top: 4px; max-width: 60ch; color: var(--text-2); font: 400 17px/22px var(--font-ui); letter-spacing: var(--t-track-17); }
+[data-look="minimal"][data-skin="swiss"] h2 { font: 600 17px/22px var(--font-ui); letter-spacing: var(--t-track-17); text-transform: none; color: var(--text); }
+/* inside a panel a heading is a widget title: Subheadline, semibold */
+[data-look="minimal"][data-skin="swiss"] .block h2 { font-size: 15px; line-height: 20px; letter-spacing: var(--t-track-15); }
 /* headings that sit on the bare gradient get a small glass capsule, so they read on every band of colour */
 [data-look="minimal"][data-skin="swiss"] :is(.main, .side) h2:not(.block h2, dialog h2) {
-  display: inline-flex; width: fit-content; padding: 5px 12px; margin-left: 4px; border-radius: 999px;
+  display: inline-flex; width: fit-content; padding: 6px 13px; margin-left: 4px; border-radius: 999px; font-size: 15px; line-height: 20px; letter-spacing: var(--t-track-15);
   background: var(--sw-chip); box-shadow: var(--sw-rim); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
 }
-[data-look="minimal"][data-skin="swiss"] .label { font: 500 13px/1.3 var(--font-ui); text-transform: none; letter-spacing: 0; color: var(--text-2); }
-/* small text straight on the gradient: full-strength ink with a soft halo, so it reads on every band */
-[data-look="minimal"][data-skin="swiss"] :is(.main, .side) :is(.label, .note, .page-head .sub, label):not(.block *, dialog *) { color: var(--text); text-shadow: var(--sw-halo); }
+[data-look="minimal"][data-skin="swiss"] .label { font: 400 13px/18px var(--font-ui); text-transform: none; letter-spacing: var(--t-track-13); color: var(--text-2); }
+[data-look="minimal"][data-skin="swiss"] .note { font-size: 13px; line-height: 18px; letter-spacing: var(--t-track-13); }
+/* small text straight on the gradient: full-strength ink, a step heavier, so it reads on every band */
+[data-look="minimal"][data-skin="swiss"] :is(.main, .side) :is(.label, .note, label):not(.block *, dialog *) { color: var(--text); font-weight: 600; }
 /* buttons straight on the gradient are small glass capsules */
 [data-look="minimal"][data-skin="swiss"] :is(.main, .side) :is(.btn.plain, .btn.primary:disabled, .btn:not(.primary, .plain, .danger)):not(.block *, dialog *) {
   background: var(--sw-chip); box-shadow: var(--sw-rim); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
 }
 [data-look="minimal"][data-skin="swiss"] :is(.main, .side) .btn.primary:disabled:not(.block *, dialog *) { color: var(--text-2); }
-[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .now-time, .range) { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
-[data-look="minimal"][data-skin="swiss"] .stat { font-size: 34px; line-height: 1.05; margin-top: 2px; }
-[data-look="minimal"][data-skin="swiss"] .stat-sm { font-size: 28px; line-height: 1.05; }
-[data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode) { font-family: var(--font-ui); font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] :is(.stat, .stat-sm, .now-time, .range) { font-family: var(--font-round); font-weight: 700; letter-spacing: var(--t-track-34); font-variant-numeric: tabular-nums; }
+[data-look="minimal"][data-skin="swiss"] .stat { font-size: 34px; line-height: 41px; margin-top: 0; }
+[data-look="minimal"][data-skin="swiss"] .stat-sm { font-size: 28px; line-height: 34px; }
+[data-look="minimal"][data-skin="swiss"] :is(.wday, .gd-names, .nx .kind, .nx .kcode) { font-family: var(--font-ui); font-weight: 400; font-size: 12px; letter-spacing: 0; color: var(--text-2); }
+[data-look="minimal"][data-skin="swiss"] .nx .kcode { font-variant-numeric: tabular-nums; }
 [data-look="minimal"][data-skin="swiss"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 45%, var(--text)); }
 
 /* ---------- glass panels: frosted, colour kept, rim lit at the top left and bottom right ---------- */
@@ -197,12 +202,12 @@
 [data-look="minimal"][data-skin="swiss"] :is(.row + .row, .trow + .trow, .nx + .nx)::before { background: var(--separator); }
 
 /* ---------- shell: a floating glass sidebar ---------- */
-[data-look="minimal"][data-skin="swiss"] .brand { font: 700 20px/1 var(--font-display); letter-spacing: -0.02em; }
+[data-look="minimal"][data-skin="swiss"] .brand { font: 700 20px/25px var(--font-display); letter-spacing: var(--t-track-20); }
 [data-look="minimal"][data-skin="swiss"] .brand::before { width: 10px; height: 10px; border-radius: 50%; background: var(--sw-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sw-accent) 22%, transparent); }
-[data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 12px; color: var(--text); font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 12px; color: var(--text); font-weight: 400; font-size: 15px; letter-spacing: var(--t-track-15); }
 [data-look="minimal"][data-skin="swiss"] .nav-item .ic { color: var(--accent); }
 [data-look="minimal"][data-skin="swiss"] .nav-item:hover { background: var(--fill); }
-[data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] { background: var(--sw-thumb); color: var(--text); font-weight: 600; box-shadow: var(--sw-thumb-shadow); }
+[data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] { background: var(--sw-thumb); color: var(--text); font-weight: 400; box-shadow: var(--sw-thumb-shadow); }
 [data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] .ic { color: var(--accent); }
 @media (min-width: 721px) {
   [data-look="minimal"][data-skin="swiss"] .sidebar { top: 10px; height: calc(100vh / var(--z) - 20px); height: calc(100svh / var(--z) - 20px); margin: 10px 0 10px 10px; }
@@ -211,7 +216,7 @@
 /* phones: a glass tab bar floating above the bottom edge, the chosen tab a brighter capsule */
 @media (max-width: 720px) {
   [data-look="minimal"][data-skin="swiss"] .sidebar { inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px; padding: 5px; border-radius: 32px; }
-  [data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 26px; font-size: 11px; font-weight: 500; }
+  [data-look="minimal"][data-skin="swiss"] .nav-item { border-radius: 26px; font-size: 10px; font-weight: 500; letter-spacing: var(--t-track-11); }
   [data-look="minimal"][data-skin="swiss"] .nav-item[aria-current="page"] { color: var(--accent); }
 }
 
@@ -222,7 +227,7 @@
   -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%);
 }
 [data-look="minimal"][data-skin="swiss"] .toast {
-  border-radius: 999px; border: 0; color: var(--text); font-weight: 500;
+  border-radius: 999px; border: 0; color: var(--text); font-weight: 400; font-size: 15px;
   background: var(--sw-chip); box-shadow: var(--sw-rim), var(--shadow-float); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
 }
 [data-look="minimal"][data-skin="swiss"] .toast .btn.plain { color: var(--accent); font-weight: 600; box-shadow: none; }
@@ -230,7 +235,7 @@
 [data-look="minimal"][data-skin="swiss"] .tip { border-radius: 10px; background: color-mix(in srgb, var(--surface-raised) 88%, transparent); color: var(--text); border: 0; box-shadow: var(--shadow-float); font: 500 12px/1.3 var(--font-ui); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 
 /* ---------- buttons: capsules; the main one is filled with the accent, the rest are glass ---------- */
-[data-look="minimal"][data-skin="swiss"] .btn { border-radius: 999px; font-weight: 600; color: var(--accent); background: var(--fill); box-shadow: none; }
+[data-look="minimal"][data-skin="swiss"] .btn { border-radius: 999px; font-weight: 600; font-size: 15px; letter-spacing: var(--t-track-15); color: var(--accent); background: var(--fill); box-shadow: none; }
 [data-look="minimal"][data-skin="swiss"] .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fill) 100%, rgba(120, 120, 128, 0.1)); color: var(--accent-hover); }
 [data-look="minimal"][data-skin="swiss"] .btn.primary { background: var(--sw-accent); color: var(--sw-accent-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px color-mix(in srgb, var(--sw-accent) 35%, transparent); }
 [data-look="minimal"][data-skin="swiss"] .btn.primary:hover:not(:disabled) { background: var(--sw-accent-text); color: var(--sw-accent-ink); }
@@ -246,13 +251,13 @@
 
 /* ---------- segmented controls, tabs, swatches: a grey track with a white thumb, as in iOS ---------- */
 [data-look="minimal"][data-skin="swiss"] .seg { background: var(--fill); padding: 2px; gap: 2px; border-radius: 11px; box-shadow: none; justify-self: start; }
-[data-look="minimal"][data-skin="swiss"] .seg button { height: 30px; margin: 0; padding: 0 14px; border-radius: 9px; color: var(--text); font-weight: 500; box-shadow: none; background: transparent; }
+[data-look="minimal"][data-skin="swiss"] .seg button { height: 30px; margin: 0; padding: 0 14px; border-radius: 9px; color: var(--text); font-weight: 500; font-size: 13px; letter-spacing: var(--t-track-13); box-shadow: none; background: transparent; }
 [data-look="minimal"][data-skin="swiss"] .seg button:hover { background: color-mix(in srgb, var(--sw-thumb) 35%, transparent); }
 [data-look="minimal"][data-skin="swiss"] .seg button[aria-pressed="true"] { background: var(--sw-thumb); color: var(--text); font-weight: 600; box-shadow: var(--sw-thumb-shadow); }
 /* the side panel is narrow: share its width out evenly so four options stay on one line */
 [data-look="minimal"][data-skin="swiss"] .side .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
 [data-look="minimal"][data-skin="swiss"] .side .seg button { padding: 0 6px; }
-[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch, .act) { border-radius: 999px; background: var(--fill); color: var(--text); box-shadow: none; font-weight: 500; }
+[data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch, .act) { border-radius: 999px; background: var(--fill); color: var(--text); box-shadow: none; font-weight: 500; font-size: 13px; letter-spacing: var(--t-track-13); }
 [data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch, .act):hover { background: color-mix(in srgb, var(--fill) 100%, rgba(120, 120, 128, 0.12)); }
 [data-look="minimal"][data-skin="swiss"] :is(.tab, .swatch)[aria-pressed="true"] { background: var(--sw-accent); color: var(--sw-accent-ink); }
 
@@ -275,7 +280,7 @@
 }
 [data-look="minimal"][data-skin="swiss"] .ring-center { container-type: inline-size; gap: 0; }
 /* as big as the panel allows: mm:ss fills it, h:mm:ss and hh:mm:ss step down so they still fit */
-[data-look="minimal"][data-skin="swiss"] .clock { font: 200 min(200px, 36cqw)/0.9 var(--font-display); letter-spacing: -0.035em; margin: 6px 0 0 -0.04em; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+[data-look="minimal"][data-skin="swiss"] .clock { font: 200 min(200px, 36cqw)/0.9 var(--font-display); letter-spacing: -0.03em; margin: 6px 0 0 -0.04em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "calt", "case"; color: var(--text); white-space: nowrap; }
 [data-look="minimal"][data-skin="swiss"] .clock[data-len="7"] { font-size: min(164px, 28cqw); }
 [data-look="minimal"][data-skin="swiss"] .clock[data-len="8"] { font-size: min(148px, 25cqw); }
 /* a rounded progress line under the numerals */
@@ -283,7 +288,7 @@
   content: ""; order: 1; align-self: stretch; height: 6px; margin: 18px 0 12px; border-radius: 999px;
   background: linear-gradient(var(--sw-accent), var(--sw-accent)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, var(--sw-track);
 }
-[data-look="minimal"][data-skin="swiss"] .phase-label { font: 600 15px/1.3 var(--font-ui); text-transform: none; letter-spacing: -0.01em; color: var(--text-2); }
+[data-look="minimal"][data-skin="swiss"] .phase-label { font: 600 17px/22px var(--font-ui); text-transform: none; letter-spacing: var(--t-track-17); color: var(--text); }
 [data-look="minimal"][data-skin="swiss"] .dots { margin-top: 10px; gap: 6px; }
 [data-look="minimal"][data-skin="swiss"] .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sw-track); box-shadow: none; }
 [data-look="minimal"][data-skin="swiss"] .dots i.on { background: var(--sw-accent); }
@@ -296,13 +301,13 @@
   -webkit-backdrop-filter: blur(8px) saturate(180%) brightness(1.05); backdrop-filter: var(--lg,) var(--sw-clear-fx);
 }
 [data-look="minimal"][data-skin="swiss"] .timer .seg { padding: 4px; gap: 2px; }
-[data-look="minimal"][data-skin="swiss"] .timer .seg button { height: 36px; padding: 0 18px; border-radius: 999px; }
+[data-look="minimal"][data-skin="swiss"] .timer .seg button { height: 34px; padding: 0 18px; border-radius: 999px; font-size: 15px; letter-spacing: var(--t-track-15); }
 [data-look="minimal"][data-skin="swiss"] .timer .seg button:hover { background: color-mix(in srgb, var(--sw-thumb) 30%, transparent); }
 [data-look="minimal"][data-skin="swiss"] .timer .seg button[aria-pressed="true"] { background: var(--sw-thumb); box-shadow: var(--sw-thumb-shadow); }
 /* Start: a tinted glass capsule in the accent that leans toward the pointer. While a session runs (Pause) it turns
    clear and fills with the progress colour as the time passes */
 [data-look="minimal"][data-skin="swiss"] .timer .controls { gap: var(--s-3); align-items: center; }
-[data-look="minimal"][data-skin="swiss"] .timer :is(#b-start, #b-save) { height: 52px; padding: 0 30px; font-size: 17px; font-weight: 600; }
+[data-look="minimal"][data-skin="swiss"] .timer :is(#b-start, #b-save) { height: 50px; padding: 0 28px; font-size: 17px; font-weight: 600; letter-spacing: var(--t-track-17); }
 [data-look="minimal"][data-skin="swiss"] .timer #b-start,
 [data-look="minimal"][data-skin="swiss"] .timer #b-start:hover:not(:disabled) {
   color: #FFFFFF; translate: var(--mag-x, 0) var(--mag-y, 0);
@@ -318,9 +323,9 @@
 [data-look="minimal"][data-skin="swiss"] .timer #b-save { color: var(--text); }
 [data-look="minimal"][data-skin="swiss"] .timer #b-save:hover:not(:disabled) { background: color-mix(in srgb, var(--sw-thumb) 45%, transparent); color: var(--text); }
 [data-look="minimal"][data-skin="swiss"] .timer #b-save:disabled { color: var(--text-3); }
-[data-look="minimal"][data-skin="swiss"] .timer .btn.plain { color: var(--accent); }
+[data-look="minimal"][data-skin="swiss"] .timer .btn.plain { color: var(--text-2); }
 [data-look="minimal"][data-skin="swiss"] .timer .presets .btn { height: 32px; padding: 0 12px; }
-[data-look="minimal"][data-skin="swiss"] .now-time { font-size: 30px; line-height: 1; }
+[data-look="minimal"][data-skin="swiss"] .now-time { font-size: 28px; line-height: 34px; }
 
 /* ---------- data: rounded, the accent for today ---------- */
 [data-look="minimal"][data-skin="swiss"] .bar { height: 6px; border-radius: 999px; background: var(--sw-track); }
@@ -362,7 +367,8 @@
 
 /* ---------- phones ---------- */
 @media (max-width: 720px) {
-  [data-look="minimal"][data-skin="swiss"] h1 { font-size: 34px; }
+  [data-look="minimal"][data-skin="swiss"] body { font-size: 17px; line-height: 22px; letter-spacing: var(--t-track-17); }
+  [data-look="minimal"][data-skin="swiss"] .page-head .sub { font-size: 15px; line-height: 20px; letter-spacing: var(--t-track-15); }
   [data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-5); }
   [data-look="minimal"][data-skin="swiss"] .timer { padding: 18px 18px 22px; }
   [data-look="minimal"][data-skin="swiss"] .timer .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
@@ -385,5 +391,5 @@
 /* short screens (a phone on its side): size the timer by the height too, so the controls stay in view */
 @media (max-height: 560px) {
   [data-look="minimal"][data-skin="swiss"] .clock { font-size: min(200px, 36cqw, 26vh); }
-  [data-look="minimal"][data-skin="swiss"] h1 { font-size: 30px; }
+  [data-look="minimal"][data-skin="swiss"] h1 { font-size: 28px; line-height: 34px; }
 }
