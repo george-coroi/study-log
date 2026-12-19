@@ -73,7 +73,7 @@
   --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
   --bg: #F2F2F7;
   --surface: transparent; --surface-raised: #FFFFFF; --m-timer: transparent; --m-line2: rgba(60, 60, 67, 0.29);
-  --text: #000000; --text-2: rgba(0, 0, 0, 0.72); --text-3: rgba(0, 0, 0, 0.6);
+  --text: #1D1D1F; --text-2: rgba(0, 0, 0, 0.72); --text-3: rgba(0, 0, 0, 0.6);
   --separator: rgba(60, 60, 67, 0.22); --fill: rgba(120, 120, 128, 0.16);
   --accent: var(--sw-accent-text); --accent-hover: var(--sw-accent); --accent-text: #FFFFFF; --accent-solid: var(--sw-accent); --accent-solid-hover: var(--sw-accent-text); --accent-glow: transparent;
   --success: #1E7F3C; --danger: #D70015; --scrim: rgba(0, 0, 0, 0.3);
@@ -96,7 +96,7 @@
   --sw-chip: rgba(255, 255, 255, 0.5);
   --sw-thumb: #FFFFFF; --sw-thumb-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 3px 8px rgba(0, 0, 0, 0.14);
   --sw-field: rgba(255, 255, 255, 0.55); --sw-paper: #FBF7FA; --sw-track: rgba(0, 0, 0, 0.14);
-  --sw-g-text: #000000; --sw-g-text-2: rgba(0, 0, 0, 0.66); --sw-g-text-3: rgba(0, 0, 0, 0.55); --sw-g-sep: rgba(60, 60, 67, 0.2);
+  --sw-g-text: #1D1D1F; --sw-g-text-2: rgba(0, 0, 0, 0.66); --sw-g-text-3: rgba(0, 0, 0, 0.55); --sw-g-sep: rgba(60, 60, 67, 0.2);
   --sw-dim: rgba(0, 0, 0, 0);
   color-scheme: light;
 }
@@ -185,7 +185,7 @@
   background: var(--sw-chip); box-shadow: var(--sw-rim); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
 }
 [data-look="minimal"][data-skin="swiss"] .label { font: 400 13px/18px var(--font-ui); text-transform: none; letter-spacing: var(--t-track-13); color: var(--text-2); }
-[data-look="minimal"][data-skin="swiss"] .note { font-size: 13px; line-height: 18px; letter-spacing: var(--t-track-13); }
+[data-look="minimal"][data-skin="swiss"] .note { font-size: 13px; line-height: 19px; letter-spacing: var(--t-track-13); }
 /* small text straight on the gradient: full-strength ink, a step heavier, so it reads on every band */
 [data-look="minimal"][data-skin="swiss"] :is(.main, .side) :is(.label, .note, label):not(.block *, dialog *) { color: var(--text); font-weight: 600; }
 /* buttons straight on the gradient are small glass capsules */
@@ -291,7 +291,7 @@
 /* ---------- the timer: the biggest pane, large light numerals, clear glass controls ---------- */
 /* Its glass is a layer under its contents rather than the panel itself: glass on glass only sees what lies behind it
    inside the outer pane, so this way the controls still see (and bend) the gradient through it. */
-[data-look="minimal"][data-skin="swiss"] .timer { padding: 26px 30px 30px; gap: var(--s-5); isolation: isolate; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; --sw-done: calc(1 - var(--frac, 1)); }
+[data-look="minimal"][data-skin="swiss"] .timer { padding: 28px; gap: var(--s-5); isolation: isolate; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; --sw-done: calc(1 - var(--frac, 1)); }
 [data-look="minimal"][data-skin="swiss"] .timer:has(#mode-stopwatch[aria-pressed="true"]) { --sw-done: var(--frac, 0); }
 [data-look="minimal"][data-skin="swiss"] .timer::before {
   display: block; content: ""; position: absolute; inset: 0; width: auto; height: auto; z-index: -1; border-radius: inherit; transition: none;
@@ -397,7 +397,7 @@
   [data-look="minimal"][data-skin="swiss"] body { font-size: 17px; line-height: 22px; letter-spacing: var(--t-track-17); }
   [data-look="minimal"][data-skin="swiss"] .page-head .sub { font-size: 15px; line-height: 20px; letter-spacing: var(--t-track-15); }
   [data-look="minimal"][data-skin="swiss"] .page-head { margin-bottom: var(--s-5); }
-  [data-look="minimal"][data-skin="swiss"] .timer { padding: 18px 18px 22px; }
+  [data-look="minimal"][data-skin="swiss"] .timer { padding: 20px; }
   [data-look="minimal"][data-skin="swiss"] .timer .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
   [data-look="minimal"][data-skin="swiss"] .timer .seg button { padding: 0 6px; }
   [data-look="minimal"][data-skin="swiss"] .timer .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; justify-self: stretch; }
@@ -419,4 +419,14 @@
 @media (max-height: 560px) {
   [data-look="minimal"][data-skin="swiss"] .clock { font-size: min(216px, 40cqw, 26vh); }
   [data-look="minimal"][data-skin="swiss"] h1 { font-size: 28px; line-height: 34px; }
+}
+
+/* One filled action per screen (Apple, Linear, Flighty and Wise all keep to this): the timer's Start is it, so "Start focusing" in Up next is a quiet glass button. */
+[data-look="minimal"][data-skin="swiss"] #nx-start { background: rgba(255, 255, 255, 0.6); color: var(--sw-accent-text); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.8); }
+[data-look="minimal"][data-skin="swiss"] #nx-start:hover:not(:disabled) { background: rgba(255, 255, 255, 0.8); color: var(--sw-accent-text); }
+[data-look="minimal"][data-skin="swiss"][data-theme="dark"] #nx-start { background: rgba(255, 255, 255, 0.14); color: var(--text); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22); }
+[data-look="minimal"][data-skin="swiss"][data-theme="dark"] #nx-start:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); color: var(--text); }
+@media (prefers-color-scheme: dark) {
+  [data-look="minimal"][data-skin="swiss"]:not([data-theme="light"]) #nx-start { background: rgba(255, 255, 255, 0.14); color: var(--text); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22); }
+  [data-look="minimal"][data-skin="swiss"]:not([data-theme="light"]) #nx-start:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); color: var(--text); }
 }
