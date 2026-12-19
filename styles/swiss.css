@@ -26,6 +26,8 @@
   --sw-prog: #CFF367; --sw-on-prog: #04321E;
   --sw-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --sw-r: 26px;
+  /* film grain for the glass: light and dark specks, clear in between */
+  --sw-film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.0 0 0 0 -0.5'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 200px 200px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 0 0 0 0.36'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 200px 200px;
 }
 [data-skin="swiss"][data-palette="sakura"] {
   --sw-ground:
@@ -83,7 +85,7 @@
   --r-sm: 10px; --r-md: 14px; --r-lg: 22px;
   /* glass */
   --sw-tint: rgba(255, 255, 255, 0.34); --sw-tint-2: rgba(255, 255, 255, 0.16);
-  --sw-fx: blur(2.5px) saturate(190%) brightness(1.06);
+  --sw-fx: saturate(190%) brightness(1.06);
   --sw-clear: rgba(255, 255, 255, 0.08); --sw-clear-fx: blur(0.5px) saturate(190%) brightness(1.08);
   --sw-sheen: rgba(255, 255, 255, 0.28);
   --sw-rim:
@@ -110,7 +112,7 @@
     --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.6);
     --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
     --sw-tint: rgba(18, 18, 22, 0.42); --sw-tint-2: rgba(18, 18, 22, 0.26);
-    --sw-fx: blur(2.5px) saturate(175%) brightness(0.88);
+    --sw-fx: saturate(175%) brightness(0.88);
     --sw-clear: rgba(255, 255, 255, 0.05); --sw-clear-fx: blur(0.5px) saturate(180%) brightness(0.95);
     --sw-sheen: rgba(255, 255, 255, 0.07);
     --sw-rim:
@@ -135,7 +137,7 @@
   --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.6);
   --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
   --sw-tint: rgba(18, 18, 22, 0.42); --sw-tint-2: rgba(18, 18, 22, 0.26);
-  --sw-fx: blur(2.5px) saturate(175%) brightness(0.88);
+  --sw-fx: saturate(175%) brightness(0.88);
   --sw-clear: rgba(255, 255, 255, 0.05); --sw-clear-fx: blur(0.5px) saturate(180%) brightness(0.95);
   --sw-sheen: rgba(255, 255, 255, 0.07);
   --sw-rim:
@@ -203,9 +205,9 @@
 [data-look="minimal"][data-skin="swiss"] .nx .kcode { font-variant-numeric: tabular-nums; }
 [data-look="minimal"][data-skin="swiss"] .nx .kind.idle { color: color-mix(in srgb, var(--subj-3) 45%, var(--text)); }
 
-/* ---------- glass panels: frosted, colour kept, rim lit at the top left and bottom right ---------- */
+/* ---------- glass panels: film-grain glass (no blur), colour kept, rim lit at the top left and bottom right ---------- */
 [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar) {
-  background: radial-gradient(480px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), linear-gradient(170deg, var(--sw-tint), var(--sw-tint-2));
+  background: var(--sw-film), radial-gradient(480px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), linear-gradient(170deg, var(--sw-tint), var(--sw-tint-2));
   border: 0; border-radius: var(--sw-r); box-shadow: var(--sw-rim), var(--sw-drop);
   -webkit-backdrop-filter: var(--sw-fx); backdrop-filter: var(--lg,) var(--sw-fx);
 }
@@ -295,7 +297,7 @@
 [data-look="minimal"][data-skin="swiss"] .timer:has(#mode-stopwatch[aria-pressed="true"]) { --sw-done: var(--frac, 0); }
 [data-look="minimal"][data-skin="swiss"] .timer::before {
   display: block; content: ""; position: absolute; inset: 0; width: auto; height: auto; z-index: -1; border-radius: inherit; transition: none;
-  background: radial-gradient(480px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), linear-gradient(170deg, var(--sw-tint), var(--sw-tint-2));
+  background: var(--sw-film), radial-gradient(480px circle at var(--px) var(--py), var(--sw-sheen), transparent 70%), linear-gradient(170deg, var(--sw-tint), var(--sw-tint-2));
   -webkit-backdrop-filter: var(--sw-fx); backdrop-filter: var(--lg,) var(--sw-fx);
 }
 [data-look="minimal"][data-skin="swiss"] .ring-center { container-type: inline-size; gap: 0; }
