@@ -160,8 +160,8 @@
 }
 [data-look="minimal"][data-skin="swiss"] body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  /* film grain: random noise from boot.js, laid over the gradient like ISO 200-400 film */
-  background: var(--sw-grain-img, none) 0 0 / 300px 300px; mix-blend-mode: overlay; opacity: 0.09;
+  /* film grain: faint random specks from boot.js, one per screen pixel, like ISO 200-400 film */
+  background: var(--sw-grain-img, none) 0 0 / var(--sw-grain-size, 256px) var(--sw-grain-size, 256px); image-rendering: pixelated;
 }
 /* text on glass */
 [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar, dialog.sheet) {

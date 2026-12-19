@@ -37,18 +37,21 @@ async function start() {
 // It is made at the screen's pixel density and handed to the CSS as --sw-grain-img.
 function filmGrain() {
   try {
-    var css = 300, dpr = Math.min(window.devicePixelRatio || 1, 2), n = Math.round(css * dpr);
+    // One grain per physical pixel (an iPhone is 3x), so it is never scaled up into soft blotches.
+    var dpr = Math.max(1, Math.round(Math.min(window.devicePixelRatio || 1, 3))), css = 256, n = css * dpr;
     var c = document.createElement('canvas'); c.width = c.height = n;
     var ctx = c.getContext('2d'), img = ctx.createImageData(n, n), d = img.data;
     for (var i = 0; i < d.length; i += 4) {
-      var v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 170;   // roughly bell-shaped, like silver grain
-      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+      // each grain is a faint white or black speck, so no blend mode is needed (Safari draws those at low resolution)
+      var g = Math.random() + Math.random() + Math.random() - 1.5;   // roughly bell-shaped, like silver grain
+      var v = g > 0 ? 255 : 0;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = Math.min(255, Math.abs(g) * 26);
     }
     ctx.putImageData(img, 0, 0);
     c.toBlob(function (b) {
       if (!b) return;
       var s = document.createElement('style');
-      s.textContent = ':root{--sw-grain-img:url(' + URL.createObjectURL(b) + ')}';
+      s.textContent = ':root{--sw-grain-img:url(' + URL.createObjectURL(b) + ');--sw-grain-size:' + css + 'px}';
       document.head.appendChild(s);
     });
   } catch (e) {}
