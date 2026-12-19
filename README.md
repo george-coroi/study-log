@@ -47,7 +47,7 @@ Add these to the web address to preview: `?hour=22` (time of day), `?study=biolo
 
 Settings > Look swaps the pixel world for a calmer style: Minimal (quiet and plain) or Swiss.
 
-- **Swiss** is Apple's Liquid Glass on a vivid grainy gradient: lime, a deep forest-green band and hot fuchsia by default (butter, raspberry and eggplant in Ember, an orange sunset horizon in Sunset). The sidebar floats as glass (a floating tab bar on phones), panels are clear glass with a fine film grain that keeps the colour behind it, and the timer's controls are clear glass. Rims catch the light at the top left and bottom right and from the mouse, and in Chrome and Edge each pane's curved edge bends the gradient behind it. Type, controls and tick boxes follow Apple's own (SF Pro on Apple devices, Inter elsewhere). The Start button leans toward the mouse and fills with lime like a progress bar while a session runs.
+- **Swiss** is Apple's Liquid Glass on a vivid grainy gradient: lime, a deep forest-green band and hot fuchsia by default (butter, raspberry and eggplant in Ember, an orange sunset horizon in Sunset). The sidebar floats as glass (a floating tab bar on phones), the ground carries a film grain and the panels are smooth, clear glass that keeps the colour behind it, and the timer's controls are clear glass. Rims catch the light at the top left and bottom right and from the mouse, and in Chrome and Edge each pane's curved edge bends the gradient behind it. Type, controls and tick boxes follow Apple's own (SF Pro on Apple devices, Inter elsewhere). The Start button leans toward the mouse and fills with lime like a progress bar while a session runs.
 
 ## Accounts and privacy
 
