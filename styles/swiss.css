@@ -15,14 +15,13 @@
 
 /* ---------- colour themes: the ground, the accent, the progress colour ---------- */
 [data-skin="swiss"] {
+  /* Night: the "Light needs shadow" poster from the video, turned so the lime corner sits behind the page titles. Lime blends through cream and pink into fuchsia, then plum and forest black, on one diagonal with no hard band. */
   --sw-ground:
-    radial-gradient(26vmax 22vmax at 30% 38%, rgba(206, 255, 90, 0.7), transparent 70%),
-    radial-gradient(22vmax 20vmax at 74% 30%, rgba(255, 60, 170, 0.5), transparent 70%),
-    radial-gradient(28vmax 22vmax at 58% 62%, rgba(255, 110, 200, 0.65), transparent 70%),
-    radial-gradient(22vmax 20vmax at 12% 78%, rgba(40, 140, 70, 0.55), transparent 70%),
-    radial-gradient(70% 38% at 18% 6%, rgba(232, 255, 140, 0.85), transparent 70%),
-    radial-gradient(60% 34% at 85% 96%, rgba(255, 70, 170, 0.75), transparent 70%),
-    linear-gradient(180deg, #D8F76E 0%, #C4EC5E 11%, #7FBF45 22%, #2F7A35 32%, #0E4D2A 41%, #073823 47%, #2A1A2A 55%, #6E1550 63%, #B01E77 72%, #D72F92 84%, #E8459F 100%);
+    radial-gradient(46vmax 34vmax at 4% 0%, rgba(200, 244, 90, 0.95), transparent 70%),
+    radial-gradient(22vmax 16vmax at 52% 6%, rgba(215, 240, 120, 0.6), transparent 70%),
+    radial-gradient(30vmax 24vmax at 68% 60%, rgba(215, 40, 140, 0.5), transparent 70%),
+    radial-gradient(34vmax 26vmax at 100% 100%, rgba(4, 22, 12, 0.8), transparent 70%),
+    linear-gradient(155deg, #C5F157 0%, #CBF165 20%, #D8EE8E 28%, #E9D5B1 34%, #F8ACB7 39%, #F67AA9 44%, #ED4C97 50%, #D9388E 56%, #C3247A 62%, #932260 70%, #5C1D44 78%, #2C1A26 86%, #0E1612 93%, #05150C 100%);
   --sw-accent: #C8247F; --sw-accent-text: #A3145F; --sw-accent-ink: #FFFFFF;
   --sw-prog: #CFF367; --sw-on-prog: #04321E;
   --sw-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -157,7 +156,7 @@
 [data-look="minimal"][data-skin="swiss"] body::before {
   display: block; content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: linear-gradient(var(--sw-dim), var(--sw-dim)), var(--sw-ground);
-  background-size: auto; background-repeat: no-repeat; background-color: #0E4D2A;
+  background-size: auto; background-repeat: no-repeat; background-color: #5C1D44;
 }
 [data-look="minimal"][data-skin="swiss"] body::after {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
