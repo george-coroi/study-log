@@ -174,13 +174,20 @@
 }
 [data-look="minimal"]:not([data-skin]) #sb-left { color: var(--accent); min-width: 30ch; }
 [data-look="minimal"]:not([data-skin]) #sb-right { margin-left: auto; color: var(--text-2); }
-@media (min-width: 721px) {
+@media (min-width: 721px) and (min-height: 561px) {
   [data-look="minimal"]:not([data-skin]) body { padding-bottom: 28px; }
-  [data-look="minimal"]:not([data-skin]) :is(.sidebar, .side) { height: calc(100vh - 28px); height: calc(100svh - 28px); }
+  [data-look="minimal"]:not([data-skin]) :is(.sidebar, .side) { height: calc(100vh / var(--z) - 28px); height: calc(100svh / var(--z) - 28px); }
 }
 @media (max-width: 900px) { [data-look="minimal"]:not([data-skin]) #sb-bar { display: none; } }
-@media (max-width: 720px) { [data-look="minimal"]:not([data-skin]) .status-bar { display: none; } }
+@media (max-width: 720px), (max-height: 560px) { [data-look="minimal"]:not([data-skin]) .status-bar { display: none; } }
 /* a blinking cursor after the name */
 [data-look="minimal"]:not([data-skin]) .brand .lbl::after { content: "_"; margin-left: 1px; color: var(--accent); font-weight: 400; animation: min-blink 1.1s steps(1) infinite; }
 @keyframes min-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { [data-look="minimal"]:not([data-skin]) .brand .lbl::after { animation: none; } }
+
+/* short screens (a phone on its side): size the timer and title by the height too, so the controls stay in view */
+@media (max-height: 560px) {
+  [data-look="minimal"] .clock { font-size: min(148px, 21vw, 24vh); }
+  [data-look="minimal"] h1 { font-size: 28px; }
+  [data-look="minimal"] .page-head { margin-bottom: var(--s-4); }
+}

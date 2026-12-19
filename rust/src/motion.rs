@@ -81,11 +81,11 @@ fn glide(seg: &Element, from: &DomRect, to: &Element) {
     let p = |k: &str| cs.get_property_value(k).unwrap_or_default();
     let (bg, img, shadow) = (p("background-color"), p("background-image"), p("box-shadow"));
     if img == "none" && bg == "rgba(0, 0, 0, 0)" && shadow == "none" { return; }   // looks with no thumb (ASCII) have nothing to move
-    let (s, t) = (rect(seg), rect(to));
-    let (ox, oy, w) = (s.left() + seg.client_left() as f64, s.top() + seg.client_top() as f64, seg.client_width() as f64);
+    let (s, t, z) = (rect(seg), rect(to), zoom());
+    let (ox, oy, w) = (s.left() + seg.client_left() as f64 * z, s.top() + seg.client_top() as f64 * z, seg.client_width() as f64 * z);
     let g = el("span").c("seg-ghost").a("aria-hidden", "true").s(&format!(
         "top:{}px;height:{}px;left:{}px;right:{}px;background-color:{bg};background-image:{img};box-shadow:{shadow};border-radius:{};",
-        t.top() - oy, t.height(), t.left() - ox, w - (t.right() - ox), p("border-radius")));
+        (t.top() - oy) / z, t.height() / z, (t.left() - ox) / z, (w - (t.right() - ox)) / z, p("border-radius")));
     js::set(&g, "__to", to);
     let _ = seg.append_child(&g);
     GHOSTS.with(|m| m.set(seg, &g));
@@ -95,8 +95,8 @@ fn glide(seg: &Element, from: &DomRect, to: &Element) {
     let lead = js::obj(&[("duration", 200.into()), ("easing", ease.clone())]);
     let tail = js::obj(&[("duration", 230.into()), ("delay", 50.into()), ("easing", ease), ("fill", js::s("backwards"))]);
     let frames = |k: &str, a: f64, b: f64| js::obj(&[(k, js_sys::Array::of2(&js::s(&format!("{a}px")), &js::s(&format!("{b}px"))).into())]);
-    let a = js::call(&g, "animate", &[frames("left", from.left() - ox, t.left() - ox), if right { tail.clone() } else { lead.clone() }]);
-    let b = js::call(&g, "animate", &[frames("right", w - (from.right() - ox), w - (t.right() - ox)), if right { lead } else { tail }]);
+    let a = js::call(&g, "animate", &[frames("left", (from.left() - ox) / z, (t.left() - ox) / z), if right { tail.clone() } else { lead.clone() }]);
+    let b = js::call(&g, "animate", &[frames("right", (w - (from.right() - ox)) / z, (w - (t.right() - ox)) / z), if right { lead } else { tail }]);
     let both = Promise::all(&js_sys::Array::of2(&js::get(&a, "finished"), &js::get(&b, "finished")));
     let (seg, to, g2) = (seg.clone(), to.clone(), g.clone());
     let done = move || {
@@ -125,7 +125,7 @@ fn grow_sheets() {
             let (x, y, t) = LAST.with(|l| l.get());
             if now() - t > 1000.0 || win().inner_width().ok().and_then(|v| v.as_f64()).unwrap_or(0.0) <= 720.0 { continue; }   // keyboard, or a phone's bottom sheet
             let r = rect(&d);
-            set_style(&d, "transform-origin", &format!("{}px {}px", (x - r.left()).round(), (y - r.top()).round()));
+            set_style(&d, "transform-origin", &format!("{}px {}px", ((x - r.left()) / zoom()).round(), ((y - r.top()) / zoom()).round()));
         }
     });
 }
@@ -188,16 +188,16 @@ fn paint() {
         if p.lit != b { unset(&p.lit, "--px", "--py"); p.lit = b.clone(); }
         if let Some(b) = &b {
             let r = rect(b);
-            set_style(b, "--px", &format!("{}px", (p.x - r.left()).round()));
-            set_style(b, "--py", &format!("{}px", (p.y - r.top()).round()));
+            set_style(b, "--px", &format!("{}px", ((p.x - r.left()) / zoom()).round()));
+            set_style(b, "--py", &format!("{}px", ((p.y - r.top()) / zoom()).round()));
         }
         let m = t.as_ref().and_then(|t| closest(t, ".btn.primary:not(:disabled)"));
         if p.mag != m { unset(&p.mag, "--mag-x", "--mag-y"); p.mag = m.clone(); }
         if let Some(m) = &m {
             let q = rect(m);
             let lean = |d: f64| format!("{:.1}px", (d * 0.2).clamp(-6.0, 6.0));
-            set_style(m, "--mag-x", &lean(p.x - q.left() - q.width() / 2.0));
-            set_style(m, "--mag-y", &lean(p.y - q.top() - q.height() / 2.0));
+            set_style(m, "--mag-x", &lean((p.x - q.left() - q.width() / 2.0) / zoom()));
+            set_style(m, "--mag-y", &lean((p.y - q.top() - q.height() / 2.0) / zoom()));
         }
     });
 }

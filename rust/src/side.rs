@@ -67,8 +67,10 @@ pub fn show_tip(t: &str, x: f64, y: f64) {
     let tp = hel("tip");
     tp.set_text_content(Some(t));
     tp.set_hidden(false);
-    let iw = win().inner_width().ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
-    let ih = win().inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(0.0);
+    let z = zoom();   // the pointer and window sizes are screen pixels; left/top are zoomed CSS pixels
+    let (x, y) = (x / z, y / z);
+    let iw = win().inner_width().ok().and_then(|v| v.as_f64()).unwrap_or(0.0) / z;
+    let ih = win().inner_height().ok().and_then(|v| v.as_f64()).unwrap_or(0.0) / z;
     let _ = tp.style().set_property("left", &format!("{}px", ns((x + 12.0).min(iw - tp.offset_width() as f64 - 8.0).max(8.0))));
     let _ = tp.style().set_property("top", &format!("{}px", ns((y + 16.0).min(ih - tp.offset_height() as f64 - 8.0))));
 }

@@ -101,6 +101,11 @@ pub fn css_var(n: &str) -> String {
     let r = doc().document_element().unwrap();
     win().get_computed_style(&r).ok().flatten().map(|s| s.get_property_value(n).unwrap_or_default().trim().to_string()).unwrap_or_default()
 }
+/// The page zoom set for big screens (app.css). Positions measured on screen are divided by it before they are written back as CSS lengths.
+pub fn zoom() -> f64 {
+    win().document().and_then(|d| d.document_element()).and_then(|e| win().get_computed_style(&e).ok().flatten())
+        .and_then(|c| c.get_property_value("zoom").ok()).and_then(|v| v.parse::<f64>().ok()).filter(|z| *z > 0.0).unwrap_or(1.0)
+}
 pub fn media(q: &str) -> bool { win().match_media(q).ok().flatten().map(|m| m.matches()).unwrap_or(false) }
 
 /// Offer text as a file download. False when the browser refuses.

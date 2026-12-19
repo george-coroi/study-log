@@ -26,8 +26,10 @@ pub fn apply_critters() {
     hide(&f, k == "off");
     if k != "off" { let _ = f.set_attribute("src", &format!("ascii-animals.html?bg#{k}")); }
 }
+/// Screens too narrow or too short for the full sidebar (a tablet upright, a phone on its side) get the icon rail.
+const RAIL: &str = "(min-width: 721px) and (max-width: 900px), (min-width: 721px) and (max-height: 560px)";
 fn apply_sidebar() {
-    let c = st().u("collapsed") == "1";
+    let c = st().u("collapsed") == "1" || media(RAIL);
     toggle_class(&by_id("app"), "collapsed", c);
     let b = by_id("collapse");
     let _ = b.set_attribute("aria-label", if c { "Expand sidebar" } else { "Collapse sidebar" });
@@ -59,6 +61,7 @@ fn open_keys() { let d = dlg("keys-sheet"); if !d.open() { let _ = d.show_modal(
 fn bind() {
     for b in query_all_doc("[data-view]") { let v = attr(&b, "data-view"); on(&b, "click", move |_| set_view(&v)); }
     on_id("critter-pick", "change", |_| { let v = sel("critter-pick").value(); sm(|s| s.ui.set("animals", &v)); apply_critters(); persist(); });
+    if let Ok(Some(mq)) = win().match_media(RAIL) { on(&mq, "change", |_| apply_sidebar()); }
     on_id("collapse", "click", |_| { sm(|s| { let c = if s.u("collapsed") == "1" { "0" } else { "1" }; s.ui.set("collapsed", c); }); apply_sidebar(); persist(); });
     on_id("due-go", "click", |_| { sm(|s| s.ui.set("topicFilter", "attention")); set_view("topics"); });
     for b in kids(&by_id("look-seg")) {
