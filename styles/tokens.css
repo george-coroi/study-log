@@ -30,7 +30,7 @@
   --scrim: rgba(6, 9, 20, 0.4);
   --selection: color-mix(in srgb, var(--accent) 24%, transparent);
   --seg-thumb: #FFFFFF;
-  --critters-opacity: 0.22;
+  --critters-opacity: 0.38;   /* the animals are thin characters now, so they need more opacity than the old tiles did */
   color-scheme: light;
 
   /* Subject colours: the animal palette, fixed order */
@@ -78,7 +78,7 @@
     --accent: #6E9BFF; --accent-hover: #93B4FF; --accent-solid: #2F5FD0; --accent-solid-hover: #2752C4;
     --accent-glow: rgba(79, 134, 240, 0.45);
     --danger: #FF6B5E; --success: #2ED6A0; --scrim: rgba(0, 0, 0, 0.55); --seg-thumb: #1F2846;
-    --critters-opacity: 0.38;
+    --critters-opacity: 0.45;
     --subj-1: #79A9FF; --subj-2: #2ED6A0; --subj-3: #FFC24A; --subj-4: #FF94D8; --subj-5: #A193FF; --subj-6: #FF8A5C;
     --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 36px rgba(0, 0, 0, 0.55);
     --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.5);
@@ -95,7 +95,7 @@
   --accent: #6E9BFF; --accent-hover: #93B4FF; --accent-solid: #2F5FD0; --accent-solid-hover: #2752C4;
   --accent-glow: rgba(79, 134, 240, 0.45);
   --danger: #FF6B5E; --success: #2ED6A0; --scrim: rgba(0, 0, 0, 0.55); --seg-thumb: #1F2846;
-  --critters-opacity: 0.38;
+  --critters-opacity: 0.45;
   --subj-1: #79A9FF; --subj-2: #2ED6A0; --subj-3: #FFC24A; --subj-4: #FF94D8; --subj-5: #A193FF; --subj-6: #FF8A5C;
   --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 36px rgba(0, 0, 0, 0.55);
   --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.5);

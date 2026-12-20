@@ -46,7 +46,7 @@
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Colourful animals made of keyboard characters drifting across the screen" role="img"></canvas>
+<canvas id="c" aria-label="Colourful animals drawn in keyboard characters drifting across the screen" role="img"></canvas>
 <a class="back" href="index.html">&larr; Study Log</a>
 <nav id="tabs" aria-label="Animal"></nav>
 <div class="hint">move to nudge &middot; click to scatter</div>
@@ -286,6 +286,42 @@ function lut(sp, f) {   // cell lookup by "x,y" for one frame
   return sp.lut[f];
 }
 
+// True ASCII art: no tiles, the characters alone draw the animal. Inside, denser characters mean lighter shading;
+// along the outline, characters follow the edge ( / \ ( ) - _ ), and thin parts (legs, antennae) become line characters.
+var RAMP = [".", ":", "+=", "*x", "#%"];   // shading levels 0-4, a pair per level for a little texture
+function glyph(c, T, tx, ty, h) {
+  function at(dx, dy) { var r = T[ty + dy]; return !!(r && r[tx + dx]); }
+  var n = at(0, -1), so = at(0, 1), w = at(-1, 0), e = at(1, 0);
+  if (c.type === 3) return h < 0.5 ? "@" : "o";                       // eyes and spots
+  if (c.type === 4) return h < 0.5 ? "~" : "-";                       // see-through fins and tails
+  if (c.type === 2) {                                                 // thin dark parts: draw the line's direction
+    if (n && so && w && e) return "%";                                // a pupil inside the body
+    if ((n || so) && !w && !e) return "|";
+    if ((w || e) && !n && !so) return "-";
+    if (at(1, -1) || at(-1, 1)) return "/";
+    if (at(-1, -1) || at(1, 1)) return "\\";
+    return ".";
+  }
+  if (!n && !w) return "/"; if (!n && !e) return "\\";                // outline corners
+  if (!so && !w) return "\\"; if (!so && !e) return "/";
+  if (!n) return "-"; if (!so) return "_"; if (!w) return "("; if (!e) return ")";
+  var lvl = c.type === 1 ? 4 : Math.max(1, Math.min(3, Math.round(0.8 + c.edge * 2.4 + (h - 0.5) * 1.2)));
+  var r = RAMP[lvl]; return r.charAt(Math.floor(h * r.length) % r.length);
+}
+
+// Behind the app the page cannot see the theme, so it reads the app's background: light ground, darker ink.
+var LIGHT = false;
+function readTheme() {
+  try {
+    var m = getComputedStyle(parent.document.body).backgroundColor.match(/\d+(\.\d+)?/g);
+    var l = m ? (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 140 : false;
+    if (l !== LIGHT) { LIGHT = l; swarm.forEach(function (o) { o.ck = ""; }); if (still) requestAnimationFrame(frame); }
+  } catch (e) {}
+}
+if (BG) { readTheme(); setInterval(readTheme, 1000); }
+
+function ink(pal, lvl) { return LIGHT ? pal[[0, 1, 1, 2, 2, 5][lvl]] : pal[lvl]; }
+
 function paint(o, sp, ang, dir) {
   var pal = sp.pal, s = o.s, m = lut(sp, o.frame);
   var n = Math.ceil(Math.hypot(sp.w, sp.h)) + 1, half = (n - 1) / 2, mx = (sp.w - 1) / 2, my = (sp.h - 1) / 2;
@@ -294,29 +330,26 @@ function paint(o, sp, ang, dir) {
   var ctx = o.cv.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "700 " + Math.round(s * 0.8) + "px ui-monospace, 'Cascadia Mono', Consolas, monospace";
-  if (!BG) {   // a soft glow on the full-screen page only; behind the app it reads as a smudge
-    var r = n * s / 2, g = ctx.createRadialGradient(r, r, 0, r, r, r);
-    g.addColorStop(0, rgba(pal[2], 0.18)); g.addColorStop(1, rgba(pal[2], 0));
-    ctx.fillStyle = g; ctx.fillRect(0, 0, r * 2, r * 2);
+  ctx.font = "700 " + Math.max(7, Math.round(s * 1.3)) + "px ui-monospace, 'Cascadia Mono', Consolas, monospace";
+  var cs = Math.cos(ang), sn = Math.sin(ang), T = [];
+  for (var ty = 0; ty < n; ty++) {   // turn the sprite on the grid first, so the outline is worked out on what is drawn
+    T.push([]);
+    for (var tx = 0; tx < n; tx++) {
+      var dx = tx - half, dy = ty - half;
+      var sx = Math.round(cs * dx + sn * dy + mx), sy = Math.round(-sn * dx + cs * dy + my);
+      if (dir < 0) sx = sp.w - 1 - sx;
+      T[ty].push(m[sx + "," + sy] || null);
+    }
   }
-  var cs = Math.cos(ang), sn = Math.sin(ang), gap = s > 8 ? 1.5 : 1;
-  for (var ty = 0; ty < n; ty++) for (var tx = 0; tx < n; tx++) {
-    var dx = tx - half, dy = ty - half;
-    var sx = Math.round(cs * dx + sn * dy + mx), sy = Math.round(-sn * dx + cs * dy + my);
-    if (dir < 0) sx = sp.w - 1 - sx;
-    var c = m[sx + "," + sy]; if (!c) continue;
+  if (!BG && !LIGHT) { ctx.shadowColor = rgba(pal[2], 0.55); ctx.shadowBlur = s * 0.6; }   // a faint glow on the full-screen page
+  for (ty = 0; ty < n; ty++) for (tx = 0; tx < n; tx++) {
+    var c = T[ty][tx]; if (!c) continue;
     var h = hash(o.seed, c.i, 7);
     var lvl = c.type === 3 ? 5 : c.type === 2 ? 0 : c.type === 1 ? 4 : c.type === 4 ? 3 : Math.max(1, Math.min(4, Math.round(1.2 + c.edge * 2.2 + (h - 0.5) * 1.4)));
-    var px = tx * s, py = ty * s;
-    ctx.globalAlpha = c.type === 4 ? 0.92 : 1;   // fins and tails are slightly see-through
-    ctx.fillStyle = pal[lvl];
-    ctx.fillRect(px + gap / 2, py + gap / 2, s - gap, s - gap);
-    ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fillRect(px + gap / 2, py + gap / 2, s - gap, Math.max(1, Math.round(s * 0.15)));   // top-edge highlight
-    if (s >= 8) {   // each tile keeps its own keyboard character, so the animal reads steady instead of fizzing
-      ctx.fillStyle = lvl === 5 ? "rgba(0,0,0,0.4)" : lvl >= 3 ? rgba(pal[0], 0.55) : rgba(pal[4], 0.5);
-      ctx.fillText(CHARS.charAt(Math.floor(hash(o.seed, c.i, 3) * CHARS.length)), px + s / 2, py + s / 2 + 0.5);
-    }
+    var ch = glyph(c, T, tx, ty, h);
+    ctx.fillStyle = c.type === 2 && !LIGHT ? pal[1] : ink(pal, lvl);
+    if (ch === "_") ctx.fillText(ch, tx * s + s / 2, ty * s + s * 0.15);   // an underscore sits on the cell's floor
+    else ctx.fillText(ch, tx * s + s / 2, ty * s + s / 2 + 0.5);
   }
 }
 
