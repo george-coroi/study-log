@@ -35,8 +35,21 @@ fn apply_sidebar() {
     let _ = b.set_attribute("aria-label", if c { "Expand sidebar" } else { "Collapse sidebar" });
     set_title(&b, if c { "Expand sidebar" } else { "Collapse sidebar" });
 }
+/// Pages in nav order; Topics only while the topic list is on.
+fn shown_views() -> Vec<&'static str> { let on = topics::enabled(&st()); VIEWS.iter().copied().filter(|v| on || *v != "topics").collect() }
+/// Show or hide everything that belongs to the topic list: its tab, the garden card and the shortcut list.
+fn apply_topics() {
+    let on = topics::enabled(&st());
+    for b in query_all_doc(".nav-item[data-view=\"topics\"]") { hide(&b, !on); }
+    if let Some(g) = by_id("garden").parent_element() { hide(&g, !on); }
+    let views = shown_views();
+    set_text(&by_id("keys-max"), &views.len().to_string());
+    let names: Vec<String> = views.iter().filter_map(|v| query(&format!(".nav-item[data-view=\"{v}\"] .lbl")).map(|e| text_of(&e))).collect();
+    set_text(&by_id("keys-pages"), &names.join(", "));
+    if !on && st().u("view") == "topics" { set_view("study"); }
+}
 pub fn set_view(v: &str) {
-    let v = if VIEWS.contains(&v) { v } else { "study" };
+    let v = if shown_views().contains(&v) { v } else { "study" };
     sm(|s| s.ui.set("view", v));
     for n in VIEWS { hide(&by_id(&format!("view-{n}")), n != v); }
     for b in query_all_doc(".nav-item") {
@@ -51,6 +64,7 @@ pub fn set_view(v: &str) {
     win().scroll_to_with_x_and_y(0.0, 0.0);
 }
 pub fn render_all() {
+    apply_topics();
     study::render_timer(); study::render_today(); tasks::render_tasks(); stats::render_stats(); topics::render_topics(); grades::render_grades(); side::render_side();
     if st().u("view") == "plan" { plan::render_plan(); }
 }
@@ -90,8 +104,8 @@ fn bind() {
         if query("dialog[open]").is_some() { return; }   // dialogs close themselves with Esc
         let key = k.key();
         if key == " " { if tag == "BUTTON" || tag == "A" { return; } k.prevent_default(); if study::running() { study::pause(); } else { study::start(); } return; }
-        let views = ["study", "tasks", "topics", "plan", "orbit", "grades", "settings"];
-        if key.len() == 1 { if let Some(n) = key.chars().next().and_then(|c| c.to_digit(10)) { if (1..=7).contains(&n) { set_view(views[n as usize - 1]); return; } } }
+        let views = shown_views();
+        if key.len() == 1 { if let Some(n) = key.chars().next().and_then(|c| c.to_digit(10)) { if n >= 1 && (n as usize) <= views.len() { set_view(views[n as usize - 1]); return; } } }
         if key == "n" || key == "N" || key == "/" { k.prevent_default(); set_view("tasks"); focus(&by_id("task-text")); return; }
         if key == "p" || key == "P" {
             let cur = st().u("palette").to_string();

@@ -297,6 +297,8 @@ dialog.setup[open] { display: flex; flex-direction: column; }
 .setup-actions #setup-skip { margin-right: auto; }
 .setup-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 10rem); gap: var(--s-3); align-items: center; }
 .setup-row.tgt { grid-template-columns: minmax(0, 1fr) 8.5rem; }
+.setup-row.opt { grid-template-columns: auto minmax(0, 1fr); }
+.setup-body > .block + .block { margin-top: var(--s-3); }
 .setup-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
 .setup-row label { min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
 .setup-row .sec { display: block; font-size: var(--fs-13); color: var(--text-2); }

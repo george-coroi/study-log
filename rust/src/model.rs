@@ -16,10 +16,12 @@ const SUBJECTS: [&str; 16] = ["Maths", "Further Maths", "English Literature", "E
 const ACTS: [&str; 5] = ["Coursework", "Revision", "Practice questions", "Past papers", "Homework"];
 
 /// Settings: name, default, and the range its control allows (None: any number from 0).
-pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 17] = [
+pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 18] = [
     ("focus", 25.0, Some((1.0, 180.0))), ("short", 5.0, Some((1.0, 60.0))), ("long", 15.0, Some((1.0, 120.0))), ("every", 4.0, Some((2.0, 12.0))),
     ("timerMinutes", 45.0, Some((1.0, 600.0))), ("staleDays", 14.0, Some((1.0, 90.0))), ("goalMinutes", 120.0, Some((5.0, 600.0))),
     ("subjectsV3", 0.0, None), ("setupDone", 0.0, None), ("colourSeq", 16.0, None),
+    // the GCSE topic list and its Topics tab: on for saves from before it was optional, off on a new device until setup turns it on
+    ("topicList", 1.0, Some((0.0, 1.0))),
     // timetable builder: days as bits (Mon = 1), free time in minutes after midnight, block and break lengths in minutes
     ("ttDays", 127.0, Some((0.0, 127.0))), ("ttWdFrom", 1020.0, Some((0.0, 1440.0))), ("ttWdTo", 1200.0, Some((0.0, 1440.0))),
     ("ttWeFrom", 600.0, Some((0.0, 1440.0))), ("ttWeTo", 780.0, Some((0.0, 1440.0))), ("ttBlock", 45.0, Some((5.0, 240.0))), ("ttBreak", 10.0, Some((0.0, 120.0))),
@@ -322,7 +324,9 @@ fn copy_numbers(base: &mut Value, d: &Value) {
 /// The page's saved copy, read as the old app did.
 pub fn load(raw: Option<String>) -> State {
     let mut base = serde_json::to_value(defaults()).unwrap();
-    if let Some(d) = raw.and_then(|r| serde_json::from_str::<Value>(&r).ok()).filter(|d| d.is_object()) {
+    let saved = raw.and_then(|r| serde_json::from_str::<Value>(&r).ok()).filter(|d| d.is_object());
+    if saved.is_none() { base["settings"]["topicList"] = Value::from(0); }
+    if let Some(d) = saved {
         for k in LIST_KEYS { if d.get(k).map(|x| x.is_array()).unwrap_or(false) { base[k] = d[k].clone(); } }
         copy_numbers(&mut base, &d);
         if truthy(d.get("ui")) {
@@ -377,6 +381,8 @@ pub fn apply(cur: &State, d: &Value) -> State {
     copy_numbers(&mut base, d);
     // an older cloud copy: run the new-subjects step on it too
     if !d.get("settings").map(|s| s.get("subjectsV3").map(|x| x.is_number()).unwrap_or(false)).unwrap_or(false) { base["settings"]["subjectsV3"] = Value::from(0); }
+    // a cloud copy from before the topic list was optional: that account had it
+    if !d.get("settings").map(|s| s.get("topicList").map(|x| x.is_number()).unwrap_or(false)).unwrap_or(false) { base["settings"]["topicList"] = Value::from(1); }
     // never let an older or unfinished cloud copy switch the guide back on
     let now_done = base["settings"]["setupDone"].as_f64().unwrap_or(0.0);
     if was_done > now_done { base["settings"]["setupDone"] = serde_json::to_value(Num(was_done)).unwrap(); }

@@ -51,6 +51,7 @@ pub fn render_settings() {
     for b in kids(&by_id("look-seg")) { pressed(&b, attr(&b, "data-lk") == s.u("look")); }
     sel("critter-pick").set_value(s.u("animals"));
     for b in kids(&by_id("pal-seg")) { pressed(&b, attr(&b, "data-pal") == s.u("palette")); }
+    inp("topics-on").set_checked(topics::enabled(&s));
 }
 
 pub fn data_json(pretty: bool) -> String {
@@ -115,13 +116,14 @@ pub fn bind() {
             inp("import-file").set_value("");
         });
     });
+    on_id("topics-on", "change", |_| { let v = inp("topics-on").checked(); sm(|s| s.settings.set("topicList", if v { 1.0 } else { 0.0 })); persist(); after_list_change(); });
     bind_setup();
 }
 
 /* ---------- first-run setup guide (optional; Settings > Run setup again) ---------- */
 #[derive(Clone)]
 struct Row { name: String, subj: Option<String>, on: bool, board: String }
-struct Setup { step: usize, rows: Vec<Row>, auto: bool, goal: String }
+struct Setup { step: usize, rows: Vec<Row>, auto: bool, goal: String, topics: bool }
 static SETUP: G<Setup> = G::new();
 fn su<R>(f: impl FnOnce(&mut Setup) -> R) -> R { f(&mut SETUP.get_mut()) }
 
@@ -146,6 +148,13 @@ fn setup_rows() -> Vec<Row> {
 fn setup_msg(msg: &str) { if let Some(m) = opt_id("setup-msg") { set_text(&m, msg); } }
 fn subjects_step(body: &web_sys::Element) {
     let _ = body.append_child(&el("p").c("note").t("Tick the subjects you take and pick each exam board. You can change this later in Settings."));
+    // the GCSE topic list is optional, so only people who want it get the Topics tab
+    let tb = el("div").c("block");
+    let tc = input(el("input").a("type", "checkbox").a("id", "su-topics"));
+    tc.set_checked(su(|x| x.topics));
+    { let c2 = tc.clone(); on(&tc, "change", move |_| { let v = c2.checked(); su(|x| x.topics = v); }); }
+    let _ = tb.append_child(&el("div").c("row setup-row opt").k(&tc).k(&el("label").a("for", "su-topics").t("GCSE topic list").k(&el("span").c("sec").t("Adds a Topics tab where you rate how well you know each topic in your exam specifications."))));
+    let _ = body.append_child(&tb);
     let block = el("div").c("block");
     let rows = su(|x| x.rows.clone());
     for (i, r) in rows.iter().enumerate() {
@@ -226,7 +235,8 @@ pub fn open_setup(auto: bool) {
     if d.open() { return; }
     if auto && query("dialog[open]").is_some() { return; }
     let rows = setup_rows();
-    SETUP.put(Some(Setup { step: 0, rows, auto, goal: String::new() }));
+    let topics = topics::enabled(&st());
+    SETUP.put(Some(Setup { step: 0, rows, auto, goal: String::new(), topics }));
     render_setup(false);
     let _ = d.show_modal();
     focus(&by_id("setup-title"));
@@ -238,7 +248,8 @@ fn setup_skip() {
     toast("You can run setup again from Settings.");
 }
 fn apply_subjects() {
-    let rows = su(|x| x.rows.clone());
+    let (rows, topics) = su(|x| (x.rows.clone(), x.topics));
+    sm(|s| s.settings.set("topicList", if topics { 1.0 } else { 0.0 }));
     sm(|s| for r in rows {
         match (&r.subj, r.on) {
             (None, true) => { let c = s.n("colourSeq"); s.subjects.push(Subject { id: uid(), name: r.name.clone(), c: c % 6.0, board: r.board.clone(), extra: Extra::new() }); s.settings.set("colourSeq", c + 1.0); }

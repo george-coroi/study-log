@@ -3,7 +3,9 @@ use crate::prelude::*;
 
 /// Only topics for subjects on your list. Ratings for removed subjects are kept, so adding the subject back restores them.
 pub fn picked(s: &State, name: &str) -> bool { let n = name.to_lowercase(); s.subjects.iter().any(|x| x.name.to_lowercase() == n) }
-pub fn my_mods(s: &State) -> Vec<&Module> { s.modules.iter().filter(|m| picked(s, &m.subject)).collect() }
+/// The GCSE topic list is optional (setup or Settings); while it is off nothing else counts or suggests topics.
+pub fn enabled(s: &State) -> bool { s.n("topicList") != 0.0 }
+pub fn my_mods(s: &State) -> Vec<&Module> { if !enabled(s) { return vec![]; } s.modules.iter().filter(|m| picked(s, &m.subject)).collect() }
 pub fn is_due(s: &State, t: &Topic) -> bool {
     t.level > 0 && match &t.revised { None => true, Some(r) if r.is_empty() => true, Some(r) => days_since(r) > s.n("staleDays") }
 }

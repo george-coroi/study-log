@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Pixelify+Sans:wght@500;600&display=swap">
 <link rel="stylesheet" href="styles/tokens.css?v=78fd95b3f0">
-<link rel="stylesheet" href="styles/app.css?v=45ab4a55f3">
+<link rel="stylesheet" href="styles/app.css?v=f6d1910315">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:opsz,wght@14..32,200..700&family=Mona+Sans:wdth,wght@75..125,400..900&display=swap">
 <link rel="stylesheet" href="styles/minimal.css?v=36e3b88cc0">
 <link rel="stylesheet" href="styles/swiss.css?v=c2a3607c1d">
@@ -354,6 +354,7 @@
               </form>
             </div>
             <p class="note" style="margin-top:var(--s-2)">Removing a subject keeps its past sessions in your totals.</p>
+            <div class="block pad" style="margin-top:var(--s-4)"><label class="slot-done"><input type="checkbox" id="topics-on"> <span>GCSE topic list<span class="note" style="display:block">Adds the Topics tab, where you rate how well you know each topic in your exam specifications.</span></span></label></div>
             <div style="margin-top:var(--s-3)"><button type="button" class="btn" id="setup-again">Run setup again</button></div>
           </div>
           <div>
@@ -421,7 +422,7 @@
           <div>
             <h2>Keyboard</h2>
             <div class="block pad">
-              <p class="note">Space starts the timer, 1 to 7 switch pages, N adds a task, P changes the colour theme. Press ? any time to see them all.</p>
+              <p class="note">Space starts the timer, the number keys switch pages, N adds a task, P changes the colour theme. Press ? any time to see them all.</p>
               <div style="margin-top:var(--s-3)"><button type="button" class="btn" id="keys-open">Show shortcuts</button></div>
             </div>
           </div>
@@ -509,7 +510,7 @@
   <div class="sheet-head"><h2 id="keys-title">Keyboard shortcuts</h2><button type="button" class="x" id="keys-close" aria-label="Close">&times;</button></div>
   <dl class="keys">
     <dt><kbd>Space</kbd></dt><dd>Start or pause the timer</dd>
-    <dt><kbd>1</kbd> to <kbd>7</kbd></dt><dd>Study, Tasks, Topics, Plan, Habits, Progress, Settings</dd>
+    <dt><kbd>1</kbd> to <kbd id="keys-max">7</kbd></dt><dd id="keys-pages">Study, Tasks, Topics, Plan, Habits, Progress, Settings</dd>
     <dt><kbd>N</kbd> or <kbd>/</kbd></dt><dd>Add a new task</dd>
     <dt><kbd>P</kbd></dt><dd>Next colour theme</dd>
     <dt><kbd>D</kbd></dt><dd>Switch light and dark</dd>
@@ -559,6 +560,6 @@
 <!-- Minimal look: a live status line along the bottom (status.rs) -->
 <div class="status-bar" id="status-bar" aria-hidden="true"><span id="sb-left"></span><span id="sb-bar"></span><span id="sb-right"></span></div>
 
-<script type="module" src="boot.js?v=f2e9abadcf"></script>
+<script type="module" src="boot.js?v=a063e29f5b"></script>
 </body>
 </html>
