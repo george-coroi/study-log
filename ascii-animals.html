@@ -56,7 +56,6 @@ var BG = location.search.indexOf("bg") >= 0;
 if (BG) document.documentElement.classList.add("bg");
 </script>
 <script src="sprites.js"></script>
-<script>SIZES = [10, 12, 15, 18];   // chunky characters need bigger animals: each is roughly 25 to 40 characters across</script>
 <script>
 
 
@@ -101,7 +100,7 @@ function spawn(k) {
 }
 function reset() {
   swarm = []; BASE = {};
-  var scale = BG ? 0.45 : 0.75;   // a calmer swarm behind the app
+  var scale = BG ? 0.6 : 1;   // a calmer swarm behind the app
   if (kind === "all") ORDER.forEach(function (k) { for (var i = 0; i < Math.ceil(COUNT[k] / 2.5 * scale); i++) swarm.push(spawn(k)); });
   else for (var i = 0; i < Math.ceil(COUNT[kind] * scale); i++) swarm.push(spawn(kind));
   swarm.sort(function (a, b) { return a.s - b.s; });   // far (small) ones behind near (big) ones
@@ -168,7 +167,7 @@ function step(o, t, dt) {
       var beat = Math.max(0, Math.sin(o.ph * Math.PI * 2));
       var spd = c.speed * pace * (0.7 + 0.6 * beat);
       tx += Math.cos(o.heading) * spd; ty += Math.sin(o.heading) * spd - beat * 0.35 * pace + 0.12;
-      face = Math.max(-0.45, Math.min(0.45, o.vx * 0.3));   // leans into the way it is going
+      face = 0;   // stays upright: a turned sprite loses its thin wing lines
       break;
     case "jellyfish":
       // Pulse: a strong push while the bell contracts, then a slow coast and gentle sink.
@@ -177,7 +176,7 @@ function step(o, t, dt) {
       var thrust = Math.max(0, Math.sin((p - 0.25) * Math.PI * 2)) * 2.0 * pace;   // push while the bell squeezes
       tx += Math.cos(o.heading) * thrust; ty += Math.sin(o.heading) * thrust + 0.22;
       k = thrust > 0 ? 0.07 : 0.02;
-      face = Math.max(-0.4, Math.min(0.4, o.vx * 0.25));
+      face = 0;   // the bell stays upright, so the tentacles keep their shape
       break;
     case "dragonfly":
       // Hover in place, then dart in a new direction and stop dead.
@@ -227,7 +226,7 @@ function step(o, t, dt) {
   // Ground animals keep apart too: a frog or crab that walks into another turns round.
   if (onGround) for (var g2 = 0; g2 < swarm.length; g2++) {
     var r2 = swarm[g2]; if (r2 === o || (r2.k !== "frog" && r2.k !== "crab")) continue;
-    var gx = r2.x - o.x, room3 = (w + SPRITES[r2.k].w * r2.s) * 0.75;
+    var gx = r2.x - o.x, room3 = (w + SPRITES[r2.k].w * r2.s) * 0.55;
     if (Math.abs(gx) < room3 && Math.abs(r2.gy - o.gy) < (h + SPRITES[r2.k].h * r2.s) * 0.5) { tx -= Math.sign(gx || 1) * (1 - Math.abs(gx) / room3) * 2; if (o.mode) o.dir = gx > 0 ? -1 : 1; }
   }
 
@@ -246,7 +245,7 @@ function step(o, t, dt) {
   else o.y += (o.vy + o.ky) * dt;
   o.kx *= Math.pow(0.9, dt); o.ky *= Math.pow(0.9, dt);
 
-  if (o.k === "crane") face = sideFacing(o) * 0.6;
+  if (o.k === "crane") { sideFacing(o); face = 0; }   // side view: mirror to face the way it flies, no tilt
   else if (o.k !== "frog" && o.k !== "crab") o.dir = 1;
   o.ang = towardAng(o.ang, face, 0.12 * dt);         // turn smoothly, never snap
 
@@ -267,37 +266,47 @@ function burst(x, y) {
   });
 }
 
-// ASCII the way it is drawn by hand. Each animal is a simple smooth silhouette, sampled on a grid of chunky character cells.
-// Cells on the outline get a character that follows the edge ( / \ | - _ ); inside, a mix of letters and symbols gets
-// denser with brightness ( : ~ < > [ ] { } a e o u n  then  $ B & 8 % # @ ); thin parts (legs, antennae, tentacles)
-// become line characters. The characters take the animal's colours and glow softly on a dark ground.
-var CW = 5.6, CH = 10, FONT = 9.5, TMP = document.createElement("canvas");
-var TEX = [":.~'", "<>[]{}=+", "aeounc()", "0Q8&B$%#@"], CHARS2 = "|-_/\\." + TEX.join(""), ATL = {};
-// Every character drawn once per animal colour (the six palette colours, plain and lifted toward white), so painting is just copying
-// little pictures: no text drawing and no colouring pass.
-function shades(k) {
-  var pal = SPRITES[k].pal, out = [];
-  pal.forEach(function (hex) {
-    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    if (LIGHT) { out.push([r * 0.62, g * 0.62, b * 0.62]); out.push([r * 0.5, g * 0.5, b * 0.5]); }
-    else { var m = 255 / Math.max(1, r, g, b) * 0.95; m = Math.max(1, m); out.push([Math.min(255, r * m), Math.min(255, g * m), Math.min(255, b * m)]); out.push([r + (255 - r) * 0.35, g + (255 - g) * 0.35, b + (255 - b) * 0.35]); }
-  });
-  return out;
+// Pixel art never rotates freely: the heading is rounded to 16 steps (with a little hysteresis so it does not flicker
+// between two), and the turned sprite is redrawn cell by cell on the same square grid, so every tile stays upright.
+var STEP = Math.PI / 8;
+function draw(o, t) {
+  var sp = SPRITES[o.k], s = o.s, q = o.q || 0;
+  if (Math.abs(wrapAng(o.ang - q * STEP)) > STEP * 0.65) q = o.q = Math.round(o.ang / STEP);
+  var key = o.frame + ":" + q + ":" + o.dir + ":" + dpr;
+  if (o.ck !== key) { o.ck = key; paint(o, sp, q * STEP, o.dir); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.6 + 0.4 * o.depth;
+  var d = o.cv.width;   // drawn 1:1 on whole device pixels, so the tiles stay sharp
+  ctx.drawImage(o.cv, Math.round(o.x * dpr - d / 2), Math.round(o.y * dpr - d / 2));
 }
-function atlas(k) {
-  var key = k + ":" + dpr + ":" + LIGHT;
-  if (ATL[key]) return ATL[key];
-  var sh = shades(k), aw = Math.ceil(CW * dpr), ah = Math.ceil(CH * dpr), cv = document.createElement("canvas"), a;
-  cv.width = aw * CHARS2.length; cv.height = ah * sh.length; a = cv.getContext("2d");
-  a.textAlign = "center"; a.textBaseline = "middle"; a.font = "600 " + (FONT * dpr) + "px ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Consolas, monospace";
-  sh.forEach(function (c, row) { a.fillStyle = "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")"; for (var i = 0; i < CHARS2.length; i++) a.fillText(CHARS2.charAt(i), aw * i + aw / 2, ah * row + ah / 2 + 0.5 * dpr); });
-  ATL[key] = { cv: cv, aw: aw, ah: ah, sh: sh };
-  return ATL[key];
+
+function lut(sp, f) {   // cell lookup by "x,y" for one frame
+  sp.lut = sp.lut || [];
+  if (!sp.lut[f]) { var m = {}; sp.cells[f].forEach(function (c, i) { c.i = i; m[c.x + "," + c.y] = c; }); sp.lut[f] = m; }
+  return sp.lut[f];
 }
-function nearest(sh, r, g, b) {   // the palette colour closest to a cell's colour (even rows: plain shades)
-  var best = 0, bd = 1e9;
-  for (var i = 0; i < sh.length; i += 2) { var dr = sh[i][0] - r, dg = sh[i][1] - g, db = sh[i][2] - b, dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = i; } }
-  return best;
+
+// True ASCII art: no tiles, the characters alone draw the animal. Inside, denser characters mean lighter shading;
+// along the outline, characters follow the edge ( / \ ( ) - _ ), and thin parts (legs, antennae) become line characters.
+var RAMP = [".", ":", "+=", "*x", "#%"];   // shading levels 0-4, a pair per level for a little texture
+function glyph(c, T, tx, ty, h) {
+  function at(dx, dy) { var r = T[ty + dy]; return !!(r && r[tx + dx]); }
+  var n = at(0, -1), so = at(0, 1), w = at(-1, 0), e = at(1, 0);
+  if (c.type === 3) return h < 0.5 ? "@" : "o";                       // eyes and spots
+  if (c.type === 4) return h < 0.5 ? "~" : "-";                       // see-through fins and tails
+  if (c.type === 2) {                                                 // thin dark parts: draw the line's direction
+    if (n && so && w && e) return "%";                                // a pupil inside the body
+    if ((n || so) && !w && !e) return "|";
+    if ((w || e) && !n && !so) return "-";
+    if (at(1, -1) || at(-1, 1)) return "/";
+    if (at(-1, -1) || at(1, 1)) return "\\";
+    return ".";
+  }
+  if (!n && !w) return "/"; if (!n && !e) return "\\";                // outline corners
+  if (!so && !w) return "\\"; if (!so && !e) return "/";
+  if (!n) return "-"; if (!so) return "_"; if (!w) return "("; if (!e) return ")";
+  var lvl = c.type === 1 ? 4 : Math.max(1, Math.min(3, Math.round(0.8 + c.edge * 2.4 + (h - 0.5) * 1.2)));
+  var r = RAMP[lvl]; return r.charAt(Math.floor(h * r.length) % r.length);
 }
 
 // Behind the app the page cannot see the theme, so it reads the app's background: light ground, darker ink.
@@ -306,226 +315,42 @@ function readTheme() {
   try {
     var m = getComputedStyle(parent.document.body).backgroundColor.match(/\d+(\.\d+)?/g);
     var l = m ? (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 140 : false;
-    if (l !== LIGHT) { LIGHT = l; swarm.forEach(function (o) { o.next2 = 0; }); if (still) requestAnimationFrame(frame); }
+    if (l !== LIGHT) { LIGHT = l; swarm.forEach(function (o) { o.ck = ""; }); if (still) requestAnimationFrame(frame); }
   } catch (e) {}
 }
 if (BG) { readTheme(); setInterval(readTheme, 1000); }
 
-function P(k, i) { var p = SPRITES[k].pal; return LIGHT ? p[[0, 0, 1, 1, 2, 5][i]] : p[i]; }
-function stops(gr, list) { list.forEach(function (s) { gr.addColorStop(s[0], s[1]); }); return gr; }
-function lin(g, x0, y0, x1, y1, list) { return stops(g.createLinearGradient(x0, y0, x1, y1), list); }
-function rad(g, x, y, r, list) { return stops(g.createRadialGradient(x, y, 0, x, y, r), list); }
-function ell(g, x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, Math.PI * 2); }
-var TAU = Math.PI * 2;
+function ink(pal, lvl) { return LIGHT ? pal[[0, 1, 1, 2, 2, 5][lvl]] : pal[lvl]; }
 
-// The animals, drawn in their footprint W x H around (0, 0): side views face right, top views face up (or right for the koi and dragonfly).
-var DRAW = {
-  butterfly: function (g, o, t, W, H) {
-    var k = "butterfly", f = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.cos(TAU * o.ph), 0.45);   // wings rest open longer than closed
-    [1, -1].forEach(function (sd) {
-      g.save(); g.scale(sd * f, 1);
-      // forewing: broad and rounded at the top corner; hindwing: a smaller rounded lobe below, with a notch between them
-      var fore = new Path2D(); fore.moveTo(W * 0.03, -H * 0.06);
-      fore.bezierCurveTo(W * 0.08, -H * 0.4, W * 0.28, -H * 0.56, W * 0.44, -H * 0.5);
-      fore.bezierCurveTo(W * 0.54, -H * 0.46, W * 0.5, -H * 0.2, W * 0.4, -H * 0.04);
-      fore.quadraticCurveTo(W * 0.22, H * 0.02, W * 0.03, H * 0.02); fore.closePath();
-      var hind = new Path2D(); hind.moveTo(W * 0.03, H * 0.04);
-      hind.quadraticCurveTo(W * 0.24, H * 0.0, W * 0.34, H * 0.12);
-      hind.bezierCurveTo(W * 0.42, H * 0.24, W * 0.34, H * 0.44, W * 0.2, H * 0.46);
-      hind.quadraticCurveTo(W * 0.07, H * 0.47, W * 0.03, H * 0.3); hind.closePath();
-      [hind, fore].forEach(function (wg, wi) {
-        g.fillStyle = rad(g, W * 0.06, wi ? -H * 0.08 : H * 0.08, W * (wi ? 0.5 : 0.36), [[0, P(k, 4)], [0.35, P(k, 3)], [0.75, P(k, 2)], [1, P(k, 1)]]); g.fill(wg);
-      });
-      g.fillStyle = P(k, 5); ell(g, W * 0.33, -H * 0.33, W * 0.05, W * 0.05); g.fill(); ell(g, W * 0.22, H * 0.27, W * 0.04, W * 0.04); g.fill();
-      g.fillStyle = P(k, 4); [[0.42, -0.42], [0.46, -0.3], [0.44, -0.18]].forEach(function (q) { ell(g, W * q[0], H * q[1], W * 0.018, W * 0.018); g.fill(); });
-      g.restore();
-    });
-    g.fillStyle = P(k, 3); ell(g, 0, H * 0.06, W * 0.03, H * 0.3); g.fill(); ell(g, 0, -H * 0.12, W * 0.04, H * 0.08); g.fill(); ell(g, 0, -H * 0.23, W * 0.035, W * 0.035); g.fill();
-    g.strokeStyle = P(k, 3); g.lineWidth = W * 0.022; g.lineCap = "round";
-    [1, -1].forEach(function (sd) { g.beginPath(); g.moveTo(sd * W * 0.01, -H * 0.26); g.quadraticCurveTo(sd * W * 0.04, -H * 0.5, sd * W * 0.14, -H * 0.6); g.stroke(); ell(g, sd * W * 0.14, -H * 0.6, W * 0.025, W * 0.025); g.fillStyle = P(k, 4); g.fill(); });
-  },
-  jellyfish: function (g, o, t, W, H) {
-    var k = "jellyfish", p = o.ph, s = 0.5 + 0.5 * Math.sin(TAU * p), rx = W * (0.36 + 0.1 * s), ry = H * (0.27 - 0.06 * s), top = -H * 0.5 + 2, rim = top + ry;
-    g.lineCap = "round";
-    for (var kk = 0; kk < 6; kk++) {   // tentacles: a wave runs down each one
-      var x0 = (kk / 5 - 0.5) * rx * 1.6, L = H * (0.52 + 0.1 * s + 0.06 * (kk % 2));
-      g.beginPath(); g.moveTo(x0, rim);
-      for (var j = 1; j <= 20; j++) { var u = j / 20; g.lineTo(x0 + Math.sin(TAU * p - u * 4.5 + kk * 1.1) * (W * 0.02 + u * W * 0.06), rim + u * L); }
-      g.strokeStyle = P(k, 3); g.lineWidth = W * 0.035; g.stroke();
+function paint(o, sp, ang, dir) {
+  var pal = sp.pal, s = o.s, m = lut(sp, o.frame);
+  var n = Math.ceil(Math.hypot(sp.w, sp.h)) + 1, half = (n - 1) / 2, mx = (sp.w - 1) / 2, my = (sp.h - 1) / 2;
+  if (!o.cv) o.cv = document.createElement("canvas");
+  o.cv.width = o.cv.height = Math.ceil(n * s * dpr);   // setting the size also clears it
+  var ctx = o.cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "700 " + Math.max(7, Math.round(s * 1.3)) + "px ui-monospace, 'Cascadia Mono', Consolas, monospace";
+  var cs = Math.cos(ang), sn = Math.sin(ang), T = [];
+  for (var ty = 0; ty < n; ty++) {   // turn the sprite on the grid first, so the outline is worked out on what is drawn
+    T.push([]);
+    for (var tx = 0; tx < n; tx++) {
+      var dx = tx - half, dy = ty - half;
+      var sx = Math.round(cs * dx + sn * dy + mx), sy = Math.round(-sn * dx + cs * dy + my);
+      if (dir < 0) sx = sp.w - 1 - sx;
+      T[ty].push(m[sx + "," + sy] || null);
     }
-    [-1, 1].forEach(function (sd) {   // two frilled arms in the middle
-      g.beginPath(); g.moveTo(sd * rx * 0.12, rim);
-      for (var j = 1; j <= 20; j++) { var u = j / 20; g.lineTo(sd * rx * 0.12 + Math.sin(TAU * p - u * 3.5 + sd) * (W * 0.03 + u * W * 0.05), rim + u * H * 0.42); }
-      g.strokeStyle = P(k, 4); g.lineWidth = W * 0.09; g.stroke();
-    });
-    g.beginPath(); g.ellipse(0, rim, rx, ry, 0, Math.PI, TAU);
-    for (var i = 1; i <= 7; i++) { var xx = rx - 2 * rx * i / 7; g.quadraticCurveTo(xx + rx / 7, rim + ry * 0.25, xx, rim); }
-    g.fillStyle = rad(g, -rx * 0.3, top + ry * 0.35, rx * 1.3, [[0, P(k, 5)], [0.3, P(k, 4)], [0.65, P(k, 3)], [1, P(k, 2)]]); g.fill();
-  },
-  dragonfly: function (g, o, t, W, H) {
-    var k = "dragonfly", f = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(TAU * o.ph));
-    [[0.21, 0.35], [0.07, -0.3]].forEach(function (wd) {
-      [1, -1].forEach(function (sd) {
-        g.save(); g.translate(W * wd[0], 0); g.rotate(-sd * wd[1]);
-        ell(g, 0, sd * H * 0.3 * f, W * 0.05, H * 0.3 * f);
-        g.globalAlpha = 0.42; g.fillStyle = P(k, 4); g.fill(); g.globalAlpha = 0.8; g.strokeStyle = P(k, 3); g.lineWidth = W * 0.01; g.stroke();
-        g.restore();
-      });
-    });
-    g.globalAlpha = 1;
-    g.beginPath(); g.moveTo(W * 0.1, -H * 0.07); g.lineTo(-W * 0.47, -H * 0.028); g.quadraticCurveTo(-W * 0.52, 0, -W * 0.47, H * 0.028); g.lineTo(W * 0.1, H * 0.07); g.closePath();
-    g.fillStyle = lin(g, -W * 0.5, 0, W * 0.1, 0, [[0, P(k, 1)], [0.6, P(k, 2)], [1, P(k, 3)]]); g.fill();
-    g.fillStyle = P(k, 2); ell(g, W * 0.17, 0, W * 0.09, H * 0.13); g.fill();
-    g.fillStyle = P(k, 5); ell(g, W * 0.3, -H * 0.08, W * 0.045, H * 0.09); g.fill(); ell(g, W * 0.3, H * 0.08, W * 0.045, H * 0.09); g.fill();
-  },
-  koi: function (g, o, t, W, H) {
-    var k = "koi", p = o.ph, u0 = H / 13;
-    function sp(u) { return { x: (10.5 - u * 16) * W / 26, y: (0.1 + 1.15 * u * u) * Math.sin(TAU * p - u * 3.2) * u0 }; }
-    function hw(u) { return (u < 0.12 ? 1.3 + u / 0.12 * 1.4 : 2.7 * Math.pow(Math.max(0, 1 - (u - 0.12) / 0.88), 0.85) + 0.35) * u0; }
-    function nrm(u) { var a = sp(u), b = sp(u + 0.01), dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1; return { x: -dy / l, y: dx / l }; }
-    var tb = sp(0.97), tt = sp(1.3), tn = nrm(1.1), m = { x: (tb.x + tt.x) / 2, y: (tb.y + tt.y) / 2 };
-    g.globalAlpha = 0.6; g.fillStyle = P(k, 3);   // forked tail, carrying the wave on
-    g.beginPath(); g.moveTo(tb.x, tb.y);
-    g.quadraticCurveTo(m.x + tn.x * 1.6 * u0, m.y + tn.y * 1.6 * u0, tt.x + tn.x * 2.8 * u0, tt.y + tn.y * 2.8 * u0);
-    g.lineTo(m.x + (tt.x - m.x) * 0.4, m.y + (tt.y - m.y) * 0.4);
-    g.lineTo(tt.x - tn.x * 2.8 * u0, tt.y - tn.y * 2.8 * u0);
-    g.quadraticCurveTo(m.x - tn.x * 1.6 * u0, m.y - tn.y * 1.6 * u0, tb.x, tb.y); g.fill();
-    var q = sp(0.24), qn = nrm(0.24), flap = 0.6 + 0.4 * Math.sin(TAU * p);
-    [1, -1].forEach(function (sd) { ell(g, q.x - 0.6 * u0 + qn.x * sd * (hw(0.24) + 1.2 * u0 * flap), q.y + qn.y * sd * (hw(0.24) + 1.2 * u0 * flap), 1.7 * u0, 0.8 * u0, sd * (0.5 + 0.4 * flap)); g.fill(); });
-    g.globalAlpha = 1;
-    var body = new Path2D(), L = [], R = [];
-    for (var u = 0; u <= 1.0001; u += 0.04) { var c = sp(u), n = nrm(u), w = hw(u); L.push([c.x + n.x * w, c.y + n.y * w]); R.push([c.x - n.x * w, c.y - n.y * w]); }
-    body.moveTo(L[0][0], L[0][1]); L.forEach(function (pt) { body.lineTo(pt[0], pt[1]); }); R.reverse().forEach(function (pt) { body.lineTo(pt[0], pt[1]); }); body.closePath();
-    g.fillStyle = P(k, 4); g.fill(body);
-    g.save(); g.clip(body);
-    function blob(u, off, r, col) { var c = sp(u), n = nrm(u); ell(g, c.x + n.x * off * u0, c.y + n.y * off * u0, r * u0, r * u0 * 0.85); g.fillStyle = col; g.fill(); }
-    blob(0.07, 0, 2.3, P(k, 5)); blob(0.42, 0.9, 2.3, P(k, 2)); blob(0.55, -1.1, 1.3, P(k, 1)); blob(0.7, -0.6, 1.9, P(k, 2));
-    g.restore();
-    var e = sp(0.05), en = nrm(0.05); g.fillStyle = P(k, 0);
-    [1, -1].forEach(function (sd) { ell(g, e.x + en.x * sd * 1.5 * u0, e.y + en.y * sd * 1.5 * u0, 0.45 * u0, 0.45 * u0); g.fill(); });
-  },
-  frog: function (g, o, t, W, H) {
-    var k = "frog", leap = o.frame === 1;
-    g.fillStyle = P(k, 2); g.strokeStyle = P(k, 2); g.lineCap = "round"; g.lineJoin = "round";
-    if (leap) { g.lineWidth = H * 0.13; [1, -1].forEach(function (sd) { g.beginPath(); g.moveTo(sd * W * 0.2, H * 0.25); g.lineTo(sd * W * 0.36, H * 0.46); g.lineTo(sd * W * 0.3, H * 0.66); g.stroke(); }); }
-    else [1, -1].forEach(function (sd) { ell(g, sd * W * 0.35, H * 0.3, W * 0.15, H * 0.17, sd * 0.4); g.fill(); ell(g, sd * W * 0.42, H * 0.45, W * 0.1, H * 0.06); g.fill(); });
-    ell(g, 0, H * 0.08, W * 0.34, H * (leap ? 0.42 : 0.36));
-    g.fillStyle = rad(g, -W * 0.1, -H * 0.12, W * 0.45, [[0, P(k, 4)], [0.3, P(k, 3)], [1, P(k, 1)]]); g.fill();
-    g.globalAlpha = 0.7; g.fillStyle = P(k, 4); ell(g, 0, H * 0.22, W * 0.2, H * 0.18); g.fill(); g.globalAlpha = 1;
-    g.fillStyle = P(k, 2); [1, -1].forEach(function (sd) { ell(g, sd * W * 0.18, H * 0.43, W * 0.07, H * 0.05); g.fill(); });
-    [1, -1].forEach(function (sd) {
-      ell(g, sd * W * 0.2, -H * 0.3, W * 0.11, W * 0.11); g.fillStyle = P(k, 3); g.fill();
-      ell(g, sd * W * 0.2, -H * 0.31, W * 0.075, W * 0.075); g.fillStyle = P(k, 5); g.fill();
-      ell(g, sd * W * 0.2, -H * 0.31, W * 0.03, W * 0.045); g.fillStyle = P(k, 0); g.fill();
-    });
-    g.strokeStyle = P(k, 0); g.lineWidth = H * 0.035; g.beginPath(); g.arc(0, -H * 0.06, W * 0.16, 0.25, Math.PI - 0.25); g.stroke();
-  },
-  crane: function (g, o, t, W, H) {
-    var k = "crane", sn = Math.sin(Math.sin(TAU * o.ph) * 1.05);
-    function wing(s2, far) {
-      var sx = W * 0.04, sy = H * 0.02, ex = -W * 0.06, ey = sy - H * 0.3 * s2, tx = -W * 0.23, ty = sy - H * 0.62 * s2;
-      g.beginPath(); g.moveTo(sx + W * 0.07, sy);
-      g.quadraticCurveTo(ex + W * 0.06, ey - H * 0.03, tx, ty);
-      g.lineTo(ex - W * 0.13, ey + H * 0.05);
-      g.quadraticCurveTo(-W * 0.13, sy + H * 0.05, -W * 0.1, sy + H * 0.04); g.closePath();
-      g.fillStyle = lin(g, sx, sy, tx, ty, [[0, P(k, far ? 3 : 4)], [0.6, P(k, far ? 2 : 3)], [0.82, P(k, 1)], [1, P(k, 0)]]); g.fill();
-    }
-    g.lineCap = "round"; g.lineJoin = "round";
-    g.strokeStyle = P(k, 1); g.lineWidth = H * 0.025;
-    [0, 1].forEach(function (i) { g.beginPath(); g.moveTo(-W * 0.12, H * 0.1); g.lineTo(-W * 0.5, H * (0.12 + i * 0.04)); g.stroke(); });
-    wing(-sn * 0.7, true);
-    ell(g, -W * 0.03, H * 0.06, W * 0.2, H * 0.11, -0.05); g.fillStyle = lin(g, 0, -H * 0.05, 0, H * 0.17, [[0, P(k, 4)], [1, P(k, 2)]]); g.fill();
-    g.fillStyle = P(k, 1); g.beginPath(); g.moveTo(-W * 0.18, H * 0.02); g.quadraticCurveTo(-W * 0.3, H * 0.08, -W * 0.27, H * 0.16); g.lineTo(-W * 0.15, H * 0.12); g.fill();
-    g.strokeStyle = P(k, 3); g.lineWidth = H * 0.06; g.beginPath(); g.moveTo(W * 0.13, H * 0.02); g.quadraticCurveTo(W * 0.3, -H * 0.02, W * 0.42, -H * 0.1); g.stroke();
-    ell(g, W * 0.43, -H * 0.11, W * 0.032, H * 0.05); g.fillStyle = P(k, 4); g.fill();
-    ell(g, W * 0.43, -H * 0.15, W * 0.02, H * 0.03); g.fillStyle = P(k, 5); g.fill();
-    g.fillStyle = P(k, 2); g.beginPath(); g.moveTo(W * 0.45, -H * 0.13); g.lineTo(W * 0.54, -H * 0.09); g.lineTo(W * 0.45, -H * 0.08); g.fill();
-    wing(sn, false);
-  },
-  crab: function (g, o, t, W, H) {
-    var k = "crab", walk = o.mode ? t / 90 : 0;
-    g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = P(k, 2); g.lineWidth = H * 0.08;
-    for (var i = 0; i < 3; i++) [1, -1].forEach(function (sd) {
-      var a = Math.sin(walk + i * 1.3 + (sd > 0 ? 0 : Math.PI)) * 0.15, bx = sd * W * (0.18 + i * 0.04), by = H * (0.12 + i * 0.08);
-      g.beginPath(); g.moveTo(bx, by); g.lineTo(sd * W * (0.36 + i * 0.03), by - H * (0.12 - a)); g.lineTo(sd * W * (0.46 + i * 0.02), by + H * (0.26 + a)); g.stroke();
-    });
-    [1, -1].forEach(function (sd) {
-      var op = 0.5 + 0.5 * Math.sin(t / 380 + sd * 2);
-      g.strokeStyle = P(k, 2); g.lineWidth = H * 0.09; g.beginPath(); g.moveTo(sd * W * 0.2, -H * 0.02); g.lineTo(sd * W * 0.33, -H * 0.3); g.stroke();
-      ell(g, sd * W * 0.36, -H * 0.42, W * 0.085, H * 0.17, sd * 0.4); g.fillStyle = rad(g, sd * W * 0.34, -H * 0.48, W * 0.12, [[0, P(k, 4)], [0.5, P(k, 3)], [1, P(k, 2)]]); g.fill();
-      g.fillStyle = P(k, 3); g.beginPath(); g.moveTo(sd * W * 0.33, -H * 0.52); g.lineTo(sd * W * (0.33 - 0.04 * op), -H * 0.82); g.lineTo(sd * W * 0.38, -H * 0.55); g.fill();
-      g.beginPath(); g.moveTo(sd * W * 0.4, -H * 0.5); g.lineTo(sd * W * (0.45 + 0.04 * op), -H * 0.8); g.lineTo(sd * W * 0.44, -H * 0.46); g.fill();
-    });
-    ell(g, 0, H * 0.1, W * 0.27, H * 0.34); g.fillStyle = rad(g, -W * 0.06, -H * 0.06, W * 0.33, [[0, P(k, 4)], [0.35, P(k, 3)], [1, P(k, 1)]]); g.fill();
-    g.strokeStyle = P(k, 3); g.lineWidth = H * 0.05;
-    [1, -1].forEach(function (sd) { g.beginPath(); g.moveTo(sd * W * 0.06, -H * 0.15); g.lineTo(sd * W * 0.08, -H * 0.4); g.stroke(); ell(g, sd * W * 0.08, -H * 0.44, W * 0.028, W * 0.028); g.fillStyle = P(k, 5); g.fill(); });
   }
-};
-
-function paint(o, t) {
-  var sp = SPRITES[o.k], w = sp.w * o.s, h = sp.h * o.s, R = Math.ceil(Math.hypot(w, h) * 0.6 + o.s);
-  var cols = Math.ceil(2 * R / CW), rows = Math.ceil(2 * R / CH);
-  if (!o.g) { o.g = document.createElement("canvas"); o.cv = document.createElement("canvas"); }
-  if (o.g.width !== cols || o.g.height !== rows) { o.g.width = cols; o.g.height = rows; }
-  var g = o.g.getContext("2d", { willReadFrequently: true });
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, cols, rows);
-  g.setTransform(1 / CW, 0, 0, 1 / CH, cols / 2, rows / 2);   // one pixel per character cell: antialiasing gives each cell's coverage
-  g.rotate(o.ang); if (o.dir < 0) g.scale(-1, 1);
-  DRAW[o.k](g, o, t, w, h);
-  var d = g.getImageData(0, 0, cols, rows).data;
-  function A(x, y) { return x < 0 || y < 0 || x >= cols || y >= rows ? 0 : d[(y * cols + x) * 4 + 3] / 255; }
-  var x0 = cols, x1 = -1, y0 = rows, y1 = -1;   // crop to the cells that hold characters: most of the square is empty
-  for (var yy = 0; yy < rows; yy++) for (var xx = 0; xx < cols; xx++) if (d[(yy * cols + xx) * 4 + 3] >= 31) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
-  if (x1 < 0) { x0 = y0 = 0; x1 = y1 = 0; }
-  var bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-  o.offx = x0 * CW - cols * CW / 2; o.offy = y0 * CH - rows * CH / 2;
-  var ow = Math.ceil(bw * CW * dpr), oh = Math.ceil(bh * CH * dpr), cv = o.cv, AT = atlas(o.k), aw = AT.aw, ah = AT.ah;
-  if (cv.width < ow || cv.height < oh) { cv.width = Math.max(cv.width, ow + 32); cv.height = Math.max(cv.height, oh + 32); }   // grows only: resizing a canvas is slow
-  if (!o.tint) o.tint = document.createElement("canvas");
-  if (o.tint.width < bw || o.tint.height < bh) { o.tint.width = Math.max(o.tint.width, bw + 4); o.tint.height = Math.max(o.tint.height, bh + 4); }
-  var tc = o.tint.getContext("2d"), tint = tc.createImageData(bw, bh), td = tint.data;
-  var c = cv.getContext("2d");
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
-  c.clearRect(0, 0, Math.max(ow, o.ow || 0) + 2, Math.max(oh, o.oh || 0) + 2); o.ow = ow; o.oh = oh;
-  var IN = 0.45;
-  for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
-    var i = (y * cols + x) * 4, a = d[i + 3] / 255; if (a < 0.12) continue;
-    var ti = ((y - y0) * bw + (x - x0)) * 4;
-    var r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b) / 255, lum = (0.299 * r + 0.587 * gg + 0.114 * b) / 255;
-    var gx = A(x + 1, y - 1) + 2 * A(x + 1, y) + A(x + 1, y + 1) - A(x - 1, y - 1) - 2 * A(x - 1, y) - A(x - 1, y + 1);
-    var gy = A(x - 1, y + 1) + 2 * A(x, y + 1) + A(x + 1, y + 1) - A(x - 1, y - 1) - 2 * A(x, y - 1) - A(x + 1, y - 1);
-    var edge = a < IN || A(x - 1, y) < IN || A(x + 1, y) < IN || A(x, y - 1) < IN || A(x, y + 1) < IN, ci, alpha = 1, lift = 0;
-    if (edge && (Math.abs(gx) + Math.abs(gy) > 0.5)) {   // outline: a character along the edge
-      var ex = gx * CH, ey = gy * CW, ax = Math.abs(ex), ay = Math.abs(ey);
-      ci = ax > ay * 2.2 ? 0 : ay > ax * 2.2 ? (ey > 0 ? 1 : 2) : ((ex > 0) === (ey > 0) ? 3 : 4);
-      if (a < IN) alpha = 0.45 + a;   // thin parts and soft edges are fainter
-      lift = 1;
-    } else if (a < IN) { ci = 5; alpha = a * 1.5; }
-    else {   // inside: denser characters where brighter, picked per cell so the texture holds still
-      var v = 0.25 + 0.75 * (LIGHT ? 1 - lum : lum), lvl = v < 0.4 ? 0 : v < 0.58 ? 1 : v < 0.78 ? 2 : 3, set = TEX[lvl];
-      ci = 6 + TEX.slice(0, lvl).join("").length + Math.floor(hash(o.seed, x * 31 + y * 17, 5) * set.length);
-      lift = lvl === 3 ? 1 : 0;
-    }
-    var k = 1 / Math.max(0.35, mx), row = nearest(AT.sh, r * k, gg * k, b * k) + lift;
-    td[ti] = AT.sh[row][0]; td[ti + 1] = AT.sh[row][1]; td[ti + 2] = AT.sh[row][2]; td[ti + 3] = Math.min(255, alpha * 255);
-    c.globalAlpha = Math.min(1, alpha);
-    c.drawImage(AT.cv, ci * aw, row * ah, aw, ah, Math.round((x - x0) * CW * dpr), Math.round((y - y0) * CH * dpr), aw, ah);
+  if (!BG && !LIGHT) { ctx.shadowColor = rgba(pal[2], 0.55); ctx.shadowBlur = s * 0.6; }   // a faint glow on the full-screen page
+  for (ty = 0; ty < n; ty++) for (tx = 0; tx < n; tx++) {
+    var c = T[ty][tx]; if (!c) continue;
+    var h = hash(o.seed, c.i, 7);
+    var lvl = c.type === 3 ? 5 : c.type === 2 ? 0 : c.type === 1 ? 4 : c.type === 4 ? 3 : Math.max(1, Math.min(4, Math.round(1.2 + c.edge * 2.2 + (h - 0.5) * 1.4)));
+    var ch = glyph(c, T, tx, ty, h);
+    ctx.fillStyle = c.type === 2 && !LIGHT ? pal[1] : ink(pal, lvl);
+    if (ch === "_") ctx.fillText(ch, tx * s + s / 2, ty * s + s * 0.15);   // an underscore sits on the cell's floor
+    else ctx.fillText(ch, tx * s + s / 2, ty * s + s / 2 + 0.5);
   }
-  c.globalAlpha = 1;
-  if (!LIGHT) {   // a soft glow behind the characters: the one-pixel-per-cell colour image, stretched smoothly underneath (cheap)
-    tc.clearRect(0, 0, o.tint.width, o.tint.height); tc.putImageData(tint, 0, 0);
-    c.globalCompositeOperation = "destination-over"; c.imageSmoothingEnabled = true; c.globalAlpha = BG ? 0.14 : 0.16;
-    c.drawImage(o.tint, 0, 0, bw, bh, -CW * dpr * 0.5, -CH * dpr * 0.5, ow + CW * dpr, oh + CH * dpr);
-    c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
-  }
-}
-
-function draw(o, t) {
-  if (o.next2 === undefined) o.next2 = t + Math.random() * 95;   // spread the redraws so they never all land on one frame
-  if (!o.cv || still || t >= o.next2) { o.next2 = Math.max(o.next2 + 95, t + 40); paint(o, t); }
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 0.65 + 0.35 * o.depth;
-  ctx.drawImage(o.cv, 0, 0, o.ow, o.oh, Math.round((o.x + o.offx) * dpr), Math.round((o.y + o.offy) * dpr), o.ow, o.oh);
 }
 
 var last = 0;
