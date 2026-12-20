@@ -26,7 +26,7 @@ pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 17] = [
 ];
 pub const UI: [(&str, &str); 18] = [
     ("mode", "pomodoro"), ("subjectId", ""), ("activityId", ""), ("view", "study"), ("topicSubject", "Biology"), ("topicFilter", "all"), ("theme", "system"),
-    ("collapsed", "0"), ("animals", "all"), ("taskList", "school"), ("volume", "40"), ("gradeSubject", "all"), ("palette", "night"), ("look", "pixel"),
+    ("collapsed", "0"), ("animals", "all"), ("taskList", "school"), ("volume", "40"), ("gradeSubject", "all"), ("palette", "night"), ("look", "swiss"),
     ("subjectsV2", "0"), ("planView", "grid"), ("ttSkip", ""), ("progress", "time"),
 ];
 
