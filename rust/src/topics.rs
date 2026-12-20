@@ -3,9 +3,22 @@ use crate::prelude::*;
 
 /// Only topics for subjects on your list. Ratings for removed subjects are kept, so adding the subject back restores them.
 pub fn picked(s: &State, name: &str) -> bool { let n = name.to_lowercase(); s.subjects.iter().any(|x| x.name.to_lowercase() == n) }
-/// The GCSE topic list is optional (setup or Settings); while it is off nothing else counts or suggests topics.
-pub fn enabled(s: &State) -> bool { s.n("topicList") != 0.0 }
-pub fn my_mods(s: &State) -> Vec<&Module> { if !enabled(s) { return vec![]; } s.modules.iter().filter(|m| picked(s, &m.subject)).collect() }
+/// Two optional lists (setup or Settings): the GCSE specifications, and custom lists people build themselves.
+/// With both off there is no Topics tab and nothing else counts or suggests topics.
+pub fn gcse(s: &State) -> bool { s.n("topicList") != 0.0 }
+pub fn custom(s: &State) -> bool { s.n("ownTopics") != 0.0 }
+pub fn enabled(s: &State) -> bool { gcse(s) || custom(s) }
+pub fn is_own(m: &Module) -> bool { m.extra.get("own").and_then(|v| v.as_bool()).unwrap_or(false) }
+fn shown(s: &State, m: &Module) -> bool { picked(s, &m.subject) && if is_own(m) { custom(s) } else { gcse(s) } }
+pub fn my_mods(s: &State) -> Vec<&Module> { s.modules.iter().filter(|m| shown(s, m)).collect() }
+fn module_list<'a>(s: &'a mut State, _: &str) -> Option<&'a mut Vec<Module>> { Some(&mut s.modules) }
+/// Short names for the GCSE tabs that would not fit.
+fn tab_label(name: &str) -> &str { match name { "Computer Science" => "Comp Sci", "Design and Technology" => "D&T", n => n } }
+/// One tab per subject on the list that has something to show: its GCSE specification, or a custom list.
+fn tab_subjects(s: &State) -> Vec<String> {
+    let seeded: std::collections::HashSet<String> = if gcse(s) { s.modules.iter().filter(|m| !is_own(m)).map(|m| m.subject.clone()).collect() } else { Default::default() };
+    s.subjects.iter().map(|x| x.name.clone()).filter(|n| custom(s) || seeded.contains(n)).collect()
+}
 pub fn is_due(s: &State, t: &Topic) -> bool {
     t.level > 0 && match &t.revised { None => true, Some(r) if r.is_empty() => true, Some(r) => days_since(r) > s.n("staleDays") }
 }
@@ -57,8 +70,14 @@ pub fn render_topics() {
     side::render_up_next();
     {
         let s = st();
-        let tabs: Vec<String> = kids(&by_id("topic-subjects")).into_iter().filter(|b| { let on = picked(&s, &attr(b, "data-ts")); hide(b, !on); on }).map(|b| attr(&b, "data-ts")).collect();
-        let fix = if !picked(&s, s.u("topicSubject")) { Some(tabs.first().cloned().unwrap_or_default()) } else { None };
+        let tabs = tab_subjects(&s);
+        let seg = by_id("topic-subjects");
+        clear(&seg);
+        for n in &tabs {
+            let v = n.clone();
+            let _ = seg.append_child(&el("button").a("type", "button").a("data-ts", n).t(tab_label(n)).on("click", move |_| { sm(|s| s.ui.set("topicSubject", &v)); persist(); render_topics(); }));
+        }
+        let fix = if !tabs.iter().any(|n| n == s.u("topicSubject")) { Some(tabs.first().cloned().unwrap_or_default()) } else { None };
         drop(s);
         if let Some(v) = fix { sm(|s| s.ui.set("topicSubject", &v)); }
     }
@@ -66,13 +85,14 @@ pub fn render_topics() {
     let s = st();
     let subj = s.u("topicSubject").to_string();
     let filter = s.u("topicFilter").to_string();
-    set_text(&by_id("topic-spec"), &spec_note(&subj));
+    let mods: Vec<&Module> = s.modules.iter().filter(|m| m.subject == subj && shown(&s, m)).collect();
+    let spec = if gcse(&s) { spec_note(&subj) } else { String::new() };
+    set_text(&by_id("topic-spec"), &if !spec.is_empty() { spec } else if custom(&s) { "Your own list. Turn on Edit list to add sections and topics.".into() } else { String::new() });
     for b in kids(&by_id("topic-subjects")) { pressed(&b, attr(&b, "data-ts") == subj); }
     for b in kids(&by_id("topic-filter")) { pressed(&b, attr(&b, "data-tf") == filter); }
     pressed(&by_id("topic-edit"), edit_mode);
     set_text(&by_id("topic-edit"), if edit_mode { "Done editing" } else { "Edit list" });
 
-    let mods: Vec<&Module> = s.modules.iter().filter(|m| m.subject == subj).collect();
     let all: Vec<&Topic> = mods.iter().flat_map(|m| m.topics.iter()).collect();
     set_text(&by_id("tile-conf"), &format!("{} of {}", all.iter().filter(|t| t.level >= 3).count(), all.len()));
     set_text(&by_id("tile-due"), &all.iter().filter(|t| is_due(&s, t)).count().to_string());
@@ -85,6 +105,7 @@ pub fn render_topics() {
     let mut shown = 0;
     for m in &mods {
         let rows: Vec<&Topic> = m.topics.iter().filter(|t| filter == "all" || (filter == "attention" && needs_attention(&s, t)) || (filter == "new" && t.level == 0)).collect();
+        let own = is_own(m);
         if rows.is_empty() && !edit_mode { continue; }
         shown += 1;
         let mt: Vec<&Topic> = m.topics.iter().collect();
@@ -130,7 +151,7 @@ pub fn render_topics() {
         }
         if edit_mode {
             let (uc, ut) = (format!("add-code-{}", m.id), format!("add-title-{}", m.id));
-            let code = input(el("input").a("type", "text").a("id", &uc).a("maxlength", "12").a("placeholder", &format!("{}.x", m.code)));
+            let code = input(el("input").a("type", "text").a("id", &uc).a("maxlength", "12").a("placeholder", &if m.code.is_empty() { "Optional".to_string() } else { format!("{}.x", m.code) }));
             let title = input(el("input").a("type", "text").a("id", &ut).a("maxlength", "120"));
             let add = {
                 let (code, title, mid, mcode) = (code.clone(), title.clone(), m.id.clone(), m.code.clone());
@@ -145,14 +166,21 @@ pub fn render_topics() {
             };
             let _ = body.append_child(&el("div").c("addtopic")
                 .k(&el("div").c("field").k(&el("label").c("label").a("for", &uc).t("Code")).k(&code))
-                .k(&el("div").c("field").k(&el("label").c("label").a("for", &ut).t(&format!("New topic in {}", m.code))).k(&title))
+                .k(&el("div").c("field").k(&el("label").c("label").a("for", &ut).t(&format!("New topic in {}", if m.code.is_empty() { &m.title } else { &m.code }))).k(&title))
                 .k(&add));
+            if own {
+                let (mid, msg) = (m.id.clone(), format!("{} removed.", m.title));
+                let _ = body.append_child(&el("button").a("type", "button").c("btn plain danger").t("Remove section")
+                    .on("click", move |_| remove_with_undo(module_list, "", &mid, &msg, after_topic)));
+            }
         }
         let _ = det.append_child(&body);
         let _ = host.append_child(&det);
     }
-    if shown == 0 {
-        let _ = host.append_child(&el("p").c("empty").t(match filter.as_str() { "attention" => "Nothing needs attention right now.", "new" => "Every topic here has been started.", _ => "No topics in this subject. Turn on Edit list to add some." }));
+    if edit_mode && custom(&s) && !subj.is_empty() { let _ = host.append_child(&section_form(&subj)); }
+    if shown == 0 && !edit_mode {
+        let none = if subj.is_empty() { "Add a subject in Settings to start a topic list." } else if mods.is_empty() && custom(&s) { "No topics yet. Turn on Edit list, add a section, then add topics to it." } else { "No topics in this subject. Turn on Edit list to add some." };
+        let _ = host.append_child(&el("p").c("empty").t(match filter.as_str() { "attention" => "Nothing needs attention right now.", "new" => "Every topic here has been started.", _ => none }));
     }
     drop(s);
     if let Some(k) = lm(|l| l.focus_key.take()) {
@@ -160,11 +188,28 @@ pub fn render_topics() {
     }
 }
 
+/// Edit mode with custom lists on: a form that starts a new section for this subject.
+fn section_form(subj: &str) -> web_sys::Element {
+    let code = input(el("input").a("type", "text").a("id", "add-sec-code").a("maxlength", "12").a("placeholder", "Optional"));
+    let title = input(el("input").a("type", "text").a("id", "add-sec-title").a("maxlength", "120"));
+    let (c2, t2, sj) = (code.clone(), title.clone(), subj.to_string());
+    el("form").c("block pad addtopic addsec")
+        .k(&el("div").c("field").k(&el("label").c("label").a("for", "add-sec-code").t("Code")).k(&code))
+        .k(&el("div").c("field").k(&el("label").c("label").a("for", "add-sec-title").t(&format!("New section in {subj}"))).k(&title))
+        .k(&el("button").a("type", "submit").c("btn").t("Add section"))
+        .on("submit", move |e| {
+            e.prevent_default();
+            let tt: String = t2.value().split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect();
+            if tt.is_empty() { pulse(&t2, "nope"); let _ = t2.focus(); return; }
+            let c: String = c2.value().trim().chars().take(12).collect();
+            let mut extra = Extra::new(); extra.insert("own".into(), serde_json::Value::Bool(true));
+            sm(|s| s.modules.push(Module { id: uid(), subject: sj.clone(), code: c, title: tt, topics: vec![], extra }));
+            persist(); render_topics();
+            if let Some(f) = opt_id("add-sec-title") { focus(&f); }
+        })
+}
+
 pub fn bind() {
-    for b in kids(&by_id("topic-subjects")) {
-        let v = attr(&b, "data-ts");
-        on(&b, "click", move |_| { sm(|s| s.ui.set("topicSubject", &v)); persist(); render_topics(); });
-    }
     for b in kids(&by_id("topic-filter")) {
         let v = attr(&b, "data-tf");
         on(&b, "click", move |_| { sm(|s| s.ui.set("topicFilter", &v)); persist(); render_topics(); });
@@ -172,8 +217,8 @@ pub fn bind() {
     on_id("topic-edit", "click", |_| { lm(|l| l.edit_mode = !l.edit_mode); render_topics(); });
     on_id("topic-choose", "click", |_| { shell::set_view("settings"); by_id("sub-list").scroll_into_view(); });
     on_id("topics-reset", "click", |_| {
-        confirm_sheet("Reset all topics?", "This clears every rating and revision date and restores the default lists.", "Reset topics", || {
-            sm(|s| s.modules = seed_modules());
+        confirm_sheet("Reset all topics?", "This clears every rating and revision date and restores the default lists. Your custom lists are kept.", "Reset topics", || {
+            sm(|s| { let own: Vec<Module> = s.modules.iter().filter(|m| is_own(m)).cloned().collect(); s.modules = seed_modules(); s.modules.extend(own); });
             persist(); render_topics(); study::render_today(); toast("Topics reset to the default lists.");
         });
     });

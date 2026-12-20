@@ -509,7 +509,7 @@ fn garden_stats() -> Vec<Bloom> {
     let s = st();
     GARDEN.iter().map(|(name, col)| {
         let (mut n, mut sum, mut conf) = (0, 0, 0);
-        if topics::enabled(&s) && topics::picked(&s, name) { for m in s.modules.iter().filter(|m| m.subject == *name) { for t in &m.topics { n += 1; sum += t.level; if t.level >= 3 { conf += 1; } } } }
+        if topics::gcse(&s) && topics::picked(&s, name) { for m in s.modules.iter().filter(|m| m.subject == *name) { for t in &m.topics { n += 1; sum += t.level; if t.level >= 3 { conf += 1; } } } }
         Bloom { name, col, n, avg: if n > 0 { sum as f64 / n as f64 } else { 0.0 }, conf }
     }).collect()
 }

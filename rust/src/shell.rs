@@ -41,7 +41,7 @@ fn shown_views() -> Vec<&'static str> { let on = topics::enabled(&st()); VIEWS.i
 fn apply_topics() {
     let on = topics::enabled(&st());
     for b in query_all_doc(".nav-item[data-view=\"topics\"]") { hide(&b, !on); }
-    if let Some(g) = by_id("garden").parent_element() { hide(&g, !on); }
+    if let Some(g) = by_id("garden").parent_element() { hide(&g, !topics::gcse(&st())); }   // the garden shows the GCSE sciences
     let views = shown_views();
     set_text(&by_id("keys-max"), &views.len().to_string());
     let names: Vec<String> = views.iter().filter_map(|v| query(&format!(".nav-item[data-view=\"{v}\"] .lbl")).map(|e| text_of(&e))).collect();

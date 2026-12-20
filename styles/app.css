@@ -298,6 +298,9 @@ dialog.setup[open] { display: flex; flex-direction: column; }
 .setup-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 10rem); gap: var(--s-3); align-items: center; }
 .setup-row.tgt { grid-template-columns: minmax(0, 1fr) 8.5rem; }
 .setup-row.opt { grid-template-columns: auto minmax(0, 1fr); }
+.topic-opts { display: grid; gap: var(--s-4); }
+.addsec { margin-top: var(--s-3); }
+.mod-body > .btn.danger { margin: 0 var(--s-4) var(--s-4); }
 .setup-body > .block + .block { margin-top: var(--s-3); }
 .setup-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
 .setup-row label { min-width: 0; overflow-wrap: anywhere; cursor: pointer; }

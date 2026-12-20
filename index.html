@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Pixelify+Sans:wght@500;600&display=swap">
 <link rel="stylesheet" href="styles/tokens.css?v=78fd95b3f0">
-<link rel="stylesheet" href="styles/app.css?v=f6d1910315">
+<link rel="stylesheet" href="styles/app.css?v=47bdb734ca">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:opsz,wght@14..32,200..700&family=Mona+Sans:wdth,wght@75..125,400..900&display=swap">
 <link rel="stylesheet" href="styles/minimal.css?v=36e3b88cc0">
 <link rel="stylesheet" href="styles/swiss.css?v=c2a3607c1d">
@@ -170,26 +170,11 @@
 
       <!-- ================= TOPICS ================= -->
       <section id="view-topics" data-page="topics" hidden>
-        <header class="page-head"><h1>Topics</h1><p class="sub">Rate how well you know each topic. Rating one also marks it revised today. Each subject follows its exam board specification; the line under the buttons says which.</p></header>
+        <header class="page-head"><h1>Topics</h1><p class="sub">Rate how well you know each topic. Rating one also marks it revised today. GCSE subjects follow their exam board specification, which the line under the buttons names; custom lists are your own.</p></header>
         <div class="stack">
           <div>
             <div class="row-between">
-              <div class="seg" id="topic-subjects" role="group" aria-label="Subject">
-                <button type="button" data-ts="Biology">Biology</button>
-                <button type="button" data-ts="Chemistry">Chemistry</button>
-                <button type="button" data-ts="Physics">Physics</button>
-                <button type="button" data-ts="Maths">Maths</button>
-                <button type="button" data-ts="Further Maths">Further Maths</button>
-                <button type="button" data-ts="Computer Science">Comp Sci</button>
-                <button type="button" data-ts="French">French</button>
-                <button type="button" data-ts="Italian">Italian</button>
-                <button type="button" data-ts="History">History</button>
-                <button type="button" data-ts="Design and Technology">D&amp;T</button>
-                <button type="button" data-ts="Geography">Geography</button>
-                <button type="button" data-ts="Business">Business</button>
-                <button type="button" data-ts="German">German</button>
-                <button type="button" data-ts="Japanese">Japanese</button>
-              </div>
+              <div class="seg" id="topic-subjects" role="group" aria-label="Subject"></div>
               <span class="label num" id="topic-overall"></span>
             </div>
             <button type="button" class="btn plain" id="topic-choose">Choose subjects</button>
@@ -354,7 +339,7 @@
               </form>
             </div>
             <p class="note" style="margin-top:var(--s-2)">Removing a subject keeps its past sessions in your totals.</p>
-            <div class="block pad" style="margin-top:var(--s-4)"><label class="slot-done"><input type="checkbox" id="topics-on"> <span>GCSE topic list<span class="note" style="display:block">Adds the Topics tab, where you rate how well you know each topic in your exam specifications.</span></span></label></div>
+            <div class="block pad topic-opts" style="margin-top:var(--s-4)"><label class="slot-done"><input type="checkbox" id="topics-on"> <span>GCSE topic list<span class="note" style="display:block">Adds the Topics tab, where you rate how well you know each topic in your exam specifications.</span></span></label><label class="slot-done"><input type="checkbox" id="own-topics-on"> <span>Custom topic lists<span class="note" style="display:block">Build your own lists of sections and topics for any subject, also in the Topics tab.</span></span></label></div>
             <div style="margin-top:var(--s-3)"><button type="button" class="btn" id="setup-again">Run setup again</button></div>
           </div>
           <div>
@@ -560,6 +545,6 @@
 <!-- Minimal look: a live status line along the bottom (status.rs) -->
 <div class="status-bar" id="status-bar" aria-hidden="true"><span id="sb-left"></span><span id="sb-bar"></span><span id="sb-right"></span></div>
 
-<script type="module" src="boot.js?v=a063e29f5b"></script>
+<script type="module" src="boot.js?v=715d7c8347"></script>
 </body>
 </html>
