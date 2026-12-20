@@ -152,8 +152,12 @@ fn draw_tank(sx: &mut Side, t: f64, mv: bool) {
     }
     let ink = colour(sx, "ink");
     let cols = sx.colours.clone();
-    for (_, f) in sx.fish.iter_mut() {
+    let n = sx.fish.len().max(1) as f64;
+    for (i, (_, f)) in sx.fish.iter_mut().enumerate() {
         let (s, fw, fh) = (f.size, 7.0 * f.size, 5.0 * f.size);
+        // each fish swims in its own lane, spread evenly down the water, so a small tank never piles them on top of each other
+        let lane = 4.0 + (i as f64 + 0.5) * (sand - 8.0) / n - fh / 2.0;
+        if mv { f.y += (lane - f.y) * 0.04; } else if f.y == 0.0 { f.y = lane; }
         if mv {
             f.x += f.dir * f.sp;
             if f.x < 2.0 { f.x = 2.0; f.dir = 1.0; }

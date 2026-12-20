@@ -269,15 +269,21 @@ function genKoi(N) {
   });
 }
 
-// Crane: a full wing that sweeps up and down from the shoulder, black tips last.
-function genCrane(body, N) {
+// Crane (side view, facing right): red crown, long neck, white body with a dark tail and trailing legs,
+// and a broad wing that sweeps up and down from the shoulder, black tips last.
+function genCrane(N) {
+  var body = [
+    "..................ee..",
+    "................xwwxbb",
+    "bbbb..xxxwwwwxxxxx....",
+    "......bxxxwwwxxx......"];
   return loop(N).map(function (i) {
-    var th = Math.sin(2 * Math.PI * i / N) * 1.15, g = grid(body[0].length, 11);
+    var th = Math.sin(2 * Math.PI * i / N) * 1.2, g = grid(body[0].length, 15);
     body.forEach(function (r, y) { for (var x = 0; x < r.length; x++) if (r.charAt(x) !== ".") put(g, x, y + 5, r.charAt(x), true); });
-    for (var d = 0; d <= 6; d += 0.5) {
-      var x = 10 - d * (0.35 + 0.25 * (1 - Math.abs(Math.sin(th)))), y = 5 - d * Math.sin(th);
-      var ch = d >= 4.8 ? "b" : d < 2 ? "w" : "x";
-      put(g, x, y, ch); put(g, x + 1, y, ch);
+    for (var d = 0; d <= 7; d += 0.5) {
+      var x = 11 - d * (0.3 + 0.3 * (1 - Math.abs(Math.sin(th)))), y = 7 - d * Math.sin(th);
+      var ch = d >= 5.5 ? "b" : d < 2.5 ? "w" : "x", wide = d < 4 ? 3 : 2;
+      for (var k = 0; k < wide; k++) put(g, x + k, y, ch);
     }
     return rowsOf(g);
   });
@@ -287,7 +293,7 @@ SPRITES.butterfly.frames = genButterfly(SPRITES.butterfly.frames[0], 12);
 SPRITES.dragonfly.frames = genDragonfly(SPRITES.dragonfly.frames[0], 8);
 SPRITES.jellyfish.frames = genJelly(16);
 SPRITES.koi.frames = genKoi(12);
-SPRITES.crane.frames = genCrane([SPRITES.crane.frames[1][4], SPRITES.crane.frames[1][5]], 12);
+SPRITES.crane.frames = genCrane(12);
 ["butterfly", "dragonfly", "jellyfish", "koi", "crane"].forEach(function (k) { SPRITES[k].seq = loop(SPRITES[k].frames.length); });
 
 

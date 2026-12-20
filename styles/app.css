@@ -399,10 +399,9 @@ select, input[type="text"], input[type="number"], input[type="date"] { box-shado
 .page-head h1, .page-head .sub, h2 { position: relative; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 
 /* ---------- Pixel look only (no data-look): hard 2px frames with notched corners, a stepped drop under panels,
-   chunky buttons that press down, pixel ticks, and figures in Jersey 15, whose 5 and 8 never look alike.
+   chunky buttons that press down and pixel ticks.
    The frame is four offset shadows with no spread: each covers one edge and leaves the corner pixel empty. ---------- */
 html:not([data-look]) {
-  --font-num: "Jersey 15", "Pixelify Sans", ui-monospace, monospace;
   --r-sm: 0px; --r-md: 0px; --r-lg: 0px;
   --px-edge: color-mix(in srgb, var(--accent) 30%, var(--bg));
   --px-drop: color-mix(in srgb, var(--accent) 20%, transparent);
@@ -439,12 +438,6 @@ html:not([data-look]) .task input[type="checkbox"]:checked::after {
     6px 6px var(--accent-text), 6px 8px var(--accent-text), 8px 4px var(--accent-text), 8px 6px var(--accent-text), 10px 2px var(--accent-text), 10px 4px var(--accent-text), 12px 0 var(--accent-text), 12px 2px var(--accent-text);
 }
 
-/* figures: Jersey 15, larger since it is narrow */
-html:not([data-look]) :is(.clock, .stat, .stat-sm, .now-time, .range, .buddy-text strong) { font-family: var(--font-num); font-weight: 400; letter-spacing: 0.01em; }
-html:not([data-look]) .clock { font-size: 88px; line-height: 0.9; }
-html:not([data-look]) .stat { font-size: 44px; line-height: 1; }
-html:not([data-look]) .stat-sm { font-size: 34px; }
-html:not([data-look]) .now-time { font-size: 34px; }
 
 /* ================= Right bar ================= */
 .content { container-type: inline-size; }

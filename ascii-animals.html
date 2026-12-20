@@ -151,6 +151,13 @@ function step(o, t, dt) {
         o.heading = towardAng(o.heading, Math.atan2(ay, ax), 0.012 * c.flock * dt);
       }
     }
+    // Personal space between different kinds too, so a jellyfish never sits on top of a dragonfly.
+    for (var j = 0; j < swarm.length; j++) {
+      var q2 = swarm[j]; if (q2 === o || q2.k === o.k || q2.k === "frog" || q2.k === "crab") continue;
+      var ex = q2.x - o.x, ey = q2.y - o.y, ed = Math.hypot(ex, ey);
+      var room2 = (Math.max(w, h) + Math.max(SPRITES[q2.k].w, SPRITES[q2.k].h) * q2.s) * 0.55;
+      if (ed > 0 && ed < room2) { tx -= ex / ed * (1 - ed / room2) * 2.2; ty -= ey / ed * (1 - ed / room2) * 2.2; }
+    }
   }
 
   switch (o.k) {
@@ -160,7 +167,7 @@ function step(o, t, dt) {
       var beat = Math.max(0, Math.sin(o.ph * Math.PI * 2));
       var spd = c.speed * pace * (0.7 + 0.6 * beat);
       tx += Math.cos(o.heading) * spd; ty += Math.sin(o.heading) * spd - beat * 0.35 * pace + 0.12;
-      face = Math.atan2(o.vx, -o.vy) * 0.75;         // body leans into the direction of travel
+      face = 0;   // stays upright: a turned sprite loses its thin wing lines
       break;
     case "jellyfish":
       // Pulse: a strong push while the bell contracts, then a slow coast and gentle sink.
@@ -169,7 +176,7 @@ function step(o, t, dt) {
       var thrust = Math.max(0, Math.sin((p - 0.25) * Math.PI * 2)) * 2.0 * pace;   // push while the bell squeezes
       tx += Math.cos(o.heading) * thrust; ty += Math.sin(o.heading) * thrust + 0.22;
       k = thrust > 0 ? 0.07 : 0.02;
-      face = Math.atan2(o.vx, -o.vy) * 0.6;
+      face = 0;   // the bell stays upright, so the tentacles keep their shape
       break;
     case "dragonfly":
       // Hover in place, then dart in a new direction and stop dead.
@@ -216,6 +223,13 @@ function step(o, t, dt) {
       break;
   }
 
+  // Ground animals keep apart too: a frog or crab that walks into another turns round.
+  if (onGround) for (var g2 = 0; g2 < swarm.length; g2++) {
+    var r2 = swarm[g2]; if (r2 === o || (r2.k !== "frog" && r2.k !== "crab")) continue;
+    var gx = r2.x - o.x, room3 = (w + SPRITES[r2.k].w * r2.s) * 0.55;
+    if (Math.abs(gx) < room3 && Math.abs(r2.gy - o.gy) < (h + SPRITES[r2.k].h * r2.s) * 0.5) { tx -= Math.sign(gx || 1) * (1 - Math.abs(gx) / room3) * 2; if (o.mode) o.dir = gx > 0 ? -1 : 1; }
+  }
+
   // Pointer: animals steer away when it comes close, and settle back afterwards.
   var dx = o.x - mouse.x, dy = o.y - mouse.y, d = Math.hypot(dx, dy), R = 170;
   if (d < R && d > 0) {
@@ -231,7 +245,7 @@ function step(o, t, dt) {
   else o.y += (o.vy + o.ky) * dt;
   o.kx *= Math.pow(0.9, dt); o.ky *= Math.pow(0.9, dt);
 
-  if (o.k === "crane") face = sideFacing(o) * 0.8;
+  if (o.k === "crane") { sideFacing(o); face = 0; }   // side view: mirror to face the way it flies, no tilt
   else if (o.k !== "frog" && o.k !== "crab") o.dir = 1;
   o.ang = towardAng(o.ang, face, 0.12 * dt);         // turn smoothly, never snap
 
@@ -252,48 +266,56 @@ function burst(x, y) {
   });
 }
 
+// Pixel art never rotates freely: the heading is rounded to 16 steps (with a little hysteresis so it does not flicker
+// between two), and the turned sprite is redrawn cell by cell on the same square grid, so every tile stays upright.
+var STEP = Math.PI / 8;
 function draw(o, t) {
-  var sp = SPRITES[o.k], s = o.s, tick = Math.floor(t / 240);
-  var w = sp.w * s, h = sp.h * s, r = Math.max(w, h) * 0.75;
-  // The tiles and letters only change on a new pose or twinkle tick (about 4 times a second),
-  // so paint them once into a small picture and reuse it every frame. Far fewer text draws.
-  var key = o.frame + ":" + tick + ":" + dpr;
-  if (o.ck !== key) { o.ck = key; paint(o, sp, tick, w, h, r); }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var sp = SPRITES[o.k], s = o.s, q = o.q || 0;
+  if (Math.abs(wrapAng(o.ang - q * STEP)) > STEP * 0.65) q = o.q = Math.round(o.ang / STEP);
+  var key = o.frame + ":" + q + ":" + o.dir + ":" + dpr;
+  if (o.ck !== key) { o.ck = key; paint(o, sp, q * STEP, o.dir); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 0.6 + 0.4 * o.depth;
-  ctx.translate(o.x, o.y); ctx.rotate(o.ang);
-  if (o.dir < 0) ctx.scale(-1, 1);
-  var d = o.cv.width / dpr;
-  ctx.drawImage(o.cv, -r, -r, d, d);
+  var d = o.cv.width;   // drawn 1:1 on whole device pixels, so the tiles stay sharp
+  ctx.drawImage(o.cv, Math.round(o.x * dpr - d / 2), Math.round(o.y * dpr - d / 2));
 }
 
-function paint(o, sp, tick, w, h, r) {
-  var pal = sp.pal, cells = sp.cells[o.frame], s = o.s;
+function lut(sp, f) {   // cell lookup by "x,y" for one frame
+  sp.lut = sp.lut || [];
+  if (!sp.lut[f]) { var m = {}; sp.cells[f].forEach(function (c, i) { c.i = i; m[c.x + "," + c.y] = c; }); sp.lut[f] = m; }
+  return sp.lut[f];
+}
+
+function paint(o, sp, ang, dir) {
+  var pal = sp.pal, s = o.s, m = lut(sp, o.frame);
+  var n = Math.ceil(Math.hypot(sp.w, sp.h)) + 1, half = (n - 1) / 2, mx = (sp.w - 1) / 2, my = (sp.h - 1) / 2;
   if (!o.cv) o.cv = document.createElement("canvas");
-  o.cv.width = o.cv.height = Math.ceil(r * 2 * dpr);   // setting the size also clears it
+  o.cv.width = o.cv.height = Math.ceil(n * s * dpr);   // setting the size also clears it
   var ctx = o.cv.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, r * dpr, r * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "700 " + Math.round(s * 0.8) + "px ui-monospace, 'Cascadia Mono', Consolas, monospace";
-
-  // Soft glow behind the animal.
-  var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
-  g.addColorStop(0, rgba(pal[2], 0.22)); g.addColorStop(1, rgba(pal[2], 0));
-  ctx.fillStyle = g; ctx.fillRect(-r, -r, r * 2, r * 2);
-
-  var ox = -w / 2, oy = -h / 2, gap = s > 8 ? 1.5 : 1;
-  for (var i = 0; i < cells.length; i++) {
-    var c = cells[i], n = hash(o.seed, i, 7), twinkle = hash(o.seed, i, tick);
-    var lvl = c.type === 3 ? 5 : c.type === 2 ? 0 : c.type === 1 ? 4 : c.type === 4 ? 3 : Math.max(1, Math.min(4, Math.round(1.2 + c.edge * 2.2 + (n - 0.5) * 1.4 + (twinkle > 0.95 ? 1 : 0))));
-    var px = ox + c.x * s, py = oy + c.y * s;
+  if (!BG) {   // a soft glow on the full-screen page only; behind the app it reads as a smudge
+    var r = n * s / 2, g = ctx.createRadialGradient(r, r, 0, r, r, r);
+    g.addColorStop(0, rgba(pal[2], 0.18)); g.addColorStop(1, rgba(pal[2], 0));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, r * 2, r * 2);
+  }
+  var cs = Math.cos(ang), sn = Math.sin(ang), gap = s > 8 ? 1.5 : 1;
+  for (var ty = 0; ty < n; ty++) for (var tx = 0; tx < n; tx++) {
+    var dx = tx - half, dy = ty - half;
+    var sx = Math.round(cs * dx + sn * dy + mx), sy = Math.round(-sn * dx + cs * dy + my);
+    if (dir < 0) sx = sp.w - 1 - sx;
+    var c = m[sx + "," + sy]; if (!c) continue;
+    var h = hash(o.seed, c.i, 7);
+    var lvl = c.type === 3 ? 5 : c.type === 2 ? 0 : c.type === 1 ? 4 : c.type === 4 ? 3 : Math.max(1, Math.min(4, Math.round(1.2 + c.edge * 2.2 + (h - 0.5) * 1.4)));
+    var px = tx * s, py = ty * s;
     ctx.globalAlpha = c.type === 4 ? 0.92 : 1;   // fins and tails are slightly see-through
     ctx.fillStyle = pal[lvl];
     ctx.fillRect(px + gap / 2, py + gap / 2, s - gap, s - gap);
-    // Top edge highlight gives each tile a little depth.
-    ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fillRect(px + gap / 2, py + gap / 2, s - gap, Math.max(1, s * 0.15));
-    if (s >= 8) {
-      ctx.fillStyle = lvl === 5 ? "rgba(0,0,0,0.45)" : lvl >= 3 ? rgba(pal[0], 0.7) : rgba(pal[4], 0.65);
-      ctx.fillText(CHARS.charAt(Math.floor(twinkle * CHARS.length)), px + s / 2, py + s / 2 + 0.5);
+    ctx.fillStyle = "rgba(255,255,255,0.10)"; ctx.fillRect(px + gap / 2, py + gap / 2, s - gap, Math.max(1, Math.round(s * 0.15)));   // top-edge highlight
+    if (s >= 8) {   // each tile keeps its own keyboard character, so the animal reads steady instead of fizzing
+      ctx.fillStyle = lvl === 5 ? "rgba(0,0,0,0.4)" : lvl >= 3 ? rgba(pal[0], 0.55) : rgba(pal[4], 0.5);
+      ctx.fillText(CHARS.charAt(Math.floor(hash(o.seed, c.i, 3) * CHARS.length)), px + s / 2, py + s / 2 + 0.5);
     }
   }
 }
@@ -310,7 +332,7 @@ function frame(t) {
 }
 
 function resize() {
-  dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  dpr = Math.min(3, Math.round(window.devicePixelRatio || 1) || 1); W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   if (still) requestAnimationFrame(frame);
 }
