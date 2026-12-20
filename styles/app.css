@@ -398,6 +398,54 @@ select, input[type="text"], input[type="number"], input[type="date"] { box-shado
 .bar-col[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--separator); }
 .page-head h1, .page-head .sub, h2 { position: relative; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
 
+/* ---------- Pixel look only (no data-look): hard 2px frames with notched corners, a stepped drop under panels,
+   chunky buttons that press down, pixel ticks, and figures in Jersey 15, whose 5 and 8 never look alike.
+   The frame is four offset shadows with no spread: each covers one edge and leaves the corner pixel empty. ---------- */
+html:not([data-look]) {
+  --font-num: "Jersey 15", "Pixelify Sans", ui-monospace, monospace;
+  --r-sm: 0px; --r-md: 0px; --r-lg: 0px;
+  --px-edge: color-mix(in srgb, var(--accent) 30%, var(--bg));
+  --px-drop: color-mix(in srgb, var(--accent) 20%, transparent);
+  --px-btn: color-mix(in srgb, var(--accent-solid) 62%, #000);
+}
+/* declared on every element, so a --px-c set on one element recolours its own frame */
+html:not([data-look]) * { --px-frame: 0 -2px 0 0 var(--px-c, var(--px-edge)), 0 2px 0 0 var(--px-c, var(--px-edge)), -2px 0 0 0 var(--px-c, var(--px-edge)), 2px 0 0 0 var(--px-c, var(--px-edge)); }
+html:not([data-look]) :is(.block, .toast, dialog.sheet) { border: 0; box-shadow: var(--px-frame), 0 6px 0 0 var(--px-drop); }
+html:not([data-look]) dialog.sheet { overflow: visible; }
+
+/* buttons: a raised tile that drops 2px when pressed */
+html:not([data-look]) .btn:not(.plain):not(.danger) { box-shadow: var(--px-frame), 0 4px 0 0 var(--px-drop); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+html:not([data-look]) .btn.primary { --px-c: var(--px-btn); box-shadow: var(--px-frame), 0 4px 0 0 var(--px-btn); }
+html:not([data-look]) .btn:not(.plain):not(.danger):active:not(:disabled) { transform: translateY(2px); box-shadow: var(--px-frame), 0 2px 0 0 var(--px-drop); }
+html:not([data-look]) .btn.primary:active:not(:disabled) { box-shadow: var(--px-frame), 0 2px 0 0 var(--px-btn); }
+html:not([data-look]) .btn:disabled { box-shadow: var(--px-frame); }
+
+/* fields, toggles and the page you are on: framed, square */
+html:not([data-look]) :is(select, input[type="text"], input[type="number"], input[type="date"], textarea) { box-shadow: var(--px-frame); }
+html:not([data-look]) :is(select, input[type="text"], input[type="number"], input[type="date"], textarea):hover { --px-c: var(--accent); }
+html:not([data-look]) :is(select, input, textarea):focus { --px-c: var(--accent); outline: 0; }
+html:not([data-look]) :is(select, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+html:not([data-look]) .seg { padding: 3px; gap: 3px; }
+@media (max-width: 720px) { html:not([data-look]) .seg { padding: 2px; gap: 2px; } }
+html:not([data-look]) :is(.seg button[aria-pressed="true"], .tab[aria-pressed="true"], .swatch[aria-pressed="true"], .nav-item[aria-current="page"]) { box-shadow: var(--px-frame); }
+html:not([data-look]) :focus-visible { outline-offset: 4px; }
+
+/* tick boxes: a framed square, ticked with a stepped pixel check */
+html:not([data-look]) .task input[type="checkbox"] { width: 18px; height: 18px; margin: 2px; border: 0; --px-c: var(--text-3); box-shadow: var(--px-frame); }
+html:not([data-look]) .task input[type="checkbox"]:checked { --px-c: var(--accent); background: var(--accent); }
+html:not([data-look]) .task input[type="checkbox"]:checked::after {
+  width: 2px; height: 2px; border: 0; transform: translate(-6px, -6px); background: transparent;
+  box-shadow: 0 4px var(--accent-text), 0 6px var(--accent-text), 2px 6px var(--accent-text), 2px 8px var(--accent-text), 4px 8px var(--accent-text), 4px 10px var(--accent-text),
+    6px 6px var(--accent-text), 6px 8px var(--accent-text), 8px 4px var(--accent-text), 8px 6px var(--accent-text), 10px 2px var(--accent-text), 10px 4px var(--accent-text), 12px 0 var(--accent-text), 12px 2px var(--accent-text);
+}
+
+/* figures: Jersey 15, larger since it is narrow */
+html:not([data-look]) :is(.clock, .stat, .stat-sm, .now-time, .range, .buddy-text strong) { font-family: var(--font-num); font-weight: 400; letter-spacing: 0.01em; }
+html:not([data-look]) .clock { font-size: 88px; line-height: 0.9; }
+html:not([data-look]) .stat { font-size: 44px; line-height: 1; }
+html:not([data-look]) .stat-sm { font-size: 34px; }
+html:not([data-look]) .now-time { font-size: 34px; }
+
 /* ================= Right bar ================= */
 .content { container-type: inline-size; }
 @container (max-width: 820px) { .col-7, .col-5 { grid-column: 1 / -1; } }

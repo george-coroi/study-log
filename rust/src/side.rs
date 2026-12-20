@@ -372,12 +372,13 @@ fn draw_zoo(sx: &Side, t: f64) {
     let ink = colour(sx, "ink");
     for (i, z) in ZOO.iter().enumerate() {
         let (col, row) = ((i % 4) as f64, (i / 4) as f64);
-        let (cx, cy, open) = (cw * (col + 0.5), ch * (row + 0.5) - 6.0, hrs >= z.1);
+        // each cell keeps its bottom 13px for the name, so a short panel never stacks a name on the row below
+        let (cx, cy, open) = (cw * (col + 0.5), ch * row + (ch - 13.0) / 2.0, hrs >= z.1);
         let (sw, sh, name) = SPRITES.with(|m| { let s = &m[z.0]; (s.w, s.h, s.name.clone()) });
-        let s = (cw * 0.9 / sw).min(ch * 0.5 / sh).floor().max(1.0);
+        let s = (cw * 0.9 / sw).min((ch - 19.0) / sh).floor().max(1.0);
         draw_sprite(&c, z.0, cx, cy + if open { (t / 700.0 + i as f64).sin() * 2.0 } else { 0.0 }, s, if open { (t / step(z.0)).floor() } else { 0.0 }, 1.0, !open);
         c.set_fill_style_str(&ink);
-        let _ = c.fill_text(&if open { name } else { format!("{}h", ns(z.1)) }, cx, cy + sh * s / 2.0 + 14.0);
+        let _ = c.fill_text(&if open { name } else { format!("{}h", ns(z.1)) }, cx, ch * (row + 1.0) - 3.0);
     }
 }
 fn render_zoo_note() { set_text(&by_id("zoo-note"), &format!("{} of {} unlocked · {} studied in total", unlocked_keys().len(), ZOO.len(), fmt_dur(jround(total_hours() * 3600.0)))); }
