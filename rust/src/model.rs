@@ -16,7 +16,7 @@ const SUBJECTS: [&str; 16] = ["Maths", "Further Maths", "English Literature", "E
 const ACTS: [&str; 5] = ["Coursework", "Revision", "Practice questions", "Past papers", "Homework"];
 
 /// Settings: name, default, and the range its control allows (None: any number from 0).
-pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 19] = [
+pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 20] = [
     ("focus", 25.0, Some((1.0, 180.0))), ("short", 5.0, Some((1.0, 60.0))), ("long", 15.0, Some((1.0, 120.0))), ("every", 4.0, Some((2.0, 12.0))),
     ("timerMinutes", 45.0, Some((1.0, 600.0))), ("staleDays", 14.0, Some((1.0, 90.0))), ("goalMinutes", 120.0, Some((5.0, 600.0))),
     ("subjectsV3", 0.0, None), ("setupDone", 0.0, None), ("colourSeq", 16.0, None),
@@ -24,6 +24,8 @@ pub const SETTINGS: [(&str, f64, Option<(f64, f64)>); 19] = [
     ("topicList", 1.0, Some((0.0, 1.0))),
     // custom topic lists: sections and topics people make themselves, for any subject
     ("ownTopics", 0.0, Some((0.0, 1.0))),
+    // the university topic list (uni.json): year 1 biology modules
+    ("uniTopics", 0.0, Some((0.0, 1.0))),
     // timetable builder: days as bits (Mon = 1), free time in minutes after midnight, block and break lengths in minutes
     ("ttDays", 127.0, Some((0.0, 127.0))), ("ttWdFrom", 1020.0, Some((0.0, 1440.0))), ("ttWdTo", 1200.0, Some((0.0, 1440.0))),
     ("ttWeFrom", 600.0, Some((0.0, 1440.0))), ("ttWeTo", 780.0, Some((0.0, 1440.0))), ("ttBlock", 45.0, Some((5.0, 240.0))), ("ttBreak", 10.0, Some((0.0, 120.0))),
@@ -158,6 +160,23 @@ fn load_seed() -> Seed {
     Seed { modules, spec, retired: strs("RETIRED") }
 }
 pub fn seed_modules() -> Vec<Module> { SEED.with(|s| s.modules.clone()) }
+/// The university topic list: modules marked "uni", kept apart from the GCSE seed so only people who turn it on get them.
+pub fn uni_modules() -> Vec<Module> { let v: Value = serde_json::from_str(include_str!("uni.json")).unwrap(); recs(v.get("mods"), |m, _| module_from(m)) }
+pub fn uni_note() -> String { let v: Value = serde_json::from_str(include_str!("uni.json")).unwrap(); v["note"].as_str().unwrap_or("").to_string() }
+/// Put any missing university modules on the list (by id, so ratings already saved stay).
+pub fn add_uni_modules(st: &mut State) { for m in uni_modules() { if !st.modules.iter().any(|x| x.id == m.id) { st.modules.push(m); } } }
+/// Turning the university list on also puts its subjects on the subject list.
+pub fn add_uni(st: &mut State) {
+    add_uni_modules(st);
+    let mut names: Vec<String> = vec![];
+    for m in uni_modules() { if !names.contains(&m.subject) { names.push(m.subject); } }
+    for n in names {
+        if st.subjects.iter().any(|x| x.name.to_lowercase() == n.to_lowercase()) { continue; }
+        let c = st.n("colourSeq");
+        st.subjects.push(Subject { id: uid(), name: n, c: c % 6.0, board: String::new(), extra: Extra::new() });
+        st.settings.set("colourSeq", c + 1.0);
+    }
+}
 pub fn spec_note(subject: &str) -> String { SEED.with(|s| s.spec.get(subject).cloned().unwrap_or_default()) }
 
 pub fn new_timer(mode: &str, st: &Settings) -> Timer {
@@ -299,6 +318,7 @@ pub fn sanitise(v: &Value) -> State {
 pub fn normalise(st: &mut State) {
     // looks that were removed open as Minimal
     if matches!(st.u("look"), "chrome" | "book" | "studio" | "ascii" | "aero") { st.ui.set("look", "minimal"); }
+    if st.n("uniTopics") != 0.0 { add_uni_modules(st); }   // e.g. a cloud copy that has the option but not the lists
     SEED.with(|seed| {
         st.modules.retain(|m| !seed.retired.contains(&m.id) || m.topics.iter().any(|t| t.level > 0 || t.revised.as_deref().map(|r| !r.is_empty()).unwrap_or(false)));
         let have: std::collections::HashSet<String> = st.modules.iter().map(|m| m.id.clone()).collect();

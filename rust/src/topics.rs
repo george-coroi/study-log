@@ -7,17 +7,19 @@ pub fn picked(s: &State, name: &str) -> bool { let n = name.to_lowercase(); s.su
 /// With both off there is no Topics tab and nothing else counts or suggests topics.
 pub fn gcse(s: &State) -> bool { s.n("topicList") != 0.0 }
 pub fn custom(s: &State) -> bool { s.n("ownTopics") != 0.0 }
-pub fn enabled(s: &State) -> bool { gcse(s) || custom(s) }
+pub fn uni(s: &State) -> bool { s.n("uniTopics") != 0.0 }
+pub fn enabled(s: &State) -> bool { gcse(s) || custom(s) || uni(s) }
 pub fn is_own(m: &Module) -> bool { m.extra.get("own").and_then(|v| v.as_bool()).unwrap_or(false) }
-fn shown(s: &State, m: &Module) -> bool { picked(s, &m.subject) && if is_own(m) { custom(s) } else { gcse(s) } }
+pub fn is_uni(m: &Module) -> bool { m.extra.get("uni").and_then(|v| v.as_bool()).unwrap_or(false) }
+fn shown(s: &State, m: &Module) -> bool { picked(s, &m.subject) && if is_own(m) { custom(s) } else if is_uni(m) { uni(s) } else { gcse(s) } }
 pub fn my_mods(s: &State) -> Vec<&Module> { s.modules.iter().filter(|m| shown(s, m)).collect() }
 fn module_list<'a>(s: &'a mut State, _: &str) -> Option<&'a mut Vec<Module>> { Some(&mut s.modules) }
 /// Short names for the GCSE tabs that would not fit.
 fn tab_label(name: &str) -> &str { match name { "Computer Science" => "Comp Sci", "Design and Technology" => "D&T", n => n } }
-/// One tab per subject on the list that has something to show: its GCSE specification, or a custom list.
+/// One tab per subject on the list that has something to show: its GCSE specification, a university module, or a custom list.
 fn tab_subjects(s: &State) -> Vec<String> {
-    let seeded: std::collections::HashSet<String> = if gcse(s) { s.modules.iter().filter(|m| !is_own(m)).map(|m| m.subject.clone()).collect() } else { Default::default() };
-    s.subjects.iter().map(|x| x.name.clone()).filter(|n| custom(s) || seeded.contains(n)).collect()
+    let listed: std::collections::HashSet<String> = s.modules.iter().filter(|m| !is_own(m) && if is_uni(m) { uni(s) } else { gcse(s) }).map(|m| m.subject.clone()).collect();
+    s.subjects.iter().map(|x| x.name.clone()).filter(|n| custom(s) || listed.contains(n)).collect()
 }
 pub fn is_due(s: &State, t: &Topic) -> bool {
     t.level > 0 && match &t.revised { None => true, Some(r) if r.is_empty() => true, Some(r) => days_since(r) > s.n("staleDays") }
@@ -87,6 +89,7 @@ pub fn render_topics() {
     let filter = s.u("topicFilter").to_string();
     let mods: Vec<&Module> = s.modules.iter().filter(|m| m.subject == subj && shown(&s, m)).collect();
     let spec = if gcse(&s) { spec_note(&subj) } else { String::new() };
+    let spec = if spec.is_empty() && mods.iter().any(|m| is_uni(m)) { uni_note() } else { spec };
     set_text(&by_id("topic-spec"), &if !spec.is_empty() { spec } else if custom(&s) { "Your own list. Turn on Edit list to add sections and topics.".into() } else { String::new() });
     for b in kids(&by_id("topic-subjects")) { pressed(&b, attr(&b, "data-ts") == subj); }
     for b in kids(&by_id("topic-filter")) { pressed(&b, attr(&b, "data-tf") == filter); }
@@ -218,7 +221,13 @@ pub fn bind() {
     on_id("topic-choose", "click", |_| { shell::set_view("settings"); by_id("sub-list").scroll_into_view(); });
     on_id("topics-reset", "click", |_| {
         confirm_sheet("Reset all topics?", "This clears every rating and revision date and restores the default lists. Your custom lists are kept.", "Reset topics", || {
-            sm(|s| { let own: Vec<Module> = s.modules.iter().filter(|m| is_own(m)).cloned().collect(); s.modules = seed_modules(); s.modules.extend(own); });
+            sm(|s| {
+                let own: Vec<Module> = s.modules.iter().filter(|m| is_own(m)).cloned().collect();
+                let had_uni = s.modules.iter().any(is_uni);
+                s.modules = seed_modules();
+                if had_uni { s.modules.extend(uni_modules()); }
+                s.modules.extend(own);
+            });
             persist(); render_topics(); study::render_today(); toast("Topics reset to the default lists.");
         });
     });

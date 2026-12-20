@@ -57,6 +57,7 @@ pub fn render_settings() {
     for b in kids(&by_id("pal-seg")) { pressed(&b, attr(&b, "data-pal") == s.u("palette")); }
     inp("topics-on").set_checked(topics::gcse(&s));
     inp("own-topics-on").set_checked(topics::custom(&s));
+    inp("uni-topics-on").set_checked(topics::uni(&s));
 }
 
 pub fn data_json(pretty: bool) -> String {
@@ -121,8 +122,12 @@ pub fn bind() {
             inp("import-file").set_value("");
         });
     });
-    for (id, k) in [("topics-on", "topicList"), ("own-topics-on", "ownTopics")] {
-        on_id(id, "change", move |_| { let v = inp(id).checked(); sm(|s| s.settings.set(k, if v { 1.0 } else { 0.0 })); persist(); after_list_change(); });
+    for (id, k) in [("topics-on", "topicList"), ("own-topics-on", "ownTopics"), ("uni-topics-on", "uniTopics")] {
+        on_id(id, "change", move |_| {
+            let v = inp(id).checked();
+            sm(|s| { s.settings.set(k, if v { 1.0 } else { 0.0 }); if v && k == "uniTopics" { add_uni(s); } });
+            persist(); after_list_change();
+        });
     }
     bind_setup();
 }
@@ -130,7 +135,7 @@ pub fn bind() {
 /* ---------- first-run setup guide (optional; Settings > Run setup again) ---------- */
 #[derive(Clone)]
 struct Row { name: String, subj: Option<String>, on: bool, board: String }
-struct Setup { step: usize, rows: Vec<Row>, auto: bool, goal: String, topics: bool, own: bool }
+struct Setup { step: usize, rows: Vec<Row>, auto: bool, goal: String, topics: bool, own: bool, uni: bool }
 static SETUP: G<Setup> = G::new();
 fn su<R>(f: impl FnOnce(&mut Setup) -> R) -> R { f(&mut SETUP.get_mut()) }
 
@@ -165,6 +170,10 @@ fn subjects_step(body: &web_sys::Element) {
     oc.set_checked(su(|x| x.own));
     { let c2 = oc.clone(); on(&oc, "change", move |_| { let v = c2.checked(); su(|x| x.own = v); }); }
     let _ = tb.append_child(&el("div").c("row setup-row opt").k(&oc).k(&el("label").a("for", "su-own-topics").t("Custom topic lists").k(&el("span").c("sec").t("Build your own lists of sections and topics for any subject, also in the Topics tab."))));
+    let uc = input(el("input").a("type", "checkbox").a("id", "su-uni-topics"));
+    uc.set_checked(su(|x| x.uni));
+    { let c2 = uc.clone(); on(&uc, "change", move |_| { let v = c2.checked(); su(|x| x.uni = v); }); }
+    let _ = tb.append_child(&el("div").c("row setup-row opt").k(&uc).k(&el("label").a("for", "su-uni-topics").t("University topic list").k(&el("span").c("sec").t("Year 1 biology: Genetics, Animals and Biochemistry. Adds these subjects with their module topics."))));
     let _ = body.append_child(&tb);
     let block = el("div").c("block");
     let rows = su(|x| x.rows.clone());
@@ -246,8 +255,8 @@ pub fn open_setup(auto: bool) {
     if d.open() { return; }
     if auto && query("dialog[open]").is_some() { return; }
     let rows = setup_rows();
-    let (topics, own) = { let s = st(); (topics::gcse(&s), topics::custom(&s)) };
-    SETUP.put(Some(Setup { step: 0, rows, auto, goal: String::new(), topics, own }));
+    let (topics, own, uni) = { let s = st(); (topics::gcse(&s), topics::custom(&s), topics::uni(&s)) };
+    SETUP.put(Some(Setup { step: 0, rows, auto, goal: String::new(), topics, own, uni }));
     render_setup(false);
     let _ = d.show_modal();
     focus(&by_id("setup-title"));
@@ -259,8 +268,8 @@ fn setup_skip() {
     toast("You can run setup again from Settings.");
 }
 fn apply_subjects() {
-    let (rows, topics, own) = su(|x| (x.rows.clone(), x.topics, x.own));
-    sm(|s| { s.settings.set("topicList", if topics { 1.0 } else { 0.0 }); s.settings.set("ownTopics", if own { 1.0 } else { 0.0 }); });
+    let (rows, topics, own, uni) = su(|x| (x.rows.clone(), x.topics, x.own, x.uni));
+    sm(|s| { s.settings.set("topicList", if topics { 1.0 } else { 0.0 }); s.settings.set("ownTopics", if own { 1.0 } else { 0.0 }); s.settings.set("uniTopics", if uni { 1.0 } else { 0.0 }); });
     sm(|s| for r in rows {
         match (&r.subj, r.on) {
             (None, true) => { let c = s.n("colourSeq"); s.subjects.push(Subject { id: uid(), name: r.name.clone(), c: c % 6.0, board: r.board.clone(), extra: Extra::new() }); s.settings.set("colourSeq", c + 1.0); }
@@ -269,6 +278,7 @@ fn apply_subjects() {
             (None, false) => {}
         }
     });
+    if uni { sm(add_uni); }
     persist(); after_list_change();
     su(|x| x.step = 1);
     render_setup(true);
