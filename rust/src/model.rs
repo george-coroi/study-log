@@ -1,5 +1,6 @@
 // What Orbit saves, in the same JSON shape as before (localStorage key study-log-v1, backups and the cloud copy), and the checks
 // that keep a damaged, old or hand-edited copy from crashing the page or freezing it in an endless loop.
+use crate::cards_core::{day_num, Card, Deck, Progress};
 use crate::util::*;
 use serde::{ser::SerializeMap, Serialize, Serializer};
 use serde_json::{Map, Value};
@@ -9,7 +10,7 @@ pub const KEY: &str = "study-log-v1";
 pub const BOARDS: [&str; 8] = ["", "AQA", "Edexcel", "OCR", "WJEC Eduqas", "WJEC", "CCEA", "Other"];
 pub const DAY_NAMES: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 pub const LEVELS: [&str; 5] = ["Not started", "Shaky", "Getting there", "Confident", "Nailed it"];
-pub const VIEWS: [&str; 7] = ["study", "tasks", "topics", "plan", "orbit", "grades", "settings"];
+pub const VIEWS: [&str; 8] = ["study", "tasks", "topics", "plan", "orbit", "grades", "cards", "settings"];
 pub const NEW_BOARDS: [(&str, &str); 5] = [("Geography", "AQA"), ("Business", "AQA"), ("Japanese", "Edexcel"), ("German", "Edexcel"), ("Computer Science", "Edexcel")];
 const SUBJECTS: [&str; 16] = ["Maths", "Further Maths", "English Literature", "English Language", "Italian", "French", "History",
     "Design and Technology", "Computer Science", "Biology", "Physics", "Chemistry", "Geography", "Business", "Japanese", "German"];
@@ -78,7 +79,7 @@ pub struct Slot {
 }
 #[derive(Clone, Serialize, Default, Debug)]
 pub struct Habit { pub id: String, pub name: String, pub days: Vec<i64>, pub done: Vec<String>, #[serde(flatten)] pub extra: Extra }
-has_id!(Subject, Activity, Task, Session, Grade, Topic, Module, Slot, Habit);
+has_id!(Subject, Activity, Task, Session, Grade, Topic, Module, Slot, Habit, Deck, Card);
 
 impl Slot {
     pub fn timed(&self) -> bool { matches!(self.start, Some(s) if (0..1440).contains(&s)) }
@@ -125,21 +126,24 @@ pub struct Timer {
 }
 
 #[derive(Clone, Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct State {
     pub subjects: Vec<Subject>, pub activities: Vec<Activity>, pub tasks: Vec<Task>, pub chores: Vec<Task>, pub grades: Vec<Grade>,
     pub targets: BTreeMap<String, i64>, pub sessions: Vec<Session>, pub modules: Vec<Module>, pub plan: Vec<Slot>, pub habits: Vec<Habit>,
-    pub settings: Settings, pub ui: Ui, pub timer: Timer,
+    pub decks: Vec<Deck>, pub card_days: Vec<String>, pub settings: Settings, pub ui: Ui, pub timer: Timer,
 }
 /// What backups and the cloud copy hold: everything but the page's own place (ui) and the running timer.
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Data<'a> {
     subjects: &'a Vec<Subject>, activities: &'a Vec<Activity>, tasks: &'a Vec<Task>, chores: &'a Vec<Task>, grades: &'a Vec<Grade>,
-    targets: &'a BTreeMap<String, i64>, sessions: &'a Vec<Session>, modules: &'a Vec<Module>, plan: &'a Vec<Slot>, habits: &'a Vec<Habit>, settings: &'a Settings,
+    targets: &'a BTreeMap<String, i64>, sessions: &'a Vec<Session>, modules: &'a Vec<Module>, plan: &'a Vec<Slot>, habits: &'a Vec<Habit>,
+    decks: &'a Vec<Deck>, card_days: &'a Vec<String>, settings: &'a Settings,
 }
 impl State {
     pub fn data(&self) -> Data<'_> {
         Data { subjects: &self.subjects, activities: &self.activities, tasks: &self.tasks, chores: &self.chores, grades: &self.grades, targets: &self.targets,
-            sessions: &self.sessions, modules: &self.modules, plan: &self.plan, habits: &self.habits, settings: &self.settings }
+            sessions: &self.sessions, modules: &self.modules, plan: &self.plan, habits: &self.habits, decks: &self.decks, card_days: &self.card_days, settings: &self.settings }
     }
     pub fn n(&self, k: &str) -> f64 { self.settings.get(k) }
     pub fn u(&self, k: &str) -> &str { self.ui.get(k) }
@@ -200,7 +204,7 @@ pub fn defaults() -> State {
     let timer = new_timer("pomodoro", &settings);
     State {
         subjects, activities: ACTS.iter().map(|n| Activity { id: uid(), name: n.to_string(), extra: Extra::new() }).collect(),
-        tasks: vec![], chores: vec![], grades: vec![], targets: BTreeMap::new(), sessions: vec![], modules: seed_modules(), plan: vec![], habits: vec![],
+        tasks: vec![], chores: vec![], grades: vec![], targets: BTreeMap::new(), sessions: vec![], modules: seed_modules(), plan: vec![], habits: vec![], decks: vec![], card_days: vec![],
         settings, ui, timer,
     }
 }
@@ -241,6 +245,21 @@ fn module_from(m: &Obj) -> Option<Module> {
 }
 fn task_from(t: &Obj) -> Option<Task> {
     Some(Task { id: sv(t.get("id")), text: sv(t.get("text")), done: truthy(t.get("done")), subject_id: sv(t.get("subjectId")), extra: extra(t, &["id", "text", "done", "subjectId"]) })
+}
+
+fn day_of(v: Option<&Value>) -> Option<String> { v.and_then(|x| x.as_str()).filter(|d| day_num(d).is_some()).map(String::from) }
+fn progress_from(v: Option<&Value>) -> Option<Progress> {
+    let p = v?.as_object()?;
+    let n = |k: &str| numv(p.get(k), 0.0, 36500.0, 0.0) as i64;
+    let reviewed = day_of(p.get("reviewed"))?;
+    Some(Progress { introduced: day_of(p.get("introduced")).unwrap_or_else(|| reviewed.clone()), reviewed, interval: n("interval"), ease: numv(p.get("ease"), 1.3, 10.0, 2.5), reps: n("reps"), fails: n("fails") })
+}
+fn deck_from(d: &Obj) -> Option<Deck> {
+    Some(Deck {
+        id: sv(d.get("id")), name: or(sv(d.get("name")), "Deck"), exam_date: day_of(d.get("examDate")), new_per_day: numv(d.get("newPerDay"), 0.0, 999.0, 10.0) as i64,
+        cards: recs(d.get("cards"), |c, _| Some(Card { id: sv(c.get("id")), question: sv(c.get("question")), answer: sv(c.get("answer")), topic: sv(c.get("topic")), progress: progress_from(c.get("progress")) })),
+        best_match: finite(d.get("bestMatch")).filter(|b| *b > 0.0), extra: extra(d, &["id", "name", "examDate", "newPerDay", "cards", "bestMatch"]),
+    })
 }
 
 /// Build a clean state from a JSON object that has every top-level key (defaults overlaid with what was loaded).
@@ -297,6 +316,8 @@ pub fn sanitise(v: &Value) -> State {
         let done = h.get("done").and_then(|d| d.as_array()).map(|a| a.iter().filter_map(|d| d.as_str().map(String::from)).collect()).unwrap_or_default();
         Some(Habit { id: sv(h.get("id")), name, days, done, extra: extra(h, &["id", "name", "days", "done"]) })
     });
+    let decks = recs(v.get("decks"), |d, _| deck_from(d));
+    let card_days = v.get("cardDays").and_then(|x| x.as_array()).map(|a| a.iter().filter_map(|d| day_of(Some(d))).collect()).unwrap_or_default();
     let mut targets = BTreeMap::new();
     if let Some(o) = v.get("targets").and_then(|x| x.as_object()) {
         for (k, x) in o { if let Some(n) = x.as_f64() { if k != "__proto__" && (1.0..=9.0).contains(&n) { targets.insert(k.clone(), jround(n) as i64); } } }
@@ -310,7 +331,7 @@ pub fn sanitise(v: &Value) -> State {
         Some(Timer { mode: mode.into(), phase: phase.into(), running: truthy(t.get("running")), started_at: n("startedAt")?, elapsed_ms: n("elapsedMs")?, target_sec: n("targetSec")?, cycle: n("cycle")? })
     }).unwrap_or_else(|| new_timer(&mode, &settings));
     ui.set("mode", &timer.mode.clone());
-    State { subjects, activities, tasks, chores, grades, targets, sessions, modules, plan, habits, settings, ui, timer }
+    State { subjects, activities, tasks, chores, grades, targets, sessions, modules, plan, habits, decks, card_days, settings, ui, timer }
 }
 
 /// Saves from before a subject's list existed get it added (ratings already saved are left alone); the first, unofficial lists are
@@ -335,7 +356,7 @@ pub fn normalise(st: &mut State) {
     }
 }
 
-const LIST_KEYS: [&str; 9] = ["subjects", "activities", "tasks", "chores", "grades", "sessions", "modules", "plan", "habits"];
+const LIST_KEYS: [&str; 11] = ["subjects", "activities", "tasks", "chores", "grades", "sessions", "modules", "plan", "habits", "decks", "cardDays"];
 fn is_plain_obj(v: Option<&Value>) -> bool { matches!(v, Some(Value::Object(_))) }
 fn copy_numbers(base: &mut Value, d: &Value) {
     if !truthy(d.get("settings")) { return; }
@@ -385,6 +406,7 @@ pub fn import(cur: &State, d: &Value) -> Result<(State, usize, usize), ()> {
     let mut base = serde_json::to_value(cur).unwrap();
     for k in ["subjects", "activities", "tasks", "sessions"] { base[k] = d[k].clone(); }
     for k in ["chores", "grades", "plan", "habits"] { base[k] = arr(k).map(|a| Value::Array(a.clone())).unwrap_or(Value::Array(vec![])); }
+    for k in ["decks", "cardDays"] { if let Some(a) = arr(k) { base[k] = Value::Array(a.clone()); } }   // a backup from before flashcards leaves them alone
     base["targets"] = if is_plain_obj(d.get("targets")) { d["targets"].clone() } else { Value::Object(Map::new()) };
     if truthy(d.get("modules")) { base["modules"] = d["modules"].clone(); }
     copy_numbers(&mut base, d);

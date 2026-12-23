@@ -28,6 +28,7 @@ If it helps your revision, a star on this page helps other students find it.
 | **Topics** | Topic lists with a confidence rating and last-revised date for each, plus revision reminders. Science follows OCR Gateway A. Maths (1MA1) is laid out term by term from Year 9 to 11, with CGP revision guide page numbers. Maths, Further Maths (7M20), Computer Science (1CP2), French (1FR1) and Italian (1IN0) follow the Pearson Edexcel specifications. History (8145) and Design and Technology (8552) follow AQA. You can edit any list. |
 | **Plan** | A weekly revision timetable. Tell it when you are free and it builds one for you, giving more blocks to the subjects you are least confident in and a weak or overdue topic to each block. Click a block to move it, tick it off or start the timer, or click an empty space to add one. Print it on one A4 page, add it to your phone's calendar as weekly events with reminders, and see the next block under Up next. There is also a list view and spaced-repetition suggestions. |
 | **Habits** | Daily habits and a five-week heat map. |
+| **Cards** | Flashcards in decks: import a text file, then Learn, Flashcards, Test or Match. Cards come back on a schedule, spread to finish before an exam date. |
 | **Progress** | Study time (the week chart and the session log) and grades (a tab for each subject, with target grades). |
 
 Study streaks count a day once you reach 30 minutes. There are four colour themes, and `?` shows the keyboard shortcuts.

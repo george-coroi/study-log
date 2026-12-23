@@ -23,10 +23,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Pixelify+Sans:wght@500;600&display=swap">
 <link rel="stylesheet" href="styles/tokens.css?v=78fd95b3f0">
-<link rel="stylesheet" href="styles/app.css?v=47bdb734ca">
+<link rel="stylesheet" href="styles/app.css?v=5a355387e1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:opsz,wght@14..32,200..700&family=Mona+Sans:wdth,wght@75..125,400..900&display=swap">
 <link rel="stylesheet" href="styles/minimal.css?v=36e3b88cc0">
-<link rel="stylesheet" href="styles/swiss.css?v=c2a3607c1d">
+<link rel="stylesheet" href="styles/swiss.css?v=2f8d298f2c">
 <style>
   /* Habits tab */
   .orbit-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; max-width: 15rem; }
@@ -48,6 +48,7 @@
   <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
   <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-25 12 12)"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="12" rx="2.5"/><path d="M7.5 5.8 8 5a2.5 2.5 0 0 1 2.4-1H18.500a2.500 2.500 0 0 1 2.500 2.500v7a2.500 2.500 0 0 1-2 2.450"/></symbol>
   <symbol id="i-keys" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
   <!-- Swiss look: Liquid Glass. A map (red rises left to right, green top to bottom, flat grey in the middle) bends the
        backdrop near the edges; each colour channel bends a little more than the last, which splits light at the rim -->
@@ -79,6 +80,7 @@
       <button type="button" class="nav-item" data-view="plan" title="Plan"><svg class="ic"><use href="#i-cal"/></svg><span class="lbl">Plan</span></button>
       <button type="button" class="nav-item" data-view="orbit" title="Habits"><svg class="ic"><use href="#i-orbit"/></svg><span class="lbl">Habits</span></button>
       <button type="button" class="nav-item" data-view="grades" title="Progress"><svg class="ic"><use href="#i-chart"/></svg><span class="lbl">Progress</span></button>
+      <button type="button" class="nav-item" data-view="cards" title="Cards"><svg class="ic"><use href="#i-cards"/></svg><span class="lbl">Cards</span></button>
     </nav>
     <div class="nav-spacer"></div>
     <div class="block tree-card side-blob"><canvas id="blob" class="blob" role="img" aria-label="Orbit, a pixel moon blob. It sleeps at night, blinks and hops by day, and a small dot circles it."></canvas></div>
@@ -325,6 +327,11 @@
 
       <!-- ================= SETTINGS ================= -->
 
+      <section id="view-cards" data-page="cards" hidden>
+        <header class="page-head"><h1 id="cards-title">Cards</h1><p class="sub" id="cards-sub"></p></header>
+        <div class="stack" id="cards-body"></div>
+      </section>
+
       <section id="view-settings" data-page="settings" hidden>
         <header class="page-head"><h1>Settings</h1></header>
         <div class="stack">
@@ -495,10 +502,11 @@
   <div class="sheet-head"><h2 id="keys-title">Keyboard shortcuts</h2><button type="button" class="x" id="keys-close" aria-label="Close">&times;</button></div>
   <dl class="keys">
     <dt><kbd>Space</kbd></dt><dd>Start or pause the timer</dd>
-    <dt><kbd>1</kbd> to <kbd id="keys-max">7</kbd></dt><dd id="keys-pages">Study, Tasks, Topics, Plan, Habits, Progress, Settings</dd>
+    <dt><kbd>1</kbd> to <kbd id="keys-max">8</kbd></dt><dd id="keys-pages">Study, Tasks, Topics, Plan, Habits, Progress, Cards, Settings</dd>
     <dt><kbd>N</kbd> or <kbd>/</kbd></dt><dd>Add a new task</dd>
     <dt><kbd>P</kbd></dt><dd>Next colour theme</dd>
     <dt><kbd>D</kbd></dt><dd>Switch light and dark</dd>
+    <dt>In Cards</dt><dd><kbd>Space</kbd> flips, <kbd>1</kbd> to <kbd>4</kbd> rate or choose, <kbd>Enter</kbd> checks or continues, <kbd>Ctrl</kbd> <kbd>Z</kbd> undoes the last rating</dd>
     <dt><kbd>?</kbd></dt><dd>Show this list</dd>
   </dl>
 </dialog>
@@ -545,6 +553,6 @@
 <!-- Minimal look: a live status line along the bottom (status.rs) -->
 <div class="status-bar" id="status-bar" aria-hidden="true"><span id="sb-left"></span><span id="sb-bar"></span><span id="sb-right"></span></div>
 
-<script type="module" src="boot.js?v=53c008aeeb"></script>
+<script type="module" src="boot.js?v=6663e6ee1a"></script>
 </body>
 </html>

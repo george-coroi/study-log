@@ -1,5 +1,7 @@
 // Orbit in Rust: the whole app, compiled to WebAssembly, including motion and cloud sync.
 // Only Firebase itself is JavaScript (Google ships it that way); cloud.rs loads and calls it.
+mod cards;
+mod cards_core;
 mod cloud;
 mod dom;
 mod grades;

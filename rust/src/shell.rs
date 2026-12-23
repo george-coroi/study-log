@@ -57,7 +57,7 @@ pub fn set_view(v: &str) {
     }
     match v {
         "topics" => topics::render_topics(), "plan" => plan::render_plan(), "orbit" => habits::render_orbit(),
-        "grades" => { grades::render_grades(); stats::render_stats(); } "settings" => settings::render_settings(), "study" => study::render_today(), _ => {}
+        "cards" => cards::render_cards(), "grades" => { grades::render_grades(); stats::render_stats(); } "settings" => settings::render_settings(), "study" => study::render_today(), _ => {}
     }
     study::update_clock();
     persist();
@@ -128,7 +128,7 @@ fn bind() {
 pub fn apply_data(v: serde_json::Value) {
     let new = { let s = st(); apply(&s, &v) };
     sm(|s| *s = new);
-    persist(); study::fill_selects(); render_all(); settings::render_settings();
+    persist(); study::fill_selects(); render_all(); settings::render_settings(); cards::after_apply();
     let cloud_done = v.get("settings").and_then(|s| s.get("setupDone")).and_then(|x| x.as_f64()) == Some(1.0);
     settings::after_apply(cloud_done);
 }
@@ -165,7 +165,7 @@ pub fn start() {
     side::init();
     bridges();
     bind_sheets();
-    study::bind(); tasks::bind(); topics::bind(); stats::bind(); grades::bind(); settings::bind(); plan::bind(); habits::bind(); side::bind(); bind();
+    study::bind(); tasks::bind(); topics::bind(); stats::bind(); grades::bind(); settings::bind(); plan::bind(); habits::bind(); side::bind(); cards::bind(); bind();
     on(&doc(), "visibilitychange", |_| study::tick());
     on(&win(), "beforeunload", |_| persist());
 
