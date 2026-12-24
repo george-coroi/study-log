@@ -57,9 +57,8 @@ Without signing in, everything stays in your own browser. Sign in with Google to
 - One record per person, holding only their study data. Nothing else is read from your Google account.
 - Security rules (`firestore.rules`) mean you can only read, save and delete your own record.
 - Signing out clears the data from that device (it stays in your account), so shared computers stay private.
-- Settings > Account > Delete my account data removes your saved log from your account and from that device.
 - The page uses a Content-Security-Policy that blocks inline scripts, and the app never turns typed text into code.
-- If you run your own copy and collect people's Google accounts, you are responsible for looking after them. For under-18s in the UK that means UK GDPR and the ICO Children's Code. Add a short privacy notice. Republish `firestore.rules` whenever it changes, or account deletion will be refused.
+- If you run your own copy and collect people's Google accounts, you are responsible for looking after them. For under-18s in the UK that means UK GDPR and the ICO Children's Code. Add a short privacy notice. Republish `firestore.rules` whenever it changes.
 
 ## Run your own copy
 
