@@ -253,6 +253,22 @@ pub fn mark(typed: &str, answer: &str) -> Marked {
     Marked { rating: if hit * 2 >= keys.len() { 3 } else if hit * 4 >= keys.len() { 2 } else { 1 }, parts }
 }
 
+/// Speech gives "eight" or "8" as it likes. Where the card has the other form, use the card's, since numbers must match exactly.
+pub fn spoken(text: &str, answer: &str) -> String {
+    const N: [&str; 13] = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+    let plain_answer = plain(answer);
+    let has = |w: &str| words(&plain_answer).into_iter().any(|(a, b)| &plain_answer[a..b] == w);
+    let (mut out, mut end) = (String::new(), 0);
+    for (a, b) in words(text) {
+        let w = text[a..b].to_lowercase();
+        let other = N.iter().enumerate().find_map(|(i, n)| if w == *n { Some(i.to_string()) } else if w == i.to_string() { Some(n.to_string()) } else { None });
+        out.push_str(&text[end..a]);
+        match other { Some(o) if has(&o) && !has(&w) => out.push_str(&o), _ => out.push_str(&text[a..b]) }
+        end = b;
+    }
+    out + &text[end..]
+}
+
 /* ---------- card files: one card per line; question, answer, topic, with tabs between ---------- */
 pub struct Parsed { pub cards: Vec<[String; 3]>, pub failed: Vec<(usize, String, String)> }
 pub fn parse_cards(text: &str) -> Parsed {
@@ -350,6 +366,14 @@ mod tests {
             assert!(d.cards.iter().all(|c| c.progress.is_some()));
             assert!(to_exam < 2 || last <= to_exam - 2, "{to_exam} days: finished on day {last}");
         }
+    }
+    #[test] fn spoken_numbers_take_the_form_on_the_card() {
+        assert_eq!(spoken("Eight bits", "8 bits"), "8 bits");
+        assert_eq!(spoken("they have 2 states.", "Two states"), "they have two states.");
+        assert_eq!(spoken("nine bits", "8 bits"), "nine bits");   // a wrong number stays wrong
+        assert_eq!(spoken("one in 10", "one in ten or 10"), "one in 10");
+        assert_eq!(spoken("", "8"), "");
+        assert_eq!(mark(&spoken("eight", "8"), "8").rating, 3);
     }
     #[test] fn streak_survives_until_the_day_ends() {
         let d = |v: &[i64]| v.iter().map(|n| day(*n)).collect::<Vec<_>>();

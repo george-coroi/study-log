@@ -726,6 +726,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px; text-align: cen
 .cards-gap, .cards-face { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
 .cards-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 .cards-trio.trio { margin-top: 0; }
+#cards-speak[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .cards-topic { max-width: 22rem; }
 .cards-p, .cards-q, .cards-answer { margin: 0; max-width: 65ch; overflow-wrap: anywhere; }
 .cards-p { color: var(--text-2); }

@@ -1,6 +1,7 @@
 // Orbit: flashcards. Decks and their cards, import and export, and four ways to study: Learn, Flashcards, Test and Match.
 // The rules (when a card is due, how an answer is marked) are in cards_core.rs; this file is the page.
 use crate::cards_core::*;
+use crate::js;
 use crate::prelude::*;
 use std::collections::VecDeque;
 use wasm_bindgen_futures::{spawn_local, JsFuture};
@@ -79,6 +80,7 @@ fn go(p: Page) {
 }
 
 pub fn render_cards() {
+    hush();
     let known = { let id = deck_id(); let s = st(); deck(&s, &id).is_some() };
     if !known && !matches!(C.get().page, Page::Home | Page::NewDeck) { cm(|c| { c.page = Page::Home; c.session = None; c.undo = None; c.game = None; }); }
     let body = by_id("cards-body");
@@ -449,7 +451,7 @@ fn study_page(body: &Element) {
         Phase::Type => {
             let input = el("input").a("type", "text").a("autocomplete", "off").a("autocapitalize", "off").a("spellcheck", "false").a("data-focus", "").a("value", &x.typed)
                 .on("input", |_| { let v = inp("cards-typed").value(); cm(|c| if let Some(s) = c.session.as_mut() { s.typed = v; }); });
-            add(&face, el("form").c("cards-gap").k(&field("Your answer", "cards-typed", input)).k(&el("div").k(&el("button").a("type", "submit").c("btn primary").t("Check"))).on("submit", |e| { e.prevent_default(); check_typed(); }));
+            add(&face, el("form").c("cards-gap").k(&field("Your answer", "cards-typed", input)).k(&answer_row("Check", &k.answer)).on("submit", |e| { e.prevent_default(); check_typed(); }));
         }
         Phase::Checked(r, parts) => {
             add(&face, el("div").k(&el("span").c("label").t("You wrote")).k(&el("p").c("cards-p").t(if x.typed.trim().is_empty() { "Nothing" } else { &x.typed })));
@@ -467,6 +469,68 @@ fn study_page(body: &Element) {
     }
     if x.ahead && matches!(x.phase, Phase::Checked(..) | Phase::Back) { add(&face, el("p").c("note").t("This card is not due yet, so getting it right keeps its date.")); }
     add(body, face);
+}
+
+/* ---------- speaking an answer ---------- */
+// The browser turns the speech into text (Chrome and Safari can; others show no button). Nothing is recorded or kept by Orbit.
+static EAR: G<JsValue> = G::new();
+/// Stop listening and drop whatever was still being worked out.
+fn hush() { let ear = EAR.take(); if let Some(r) = ear { js::call(&r, "abort", &[]); } }
+fn hearing(r: &JsValue) -> bool { EAR.cloned().as_ref() == Some(r) }
+fn show_hearing(on: bool) {
+    let (Some(b), Some(s)) = (opt_id("cards-speak"), opt_id("cards-hearing")) else { return };
+    set_text(&b, if on { "Stop" } else { "Speak" });
+    pressed(&b, on);
+    set_text(&s, if on { "Listening" } else { "" });
+}
+fn answer_row(go: &str, answer: &str) -> Element {
+    let row = el("div").c("cards-row").k(&el("button").a("type", "submit").c("btn primary").t(go));
+    if ["SpeechRecognition", "webkitSpeechRecognition"].iter().all(|n| js::get(&win(), n).is_undefined()) { return row; }
+    let answer = answer.to_string();
+    row.k(&btn("Speak", "", move || listen(&answer)).a("id", "cards-speak").a("aria-pressed", "false").a("title", "Say your answer. Your browser may send the sound to its maker to turn it into text."))
+        .k(&el("span").c("label").a("id", "cards-hearing").a("role", "status"))
+}
+fn listen(answer: &str) {
+    let running = EAR.cloned();
+    if let Some(r) = running { js::call(&r, "stop", &[]); return; }   // the last words still arrive, then "end"
+    let name = if js::get(&win(), "SpeechRecognition").is_undefined() { "webkitSpeechRecognition" } else { "SpeechRecognition" };
+    let r = js::construct(&win(), name, &[]);
+    let Some(t) = r.dyn_ref::<web_sys::EventTarget>() else { return };
+    js::set(&r, "lang", &js::s("en-GB"));
+    js::set(&r, "interimResults", &true.into());
+    let before = inp("cards-typed").value().trim().to_string();
+    let (me, answer) = (r.clone(), answer.to_string());
+    on(t, "result", move |e| {
+        if !hearing(&me) { return; }
+        let list = js::get(&e, "results");
+        let n = js::get(&list, "length").as_f64().unwrap_or(0.0) as u32;
+        let said: String = (0..n).map(|i| js::get(&js::get(&js::get(&list, &i.to_string()), "0"), "transcript").as_string().unwrap_or_default()).collect();
+        let i = inp("cards-typed");
+        i.set_value(format!("{before} {}", spoken(said.trim(), &answer)).trim());
+        let _ = i.dispatch_event(&web_sys::Event::new("input").unwrap());
+    });
+    let me = r.clone();
+    on(t, "error", move |e| {
+        if !hearing(&me) { return; }
+        match js::get(&e, "error").as_string().unwrap_or_default().as_str() {
+            "aborted" => {}
+            "no-speech" => toast("Nothing was heard. Press Speak and try again."),
+            "not-allowed" => toast("Allow the microphone for Orbit in your browser, then press Speak again."),
+            "audio-capture" => toast("No microphone was found."),
+            "network" | "service-not-allowed" => toast("Speech does not work here. Use the microphone on your phone's keyboard, or Windows key + H on a PC."),
+            _ => toast("Speech stopped working. Type your answer instead."),
+        }
+    });
+    let me = r.clone();
+    on(t, "end", move |_| {
+        if !hearing(&me) { return; }
+        EAR.put(None);
+        show_hearing(false);
+        if let Some(i) = opt_id("cards-typed") { focus(&i); }   // so Enter checks it
+    });
+    EAR.put(Some(r.clone()));
+    show_hearing(true);
+    js::call(&r, "start", &[]);
 }
 
 /* ---------- Test ---------- */
@@ -524,7 +588,7 @@ fn test_page(body: &Element) {
         Ask::Choose(v) => add(&face, choice_list(v, "", None, pick_quiz)),
         Ask::TrueFalse(a) => { add(&face, el("div").k(&el("span").c("label").t("Is this the answer?")).k(&el("p").c("cards-answer").t(a))); add(&face, choice_list(&["True".into(), "False".into()], "", None, pick_quiz)); }
         Ask::Type => add(&face, el("form").c("cards-gap").k(&field("Your answer", "cards-typed", el("input").a("type", "text").a("autocomplete", "off").a("autocapitalize", "off").a("spellcheck", "false").a("data-focus", "")))
-            .k(&el("div").k(&el("button").a("type", "submit").c("btn primary").t("Next"))).on("submit", |e| { e.prevent_default(); answer_quiz(inp("cards-typed").value()); })),
+            .k(&answer_row("Next", &k.answer)).on("submit", |e| { e.prevent_default(); answer_quiz(inp("cards-typed").value()); })),
     }
     add(body, face);
 }
