@@ -253,9 +253,9 @@ pub fn mark(typed: &str, answer: &str) -> Marked {
     Marked { rating: if hit * 2 >= keys.len() { 3 } else if hit * 4 >= keys.len() { 2 } else { 1 }, parts }
 }
 
-const N: [&str; 13] = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 /// Speech gives "eight" or "8" as it likes. Where the card has the other form, use the card's, since numbers must match exactly.
 pub fn spoken(text: &str, answer: &str) -> String {
+    const N: [&str; 13] = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
     let plain_answer = plain(answer);
     let has = |w: &str| words(&plain_answer).into_iter().any(|(a, b)| &plain_answer[a..b] == w);
     let (mut out, mut end) = (String::new(), 0);
@@ -267,104 +267,6 @@ pub fn spoken(text: &str, answer: &str) -> String {
         end = b;
     }
     out + &text[end..]
-}
-
-/* ---------- wrong options that look right ---------- */
-type Rand<'a> = &'a mut dyn FnMut() -> f64;
-fn pick(r: Rand, n: usize) -> usize { ((r() * n as f64) as usize).min(n - 1) }
-fn has_digit(s: &str) -> bool { s.chars().any(|c| c.is_ascii_digit()) }
-fn size(s: &str) -> f64 { s.trim().chars().count().max(1) as f64 }
-/// How different two answers look. Up to about 1 they could be answers to the same question; length and numbers matter most.
-fn unlike(a: &str, b: &str) -> f64 { (size(a) / size(b)).ln().abs() + if size(a).min(size(b)) <= 40.0 && has_digit(a) != has_digit(b) { 1.0 } else { 0.0 } }
-/// The same, for whole cards: the same topic and shared words in the question bring them closer. The luck keeps the options changing.
-pub fn apart(a: &Card, b: &Card, r: Rand) -> f64 {
-    let keys = |c: &Card| -> Vec<String> { words(&c.question).into_iter().map(|(x, y)| &c.question[x..y]).filter(|w| !filler(&plain(w))).map(stem).collect() };
-    let kb = keys(b);
-    let shared = keys(a).iter().filter(|k| kb.contains(k)).count().min(3);
-    unlike(&a.answer, &b.answer) + if a.topic == b.topic { 0.0 } else { 0.4 } - 0.15 * shared as f64 + r() * 0.4
-}
-/// A believable wrong number, written the same way: 3 to 4, 1,500 to 1,600, 0.25 to 0.26, 0101 to 0111.
-fn near_number(tok: &str, r: Rand) -> String {
-    let digits: String = tok.chars().filter(|c| c.is_ascii_digit()).collect();
-    let binary = digits.len() >= 4 && digits.chars().all(|c| c < '2') && !(digits.starts_with('1') && digits[1..].chars().all(|c| c == '0'));
-    if binary {
-        let at = pick(r, tok.len());
-        return tok.chars().enumerate().map(|(i, c)| if i == at && c.is_ascii_digit() { if c == '0' { '1' } else { '0' } } else { c }).collect();
-    }
-    let Ok(v) = digits.parse::<i64>() else { return tok.to_string() };
-    if digits.len() > 15 { return tok.to_string(); }
-    let mut step = 1;
-    while v > 0 && v % (step * 10) == 0 { step *= 10; }
-    let m = v / step;
-    let new = match pick(r, if m > 12 { 7 } else { 5 }) { 0 => m - 1, 1 => m + 1, 2 => m - 2, 3 => m + 2, 4 => m + 3, 5 => m + 10, _ => m - 10 };
-    if new < 0 || (new == 0 && v > 1) { return tok.to_string(); }
-    let mut s = (new * step).to_string();
-    if let Some(dot) = tok.find('.') {
-        let places = tok[dot + 1..].len();
-        s = format!("{s:0>w$}", w = places + 1);
-        s.insert(s.len() - places, '.');
-    } else if tok.contains(',') {
-        let mut at = s.len();
-        while at > 3 { at -= 3; s.insert(at, ','); }
-    }
-    s
-}
-/// The answer with one of its numbers changed, or None if it has none to change.
-fn twist(answer: &str, r: Rand) -> Option<String> {
-    let c: Vec<(usize, char)> = answer.char_indices().collect();
-    let dig = |i: usize| c.get(i).is_some_and(|x| x.1.is_ascii_digit());
-    let mut nums: Vec<(usize, usize)> = vec![];
-    let mut i = 0;
-    while i < c.len() {
-        if !dig(i) { i += 1; continue; }
-        let start = i;
-        let mut dot = false;
-        loop {
-            if dig(i) { i += 1; }
-            else if c.get(i).is_some_and(|x| x.1 == ',') && dig(i + 1) && dig(i + 2) && dig(i + 3) && !dig(i + 4) && !dot { i += 1; }
-            else if c.get(i).is_some_and(|x| x.1 == '.') && dig(i + 1) && !dot { dot = true; i += 1; }
-            else { break; }
-        }
-        nums.push((c[start].0, c.get(i).map_or(answer.len(), |x| x.0)));
-    }
-    if !nums.is_empty() {
-        let (a, b) = nums[pick(r, nums.len())];
-        return Some(format!("{}{}{}", &answer[..a], near_number(&answer[a..b], r), &answer[b..]));
-    }
-    let w = words(answer);
-    if w.len() > 3 { return None; }   // "one" in a sentence is seldom the point of it
-    let (a, b, n) = w.into_iter().find_map(|(a, b)| N.iter().position(|n| *n == answer[a..b].to_lowercase()).map(|n| (a, b, n)))?;
-    let to = N[(n + [1, 2, 11, 12][pick(r, 4)]) % 13];
-    let to = if answer[a..].starts_with(|c: char| c.is_uppercase()) { format!("{}{}", to[..1].to_uppercase(), &to[1..]) } else { to.into() };
-    Some(format!("{}{to}{}", &answer[..a], &answer[b..]))
-}
-/// Up to three wrong answers that look like the right one, and whether there are enough good ones for a fair question.
-pub fn decoys(d: &Deck, c: &Card, r: Rand) -> (Vec<String>, bool) {
-    let mut out: Vec<String> = vec![];
-    let same = |a: &str, b: &str| squash(a, false) == squash(b, false) || a.trim().eq_ignore_ascii_case(b.trim());
-    if size(&c.answer) <= 40.0 {
-        for _ in 0..60 {
-            if out.len() == 3 { return (out, true); }
-            // sometimes change a wrong one again, or the right answer would be the one the others all resemble
-            let from = if out.is_empty() || r() < 0.5 { c.answer.clone() } else { out[pick(r, out.len())].clone() };
-            let Some(t) = twist(&from, r) else { break };
-            if !same(&t, &c.answer) && !out.iter().any(|o| same(o, &t)) { out.push(t); }
-        }
-    }
-    let mut near: Vec<(f64, &Card)> = d.cards.iter().filter(|o| !o.question.trim().eq_ignore_ascii_case(c.question.trim())).map(|o| (apart(c, o, r), o)).collect();
-    near.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut good = out.len();
-    for strict in [true, false] {
-        if !strict && good >= 2 { break; }
-        for (_, o) in &near {
-            if out.len() == 3 { break; }
-            if strict && unlike(&o.answer, &c.answer) > 0.9 { continue; }
-            if short_right(&o.answer, &c.answer) || out.iter().any(|x| same(x, &o.answer)) { continue; }
-            out.push(o.answer.clone());
-            good += strict as usize;
-        }
-    }
-    (out, good >= 2)
 }
 
 /* ---------- card files: one card per line; question, answer, topic, with tabs between ---------- */
@@ -464,37 +366,6 @@ mod tests {
             assert!(d.cards.iter().all(|c| c.progress.is_some()));
             assert!(to_exam < 2 || last <= to_exam - 2, "{to_exam} days: finished on day {last}");
         }
-    }
-    fn luck(seed: u64) -> impl FnMut() -> f64 { let mut x = seed * 7919 + 1; move || { x = (x * 1103515245 + 12345) % 2147483648; x as f64 / 2147483648.0 } }
-    fn qa(q: &str, a: &str) -> Card { Card { question: q.into(), answer: a.into(), ..card(None) } }
-    #[test] fn a_number_is_never_hidden_among_sentences() {
-        let mut cards: Vec<Card> = (0..8).map(|i| qa(&format!("Explain {i}"), &format!("A long sentence about bonding, number {i}, that nobody would mistake for a count."))).collect();
-        for a in ["3", "Four", "4 bonds", "109.5", "1,500", "1914", "0100 1101", "-128 to 127", "1", "0"] { cards.push(qa(&format!("How many {a}?"), a)); }
-        let d = deck(cards.clone(), None, 10);
-        for seed in 0..200 {
-            let mut r = luck(seed);
-            for c in &cards[8..] {
-                let (v, fair) = decoys(&d, c, &mut r);
-                assert!(fair && v.len() == 3, "{}: {v:?}", c.answer);
-                for o in &v {
-                    assert!(size(o) <= size(&c.answer) + 3.0 && !short_right(o, &c.answer), "{}: {v:?}", c.answer);
-                    assert!(!o.starts_with("--") && o.matches(' ').count() == c.answer.matches(' ').count(), "{}: {v:?}", c.answer);
-                }
-                assert!(v[0] != v[1] && v[1] != v[2] && v[0] != v[2]);
-            }
-        }
-    }
-    #[test] fn a_lone_short_answer_is_not_a_fair_choice() {
-        let mut cards: Vec<Card> = (0..6).map(|i| qa(&format!("Explain {i}"), &format!("Idea {i} takes a whole long sentence to put across properly, as most of these do."))).collect();
-        cards.push(qa("Which gas?", "Neon"));
-        let d = deck(cards.clone(), None, 10);
-        let (v, fair) = decoys(&d, &cards[6], &mut luck(1));
-        assert!(!fair && v.len() == 3);
-        assert!(decoys(&d, &cards[0], &mut luck(1)).1);
-    }
-    #[test] fn another_right_answer_is_not_offered_as_wrong() {
-        let d = deck(vec![qa("Name a noble gas", "Neon"), qa("Name a noble gas", "Argon"), qa("Gas in signs", "neon."), qa("Lightest gas", "Helium")], None, 10);
-        for s in 0..20 { assert_eq!(decoys(&d, &d.cards[0], &mut luck(s)).0, ["Helium"]); }
     }
     #[test] fn spoken_numbers_take_the_form_on_the_card() {
         assert_eq!(spoken("Eight bits", "8 bits"), "8 bits");
