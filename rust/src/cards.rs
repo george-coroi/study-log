@@ -320,15 +320,12 @@ fn start_session(learn: bool, ahead: bool) {
     render_cards();
     win().scroll_to_with_x_and_y(0.0, 0.0);
 }
-/// Up to three wrong answers from the same deck (the same topic first) and the right one, shuffled.
-fn choices(d: &Deck, c: &Card) -> Vec<String> {
-    let mut near: Vec<&Card> = d.cards.iter().filter(|o| o.answer.to_lowercase() != c.answer.to_lowercase()).collect();
-    shuffle(&mut near);
-    near.sort_by_key(|o| o.topic != c.topic);
-    let mut v: Vec<String> = vec![c.answer.clone()];
-    for o in near { if v.len() < 4 && !v.contains(&o.answer) { v.push(o.answer.clone()); } }
+/// The right answer among wrong ones that look like it, shuffled, and whether that makes a fair question.
+fn choices(d: &Deck, c: &Card) -> (Vec<String>, bool) {
+    let (mut v, fair) = decoys(d, c, &mut rand);
+    v.push(c.answer.clone());
     shuffle(&mut v);
-    v
+    (v, fair)
 }
 fn next_card() {
     loop {
@@ -338,8 +335,9 @@ fn next_card() {
             let (s, id) = (st(), deck_id());
             let Some(d) = deck(&s, &id) else { return };
             let Some(c) = d.cards.iter().find(|c| c.id == it.id) else { continue };   // deleted meanwhile
-            let ch = if it.choose { choices(d, c) } else { vec![] };
-            if ch.len() > 1 { Phase::Choose(ch) } else if learn { Phase::Type } else { Phase::Front }
+            let (ch, fair) = if it.choose { choices(d, c) } else { (vec![], false) };
+            // with nothing similar to choose from, the answer would stand out, so type it instead
+            if fair { Phase::Choose(ch) } else if learn { Phase::Type } else { Phase::Front }
         };
         cm(|c| if let Some(s) = c.session.as_mut() { s.phase = phase; });
         return;
@@ -565,8 +563,8 @@ fn start_test() {
         let mut order: Vec<usize> = (0..pool.len()).map(|i| kinds[i % kinds.len()]).collect();   // an even mix of the ticked types
         shuffle(&mut order);
         pool.iter().zip(order).map(|(c, k)| {
-            let v = if k == 2 { vec![] } else { choices(d, c) };
-            let ask = if v.len() < 2 { Ask::Type } else if k == 0 { Ask::Choose(v) }
+            let (v, fair) = if k == 2 { (vec![], false) } else { choices(d, c) };
+            let ask = if v.len() < 2 || (!fair && kinds.contains(&2)) { Ask::Type } else if k == 0 { Ask::Choose(v) }
                 else { Ask::TrueFalse(if rand() < 0.5 { c.answer.clone() } else { v.into_iter().find(|a| *a != c.answer).unwrap_or_default() }) };
             Quiz { id: c.id.clone(), ask, given: String::new(), right: false, rating: None, prev: c.progress.clone() }
         }).collect()
@@ -672,7 +670,11 @@ fn start_match() {
         let Some(d) = deck(&s, &id) else { return };
         let mut v = match_cards(d, &C.get().topic);
         shuffle(&mut v);
-        v.truncate(PAIRS);
+        // one card at random and the ones most like it, so a pair cannot be spotted by its length
+        let mut near: Vec<(f64, &Card)> = v.iter().enumerate().map(|(i, c)| (if i == 0 { -9.0 } else { apart(v[0], c, &mut rand) }, *c)).collect();
+        near.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut v: Vec<&Card> = near.into_iter().map(|x| x.1).take(PAIRS).collect();
+        shuffle(&mut v);
         let left: Vec<_> = v.iter().map(|c| (c.id.clone(), c.question.clone())).collect();
         shuffle(&mut v);
         (left, v.iter().map(|c| (c.id.clone(), c.answer.clone())).collect::<Vec<_>>())
