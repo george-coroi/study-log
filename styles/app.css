@@ -706,14 +706,17 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px; text-align: cen
   #topic-subjects { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
   #topic-subjects::-webkit-scrollbar { display: none; }
   #topic-subjects button { flex: none; }
-  .trow, .trow.editing { grid-template-columns: 2.4rem auto minmax(0, 1fr) auto; grid-template-areas: "code title title title" ". dots rev btn"; column-gap: var(--s-2); }
+  .trow, .trow.editing { grid-template-columns: 2.4rem auto minmax(0, 1fr) auto; grid-template-areas: "code title title title" ". dots dots dots" ". rev rev btn"; column-gap: var(--s-2); }
   .trow .rev { font-size: var(--fs-12); line-height: 1.25; min-width: 0; }
+  .trow .dot-btn { width: 24px; }
+  .trow .rbtn { padding-inline: var(--s-1); }
   #view-topics .page-head .sub { display: none; }   /* the how-to is on the desktop; the page explains itself */
   .trow { --inset: calc(var(--s-4) + 2.4rem + var(--s-2)); }
 
   /* settings: each subject on one line */
   .sub-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.5rem) auto; gap: var(--s-2); }
   #view-settings :is(div, section):has(> h2 + .block #keys-open) { display: none; }   /* no keyboard on a phone */
+  .sub-row :is(input, select) { text-overflow: ellipsis; }
   .sub-row select { grid-column: auto; height: 36px; font-size: var(--fs-12); padding-inline: var(--s-2); }
   .set-block + .set-block { margin-top: var(--s-5); }
 }

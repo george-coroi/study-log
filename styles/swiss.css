@@ -97,7 +97,7 @@
   --sw-thumb: #FFFFFF; --sw-thumb-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 3px 8px rgba(0, 0, 0, 0.14);
   --sw-field: rgba(255, 255, 255, 0.55); --sw-paper: #FBF7FA; --sw-track: rgba(0, 0, 0, 0.14);
   --sw-g-text: #1D1D1F; --sw-g-text-2: rgba(0, 0, 0, 0.66); --sw-g-text-3: rgba(0, 0, 0, 0.55); --sw-g-sep: rgba(60, 60, 67, 0.2);
-  --sw-dim: rgba(0, 0, 0, 0);
+  --sw-dim: rgba(0, 0, 0, 0); --sw-line: var(--sw-accent);
   color-scheme: light;
 }
 /* ---------- Dark: the gradient a little deeper, smoked glass ---------- */
@@ -106,7 +106,7 @@
     --bg: #000000; --surface-raised: #1C1C1E; --m-line2: rgba(235, 235, 245, 0.3);
     --text: #FFFFFF; --text-2: rgba(255, 255, 255, 0.78); --text-3: rgba(255, 255, 255, 0.64);
     --separator: rgba(84, 84, 88, 0.6); --fill: rgba(120, 120, 128, 0.3);
-    --accent: #FF6BB8; --accent-hover: #FF8AC7; --success: #30D158; --danger: #FF453A; --scrim: rgba(0, 0, 0, 0.5);
+    --accent: #FF6BB8; --sw-line: #FF6BB8; --accent-hover: #FF8AC7; --success: #30D158; --danger: #FF453A; --scrim: rgba(0, 0, 0, 0.5);
     --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.6);
     --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
     --sw-tint: rgba(18, 18, 22, 0.42); --sw-tint-2: rgba(18, 18, 22, 0.26);
@@ -131,7 +131,7 @@
   --bg: #000000; --surface-raised: #1C1C1E; --m-line2: rgba(235, 235, 245, 0.3);
   --text: #FFFFFF; --text-2: rgba(255, 255, 255, 0.78); --text-3: rgba(255, 255, 255, 0.64);
   --separator: rgba(84, 84, 88, 0.6); --fill: rgba(120, 120, 128, 0.3);
-  --accent: #FF6BB8; --accent-hover: #FF8AC7; --success: #30D158; --danger: #FF453A; --scrim: rgba(0, 0, 0, 0.5);
+  --accent: #FF6BB8; --sw-line: #FF6BB8; --accent-hover: #FF8AC7; --success: #30D158; --danger: #FF453A; --scrim: rgba(0, 0, 0, 0.5);
   --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 24px 60px rgba(0, 0, 0, 0.6);
   --subj-1: #8FB0FF; --subj-2: #6FE0B0; --subj-3: #F5C452; --subj-4: #FF8CC6; --subj-5: #B9A6FF; --subj-6: #FF9E6B;
   --sw-tint: rgba(18, 18, 22, 0.42); --sw-tint-2: rgba(18, 18, 22, 0.26);
@@ -315,12 +315,12 @@
 /* a rounded progress line under the numerals */
 [data-look="minimal"][data-skin="swiss"] .ring-center::after {
   content: ""; order: 1; align-self: stretch; height: 6px; margin: 18px 0 12px; border-radius: 999px;
-  background: linear-gradient(var(--sw-accent), var(--sw-accent)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, var(--sw-track);
+  background: linear-gradient(var(--sw-line), var(--sw-line)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, var(--sw-track);
 }
 [data-look="minimal"][data-skin="swiss"] .phase-label { font: 600 17px/22px var(--font-ui); text-transform: none; letter-spacing: var(--t-track-17); color: var(--text); }
 [data-look="minimal"][data-skin="swiss"] .dots { margin-top: 10px; gap: 6px; }
 [data-look="minimal"][data-skin="swiss"] .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--sw-track); box-shadow: none; }
-[data-look="minimal"][data-skin="swiss"] .dots i.on { background: var(--sw-accent); }
+[data-look="minimal"][data-skin="swiss"] .dots i.on { background: var(--sw-line); }
 [data-look="minimal"][data-skin="swiss"] .timer .note { color: var(--text-2); }
 
 /* the controls are clear Liquid Glass: almost no tint, a crisp rim, refraction with colour fringes where the browser can */
@@ -333,8 +333,8 @@
 [data-look="minimal"][data-skin="swiss"] .timer .seg button { height: 34px; padding: 0 18px; border-radius: 999px; font-size: 15px; letter-spacing: var(--t-track-15); }
 [data-look="minimal"][data-skin="swiss"] .timer .seg button:hover { background: color-mix(in srgb, var(--sw-thumb) 30%, transparent); }
 [data-look="minimal"][data-skin="swiss"] .timer .seg button[aria-pressed="true"] { background: var(--sw-thumb); box-shadow: var(--sw-thumb-shadow); }
-/* Start: a tinted glass capsule in the accent that leans toward the pointer. While a session runs (Pause) it turns
-   clear and fills with the progress colour as the time passes */
+/* Start: a tinted glass capsule in the accent that leans very slightly toward the pointer. While a session runs (Pause) it
+   turns clear; a faint, soft-edged tint shows the time passing (the line under the clock is the one to read) */
 [data-look="minimal"][data-skin="swiss"] .timer .controls { gap: var(--s-3); align-items: center; }
 [data-look="minimal"][data-skin="swiss"] .timer :is(#b-start, #b-save) { height: 50px; padding: 0 28px; font-size: 17px; font-weight: 600; letter-spacing: var(--t-track-17); }
 [data-look="minimal"][data-skin="swiss"] .timer #b-start,
@@ -346,10 +346,12 @@
 [data-look="minimal"][data-skin="swiss"] .timer[data-run="1"] #b-start,
 [data-look="minimal"][data-skin="swiss"] .timer[data-run="1"] #b-start:hover:not(:disabled) {
   color: var(--sw-on-prog);
-  background: linear-gradient(var(--sw-prog), var(--sw-prog)) 0 0 / calc(var(--sw-done) * 100%) 100% no-repeat, rgba(255, 255, 255, 0.55);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sw-prog) 30%, transparent) calc(var(--sw-done) * 100% - 30px), transparent calc(var(--sw-done) * 100% + 30px)), rgba(255, 255, 255, 0.55);
   box-shadow: var(--sw-rim), 0 10px 28px rgba(0, 0, 0, 0.14);
 }
 [data-look="minimal"][data-skin="swiss"] .timer #b-save { color: var(--text); }
+/* wide enough for Start, Pause and Resume, so the buttons beside it never shift */
+[data-look="minimal"][data-skin="swiss"] .timer #b-start { min-width: 124px; }
 [data-look="minimal"][data-skin="swiss"] .timer #b-save:hover:not(:disabled) { background: color-mix(in srgb, var(--sw-thumb) 45%, transparent); color: var(--text); }
 [data-look="minimal"][data-skin="swiss"] .timer #b-save:disabled { color: var(--text-3); }
 [data-look="minimal"][data-skin="swiss"] .timer .btn.plain { color: var(--text-2); }
@@ -364,7 +366,7 @@
 [data-look="minimal"][data-skin="swiss"] :is(.bar-col[aria-pressed="true"], .bar-col.today) .bar-fill { background: var(--sw-accent); }
 [data-look="minimal"][data-skin="swiss"] .pix { height: 6px; border-radius: 999px; background: var(--sw-track); overflow: hidden; }
 [data-look="minimal"][data-skin="swiss"] .pix i { height: 6px; }
-[data-look="minimal"][data-skin="swiss"] .pix i.on { background: var(--sw-accent); }
+[data-look="minimal"][data-skin="swiss"] .pix i.on { background: var(--sw-line); }
 [data-look="minimal"][data-skin="swiss"] .pix.done i.on { background: var(--success); }
 [data-look="minimal"][data-skin="swiss"] .wtile { border-radius: 6px; background: color-mix(in srgb, var(--text) 9%, var(--sw-paper)); }
 [data-look="minimal"][data-skin="swiss"] .wtile.l1 { background: color-mix(in srgb, var(--sw-accent) 28%, var(--sw-paper)); }
@@ -388,11 +390,13 @@
   [data-look="minimal"][data-skin="swiss"] :is(.block, .sidebar) { transition: --px 1.2s cubic-bezier(0.23, 1, 0.32, 1), --py 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
   [data-look="minimal"][data-skin="swiss"] .ring-center::after { transition: background-size 1s linear; }
   [data-look="minimal"][data-skin="swiss"] .clock { transition: font-weight 400ms cubic-bezier(0.23, 1, 0.32, 1); }
-  [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button) { transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 180ms, color 180ms; }
+  [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch) { transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1), background-color 180ms, color 180ms; }
+  /* no fade on the thumb: the sliding pill (motion.rs) copies its colour the moment it is chosen */
+  [data-look="minimal"][data-skin="swiss"] .seg button { transition: transform 320ms cubic-bezier(0.3, 1.5, 0.5, 1), color 180ms; }
   [data-look="minimal"][data-skin="swiss"] :is(.task input[type="checkbox"], .dot-btn, .tab, .swatch, .seg button):active { transform: scale(0.95, 0.9); transition-duration: 90ms; }
   [data-look="minimal"][data-skin="swiss"] :is(.btn, .nav-item) { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 180ms, color 180ms; }
   [data-look="minimal"][data-skin="swiss"] .btn:active:not(:disabled) { transform: scale(0.96); }
-  [data-look="minimal"][data-skin="swiss"] .timer #b-start { transition: translate 260ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-size 1s linear, color 200ms; }
+  [data-look="minimal"][data-skin="swiss"] .timer #b-start { transition: translate 260ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1), color 200ms; }
 }
 
 /* ---------- phones ---------- */
@@ -410,6 +414,7 @@
   [data-look="minimal"][data-skin="swiss"] dialog.sheet { border-radius: 30px 30px 0 0; }
   [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-self: stretch; }
   [data-look="minimal"][data-skin="swiss"] :is(#tt-days, #habit-days) button { padding: 0 2px; }
+  [data-look="minimal"][data-skin="swiss"] .trow .rbtn { font-size: 13px; }
 }
 @media (prefers-reduced-transparency: reduce) {
   [data-look="minimal"][data-skin="swiss"] :is(.sidebar, .block:not(.timer), .timer::before, dialog.sheet, .toast) { background: var(--surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }

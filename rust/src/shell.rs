@@ -183,7 +183,15 @@ pub fn start() {
     persist();
     interval(250, study::tick);
     // Once a minute: move the timetable's now line and refresh Up next. Skipped while a slot has focus, so keyboard users keep their place.
-    interval(60000, || {
+    let day = std::cell::RefCell::new(today_key());
+    interval(60000, move || {
+        let today = today_key();
+        let was = day.replace(today.clone());
+        if was != today {   // midnight passed with the page open: start the new day everywhere
+            lm(|l| if l.day == was { l.day = today; });
+            render_all();
+            if st().u("view") == "orbit" { habits::render_orbit(); }
+        }
         side::render_up_next();
         let grid = { let s = st(); s.u("view") == "plan" && s.u("planView") != "list" };
         let focused = doc().active_element().map(|a| by_id("tt").contains(Some(&a))).unwrap_or(false);

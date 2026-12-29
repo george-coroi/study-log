@@ -949,7 +949,7 @@ pub fn bind() {
     on_id("tank", "mousemove", |e| {
         let m: web_sys::MouseEvent = e.unchecked_into();
         let rc = by_id("tank").get_bounding_client_rect();
-        let (x, y) = (m.client_x() as f64 - rc.left(), m.client_y() as f64 - rc.top());
+        let (x, y) = ((m.client_x() as f64 - rc.left()) / zoom(), (m.client_y() as f64 - rc.top()) / zoom());
         let hit = sd(|s| s.fish.iter().filter(|(_, f)| f.bx.map(|b| x >= b.0 && x <= b.0 + b.2 && y >= b.1 && y <= b.1 + b.3).unwrap_or(false)).last().map(|(_, f)| f.label.clone()));
         match hit { Some(l) => show_tip(&l, m.client_x() as f64, m.client_y() as f64), None => hide_tip() }
     });

@@ -81,22 +81,28 @@ fn glide(seg: &Element, from: &DomRect, to: &Element) {
     let p = |k: &str| cs.get_property_value(k).unwrap_or_default();
     let (bg, img, shadow) = (p("background-color"), p("background-image"), p("box-shadow"));
     if img == "none" && bg == "rgba(0, 0, 0, 0)" && shadow == "none" { return; }   // looks with no thumb (ASCII) have nothing to move
-    let (s, t, z) = (rect(seg), rect(to), zoom());
-    let (ox, oy, w) = (s.left() + seg.client_left() as f64 * z, s.top() + seg.client_top() as f64 * z, seg.client_width() as f64 * z);
+    // Where the pill ends up comes from the layout, not from the screen: the button is still springing back from being pressed.
+    // Both ends count from the start of the row's contents, so a row that has been swiped sideways lines up too.
+    let (s, z) = (rect(seg), zoom());
+    let (ox, oy, w) = (s.left() + (seg.client_left() - seg.scroll_left()) as f64 * z, s.top() + seg.client_top() as f64 * z, seg.client_width() as f64);
+    let h: &HtmlElement = to.unchecked_ref();
+    let (tl, tt, tw, th) = (h.offset_left() as f64, h.offset_top() as f64, h.offset_width() as f64, h.offset_height() as f64);
+    let (fl, fr) = ((from.left() - ox) / z, w - (from.right() - ox) / z);
+    if ((from.top() - oy) / z - tt).abs() > th / 2.0 { return; }   // a row that wraps: do not slide between lines
     let g = el("span").c("seg-ghost").a("aria-hidden", "true").s(&format!(
         "top:{}px;height:{}px;left:{}px;right:{}px;background-color:{bg};background-image:{img};box-shadow:{shadow};border-radius:{};",
-        (t.top() - oy) / z, t.height() / z, (t.left() - ox) / z, (w - (t.right() - ox)) / z, p("border-radius")));
+        tt, th, tl, w - tl - tw, p("border-radius")));
     js::set(&g, "__to", to);
     let _ = seg.append_child(&g);
     GHOSTS.with(|m| m.set(seg, &g));
     toggle_class(to, "glide-to", true);
-    let right = t.left() > from.left();
+    let right = tl > fl;
     let ease = js::s("cubic-bezier(0.32, 0.72, 0, 1)");
     let lead = js::obj(&[("duration", 200.into()), ("easing", ease.clone())]);
     let tail = js::obj(&[("duration", 230.into()), ("delay", 50.into()), ("easing", ease), ("fill", js::s("backwards"))]);
     let frames = |k: &str, a: f64, b: f64| js::obj(&[(k, js_sys::Array::of2(&js::s(&format!("{a}px")), &js::s(&format!("{b}px"))).into())]);
-    let a = js::call(&g, "animate", &[frames("left", (from.left() - ox) / z, (t.left() - ox) / z), if right { tail.clone() } else { lead.clone() }]);
-    let b = js::call(&g, "animate", &[frames("right", (w - (from.right() - ox)) / z, (w - (t.right() - ox)) / z), if right { lead } else { tail }]);
+    let a = js::call(&g, "animate", &[frames("left", fl, tl), if right { tail.clone() } else { lead.clone() }]);
+    let b = js::call(&g, "animate", &[frames("right", fr, w - tl - tw), if right { lead } else { tail }]);
     let both = Promise::all(&js_sys::Array::of2(&js::get(&a, "finished"), &js::get(&b, "finished")));
     let (seg, to, g2) = (seg.clone(), to.clone(), g.clone());
     let done = move || {
@@ -171,7 +177,7 @@ fn hold() {
 
 /* ---------- Swiss look: liquid light and magnetic main buttons ---------- */
 // Only with a mouse or trackpad, and only when motion is allowed. --px/--py say where the pointer is over a panel
-// (the light on its glass drifts there); --mag-x/--mag-y nudge the main button (at most 6px).
+// (the light on its glass drifts there); --mag-x/--mag-y nudge the main button (at most 2px).
 fn swiss() -> bool { root_attr("data-skin").as_deref() == Some("swiss") }
 struct Pt { x: f64, y: f64, el: Option<Element>, frame: bool, lit: Option<Element>, mag: Option<Element> }
 thread_local! { static PT: RefCell<Pt> = const { RefCell::new(Pt { x: 0.0, y: 0.0, el: None, frame: false, lit: None, mag: None }) }; }
@@ -195,7 +201,7 @@ fn paint() {
         if p.mag != m { unset(&p.mag, "--mag-x", "--mag-y"); p.mag = m.clone(); }
         if let Some(m) = &m {
             let q = rect(m);
-            let lean = |d: f64| format!("{:.1}px", (d * 0.2).clamp(-6.0, 6.0));
+            let lean = |d: f64| format!("{:.1}px", (d * 0.06).clamp(-2.0, 2.0));
             set_style(m, "--mag-x", &lean((p.x - q.left() - q.width() / 2.0) / zoom()));
             set_style(m, "--mag-y", &lean((p.y - q.top() - q.height() / 2.0) / zoom()));
         }

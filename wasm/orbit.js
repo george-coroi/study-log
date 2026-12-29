@@ -742,9 +742,17 @@ function __wbg_get_imports() {
             const ret = arg0.offsetHeight;
             return ret;
         },
+        __wbg_offsetLeft_92a24794573f070b: function(arg0) {
+            const ret = arg0.offsetLeft;
+            return ret;
+        },
         __wbg_offsetParent_8baa85452aecb41b: function(arg0) {
             const ret = arg0.offsetParent;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        },
+        __wbg_offsetTop_18b5450f7d71de7f: function(arg0) {
+            const ret = arg0.offsetTop;
+            return ret;
         },
         __wbg_offsetWidth_ec7d4ad6adc7e29d: function(arg0) {
             const ret = arg0.offsetWidth;
@@ -893,6 +901,10 @@ function __wbg_get_imports() {
         },
         __wbg_scrollIntoView_e87dbe8c70be0efb: function(arg0) {
             arg0.scrollIntoView();
+        },
+        __wbg_scrollLeft_c7e73c4d493987dd: function(arg0) {
+            const ret = arg0.scrollLeft;
+            return ret;
         },
         __wbg_scrollTo_8447b4fdf830d055: function(arg0, arg1, arg2) {
             arg0.scrollTo(arg1, arg2);
